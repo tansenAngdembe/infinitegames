@@ -582,6 +582,7 @@ export const ECHO_HEIST_GAME: GameMeta = {
   category: "Arcade",
   tags: ["stealth", "3d", "heist", "arcade", "daily", "strategy", "solo"],
   popular: true,
+  featured: true,
   difficulty: "Variable",
   estimatedTime: "3–8 min",
   scoreLabel: "Best Score",
@@ -663,6 +664,7 @@ export const SHADOW_PUZZLE_GAME: GameMeta = {
   category: "Puzzle",
   tags: ["3d", "puzzle", "platformer", "shadows", "magic", "solo"],
   popular: true,
+  featured: true,
   difficulty: "Variable",
   estimatedTime: "5–15 min",
   scoreLabel: "Stars",
@@ -755,6 +757,11 @@ export function getPopularGames(): GameMeta[] {
 
 export function getFeaturedGame(): GameMeta {
   return GAMES.find((g) => g.featured) ?? GAMES[0];
+}
+
+export function getFeaturedGames(): GameMeta[] {
+  const featured = GAMES.filter((g) => g.featured);
+  return featured.length > 0 ? featured : [GAMES[0]];
 }
 
 export function getRelatedGames(slug: GameSlug): GameMeta[] {
