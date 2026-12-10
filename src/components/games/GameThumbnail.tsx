@@ -650,5 +650,56 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "halfsight":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Halfsight 3D dual-perspective maze preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <linearGradient id="hsLeft" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#081630" />
+              <stop offset="100%" stopColor="#132B52" />
+            </linearGradient>
+            <linearGradient id="hsRight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#260A16" />
+              <stop offset="100%" stopColor="#4A1122" />
+            </linearGradient>
+          </defs>
+          {/* Split Architect (Left) vs Oracle (Right) */}
+          <rect x="0" y="0" width="160" height="180" fill="url(#hsLeft)" />
+          <rect x="160" y="0" width="160" height="180" fill="url(#hsRight)" />
+          {/* Architect glowing blue walls */}
+          <g fill="#1E3A5F" stroke="#38BDF8" strokeWidth="2.5">
+            <rect x="24" y="38" width="54" height="22" rx="3" />
+            <rect x="24" y="60" width="20" height="66" rx="3" />
+            <rect x="86" y="76" width="54" height="22" rx="3" />
+            <rect x="44" y="122" width="88" height="20" rx="3" />
+          </g>
+          {/* Oracle glowing crimson spikes & sweeping laser */}
+          <g fill="#EF4444" stroke="#FCA5A5" strokeWidth="1.2">
+            <polygon points="184,126 194,96 204,126" />
+            <polygon points="204,126 214,96 224,126" />
+            <polygon points="224,126 234,96 244,126" />
+          </g>
+          <line x1="184" y1="62" x2="292" y2="92" stroke="#FF2D55" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="184" cy="62" r="7" fill="#F43F5E" />
+          {/* Golden Exit Portal */}
+          <circle cx="272" cy="48" r="16" fill="none" stroke="#FACC15" strokeWidth="5" />
+          <circle cx="272" cy="48" r="8" fill="#FDE047" opacity="0.7" />
+          {/* Diagonal Reality Rift */}
+          <line x1="176" y1="0" x2="144" y2="180" stroke="#FBBF24" strokeWidth="3.5" />
+          {/* Explorer character on left */}
+          <g transform="translate(80, 108)">
+            <ellipse cx="0" cy="14" rx="14" ry="5" fill="#38BDF8" opacity="0.45" />
+            <circle cx="0" cy="-6" r="11" fill="#F8FAFC" />
+            <rect x="-7" y="-10" width="14" height="6" rx="3" fill="#0EA5E9" />
+            <rect x="-8" y="4" width="16" height="10" rx="4" fill="#BAE6FD" />
+          </g>
+        </svg>
+      );
   }
 }

@@ -187,3 +187,20 @@ PlayGrid is built so **no fake ads are ever shown** and **no AdSense scripts loa
 ```bash
 npx tsx scripts/test-echoheist-core.ts
 ```
+
+
+---
+
+## Halfsight (3D Dual-Perspective Puzzle-Survival)
+
+- **Route:** `/games/halfsight` (also featured on `/` and `/multiplayer`)
+- **Running locally:**
+  - Frontend: `npm run dev` (starts Next.js on `http://localhost:8000`)
+  - Multiplayer server (for Co-op & Versus): `npm run dev:server` (starts Socket.IO server on `http://localhost:4000`, `/halfsight` namespace)
+- **Modes:**
+  - **Solo "Flicker":** 3-lesson guided Tutorial, 12-sector Campaign, Endless mode, and deterministic UTC **Daily Challenge** with localStorage bests & copyable share string.
+  - **Co-op (2–4 players):** Alternating permanent Architect (walls) & Oracle (traps) lenses, 3D Ping Wheel, quick-chat, shared team lives (5), checkpoints, and toggleable physics rope tether.
+  - **Versus "Misdirection" (2–6 players):** Rotating Omniscient Guide (can send truthful or lying pings) vs Runners with automatic lie detection and round-end summary.
+- **Controls:** `WASD` / Arrows move, Mouse Drag look, `Shift` sprint, `Space` jump, `Q` / `Tab` swap lens (Solo), hold `C` Ping Wheel, `V` 1st/3rd-person camera, `Esc`/`P` pause.
+- **Architecture:** Shared framework-free deterministic generator, hazard timing, physics, and scoring in `src/lib/halfsight/core/` reused identically by the React Three Fiber client (`src/components/halfsight/`) and the authoritative Socket.IO server (`server/src/halfsight/`).
+- **Tests:** `npx tsx scripts/test-halfsight-core.ts` (PRNG, 500-seed solvability, <50ms gen, hazards, physics, anti-cheat) and `npx tsx scripts/test-halfsight-mp.ts` (live 2-client Co-op + Versus integration).

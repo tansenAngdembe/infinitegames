@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "lib": ["ES2022"],
+    "outDir": "../dist-server",
+    "rootDir": "..",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "../src/lib/multiplayer/birds.ts",
+    "../src/lib/multiplayer/gameConfig.ts",
+    "../src/lib/multiplayer/physics.ts",
+    "../src/lib/multiplayer/protocol.ts",
+    "../src/lib/rps-multiplayer/protocol.ts",
+    "../src/lib/ttt-multiplayer/protocol.ts",
+    "../src/lib/halfsight/core/**/*.ts"
+  ]
+}

@@ -723,10 +723,80 @@ export const SHADOW_PUZZLE_GAME: GameMeta = {
   relatedSlugs: ["echo-heist", "sliding-puzzle", "2048", "sudoku"],
 };
 
+export const HALFSIGHT_GAME: GameMeta = {
+  slug: "halfsight",
+  title: "Halfsight",
+  shortTitle: "Halfsight",
+  tagline: "One world, two perspectives — Architect sees walls, Oracle sees traps.",
+  shortDescription:
+    "3D dual-lens puzzle-survival game. Swap lenses in Solo Flicker, tether together in 2–4p Co-op, or deceive runners in Versus Misdirection.",
+  category: "Puzzle",
+  tags: ["3D", "Multiplayer", "Co-op", "Maze", "Survival", "Daily"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "3–10 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#38BDF8",
+  seoTitle: "Play Halfsight Free Online — 3D Dual-Perspective Co-op & Solo Game",
+  seoDescription:
+    "Play Halfsight free in your browser: a 3D puzzle-survival maze where Architect sees walls and Oracle sees traps. Includes 12-level campaign, Daily UTC maze, 2–4p Rope Co-op, and 2–6p Versus Misdirection.",
+  keywords: [
+    "halfsight game",
+    "3d coop puzzle game browser",
+    "dual perspective maze game",
+    "free online 3d puzzle survival",
+  ],
+  overview: [
+    "Halfsight drops you into a 3D labyrinth where both walls and deadly traps exist simultaneously, yet no single lens reveals both. The Architect lens exposes blue architectural walls while floors appear completely safe; the Oracle lens reveals crimson spikes, sweeping lasers, rail sweepers, collapsing tiles, and pits while walls fade into mist.",
+    "In Solo Flicker, swap lenses with Q or Tab using regenerating Flicker charges—complete the 3-lesson Tutorial, conquer 12 rising Campaign sectors, climb Endless floors, or race today's deterministic UTC Daily Maze.",
+    "Team up online in 2–4 player Co-op with alternating permanent lenses, a 3D ping wheel, shared lives, and a live physics rope tether—or test your nerve in 2–6 player Versus Misdirection where one Omniscient Guide can lie to trap Runners!",
+  ],
+  howToPlay: [
+    "Move with WASD or Arrow keys, drag with the mouse to rotate the camera, hold Shift to sprint, and press Space to jump.",
+    "In Solo Flicker, press Q or Tab to swap between Architect (walls) and Oracle (traps). Each swap spends 1 of 3 regenerating Flicker charges and causes a 0.5s blink.",
+    "Remember: hidden walls still block you and hidden traps still kill you regardless of your active lens.",
+    "Hold C to open the Ping Wheel and place 5-second world markers (Go, Wait, Danger, Wall, Look, Safe) for your team.",
+  ],
+  controls: [
+    { input: "WASD / Arrows", action: "Move explorer" },
+    { input: "Mouse Drag", action: "Rotate 3D camera" },
+    { input: "Q / Tab", action: "Swap Architect ↔ Oracle lens (Solo)" },
+    { input: "Shift / Space", action: "Sprint / Jump" },
+    { input: "Hold C", action: "Open 3D Ping Wheel" },
+    { input: "V", action: "Toggle 3rd-person / 1st-person camera" },
+  ],
+  tips: [
+    "In Solo Flicker, scan a corridor in Architect view first, memorize the turns, then swap to Oracle to time your sprint past traps.",
+    "In Co-op, let the Architect lead turns while the Oracle calls out Danger and Safe pings—watch your rope tension near pits!",
+    "In Versus Misdirection, don't blindly trust every 'SAFE' ping from the Guide—watch how other runners fare first.",
+  ],
+  faq: [
+    {
+      question: "Do hidden walls and traps still affect me in Halfsight?",
+      answer:
+        "Yes! Both walls and hazards are always physically active in the simulation. Switching lenses only changes what you can see.",
+    },
+    {
+      question: "How does the Daily Challenge work without an account?",
+      answer:
+        "The Daily Challenge generates a deterministic maze from today's UTC date so every player gets the exact same layout. Your best time and star rating are stored locally in your browser with a copyable share string.",
+    },
+    {
+      question: "How do I play Co-op or Versus with friends?",
+      answer:
+        "Click Co-op & Versus Online in the Halfsight menu, enter a nickname, create a private room, and share the 6-character code or invite link.",
+    },
+  ],
+  relatedSlugs: ["shadow-puzzle", "echo-heist", "flappy-game", "sliding-puzzle"],
+};
+
 const ALL_GAMES_LIST: GameMeta[] = [
   ...GAMES,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   SHADOW_PUZZLE_GAME,
+  HALFSIGHT_GAME,
 ];
 
 // Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
@@ -735,6 +805,7 @@ if (FEATURE_FLAGS.echoHeist) {
   GAMES.push(ECHO_HEIST_GAME);
 }
 GAMES.push(SHADOW_PUZZLE_GAME);
+GAMES.push(HALFSIGHT_GAME);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,

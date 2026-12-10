@@ -17,7 +17,8 @@ export type GameSlug =
   | "word-guess"
   | "flappy-game"
   | "echo-heist"
-  | "shadow-puzzle";
+  | "shadow-puzzle"
+  | "halfsight";
 
 export interface GameControl {
   input: string;

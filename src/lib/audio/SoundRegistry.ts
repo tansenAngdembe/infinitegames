@@ -796,6 +796,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 250,
     maxConcurrent: 1,
   },
+  "halfsight:uiClick": {
+    id: "halfsight:uiClick",
+    group: "halfsight",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -882,6 +891,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     mood: "Magical Puzzle",
     src: musicSources("word-guess"),
     volume: 0.35,
+  },
+  halfsight: {
+    id: "halfsight",
+    title: "Halfsight Ambient Drone (Web Audio Synth)",
+    mood: "Atmospheric Puzzle",
+    src: musicSources("word-guess"),
+    volume: 0.3,
   },
 };
 

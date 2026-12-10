@@ -104,6 +104,7 @@ export type FlappyMultiplayerSfxEvent =
 
 export type EchoHeistSfxEvent = "uiClick";
 export type ShadowPuzzleSfxEvent = "uiClick";
+export type HalfsightSfxEvent = "uiClick";
 
 export interface GameSfxEventMap {
   ui: UiSfxEvent;
@@ -120,6 +121,7 @@ export interface GameSfxEventMap {
   "flappy-multiplayer": FlappyMultiplayerSfxEvent;
   "echo-heist": EchoHeistSfxEvent;
   "shadow-puzzle": ShadowPuzzleSfxEvent;
+  halfsight: HalfsightSfxEvent;
 }
 
 export type SoundId = {
