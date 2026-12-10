@@ -67,6 +67,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 60,
     maxConcurrent: 1,
   },
+  "shadow-puzzle:uiClick": {
+    id: "shadow-puzzle:uiClick",
+    group: "shadow-puzzle",
+    src: sfxSources("ui", "click"),
+    volume: 0.4,
+    preload: "lazy",
+    cooldownMs: 60,
+    maxConcurrent: 1,
+  },
 
   // 1. Snake
   "snake:start": {
@@ -866,6 +875,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     mood: "Neo-Noir Stealth",
     src: musicSources("word-guess"),
     volume: 0.3,
+  },
+  "shadow-puzzle": {
+    id: "shadow-puzzle",
+    title: "Lantern Attic (Howler Music Box)",
+    mood: "Magical Puzzle",
+    src: musicSources("word-guess"),
+    volume: 0.35,
   },
 };
 

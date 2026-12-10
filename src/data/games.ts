@@ -652,15 +652,87 @@ export const ECHO_HEIST_GAME: GameMeta = {
   relatedSlugs: ["snake", "flappy-game", "brick-breaker", "2048"],
 };
 
-const ALL_GAMES_LIST: GameMeta[] = FEATURE_FLAGS.echoHeist
-  ? [...GAMES, ECHO_HEIST_GAME]
-  : GAMES;
+export const SHADOW_PUZZLE_GAME: GameMeta = {
+  slug: "shadow-puzzle",
+  title: "Shadow Puzzle 3D",
+  shortTitle: "Shadow Puzzle 3D",
+  tagline:
+    "Rotate floating 3D objects to sculpt walkable shadow platforms on the wall.",
+  shortDescription:
+    "Magical 3D shadow-platformer with 20 handcrafted levels across 5 realms. Drag floating chairs, teapots, relics, and gears to shape real-time shadows and reach the golden exit door.",
+  category: "Puzzle",
+  tags: ["3d", "puzzle", "platformer", "shadows", "magic", "solo"],
+  popular: true,
+  difficulty: "Variable",
+  estimatedTime: "5–15 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#9333EA",
+  seoTitle: "Play Shadow Puzzle 3D Online Free – 3D Shadow Platformer Game",
+  seoDescription:
+    "Play Shadow Puzzle 3D free in your browser. Rotate floating 3D furniture and magical relics to cast walkable shadows on the wall across 20 levels and 5 enchanted realms.",
+  keywords: [
+    "shadow puzzle 3d",
+    "play shadow puzzle online",
+    "3d shadow platformer browser game",
+    "free 3d puzzle game",
+    "light and shadow puzzle game",
+  ],
+  overview: [
+    "Shadow Puzzle 3D is a magical 3D puzzle-platformer built directly for the browser. Floating 3D heirlooms—wooden chairs, ceramic teapots, carved stone columns, enchanted logs, knight's blades, and arcane tomes—hover in front of a lantern-lit wall, casting real-time shadows.",
+    "Drag any floating object to rotate it in 3D space. As its shadow shifts across the wall, an analytical ray-projected collision engine rebuilds the walkable shadow silhouette in sync. Walk and jump your glowing companion across the shadows to reach the golden exit door before your lantern fades.",
+  ],
+  howToPlay: [
+    "Click or touch and drag any floating 3D object to rotate it smoothly (or press Q and E to rotate the selected object in 15° steps).",
+    "Watch how the lantern casts the object's shadow onto the wall behind it—connected shadows form solid platforms your glowing character can stand on.",
+    "Use A/D or Arrow keys (or the mobile on-screen arrows) to walk, and Space or W/Up to jump across gaps toward the golden Exit Door.",
+    "Complete each puzzle with fewer moves and more lantern energy remaining to earn 3 Stars and unlock all 20 levels across 5 realms.",
+  ],
+  controls: [
+    { input: "Click / Touch & Drag Object", action: "Rotate floating 3D object to sculpt its shadow" },
+    { input: "Q / E Keys", action: "Rotate selected object left or right by 15°" },
+    { input: "A / D or Left / Right", action: "Walk your glowing character along shadow platforms" },
+    { input: "Space / W / Up Arrow", action: "Jump across shadow gaps" },
+    { input: "P / Escape", action: "Pause the game and freeze the lantern timer" },
+    { input: "R", action: "Restart the current puzzle" },
+  ],
+  tips: [
+    "Watch where the hanging lantern is positioned—in select levels the lantern sits on the right or center, reversing which way shadows project.",
+    "In levels 11–20, rotating a driver object automatically turns linked gear objects or slides counterweight platforms into place.",
+    "If you fall off a shadow, your character respawns at the latest checkpoint crystal with a small lantern energy penalty—no need to panic!",
+  ],
+  faq: [
+    {
+      question: "How do the shadow platforms work in Shadow Puzzle 3D?",
+      answer:
+        "Every floating 3D object is driven by the exact same 3D transform matrix for both Three.js real-time SpotLight shadow maps and an analytical light-to-wall ray projection grid. When you rotate an object, both its visible shadow and its walkable collision update together.",
+    },
+    {
+      question: "How many levels and realms are included?",
+      answer:
+        "Shadow Puzzle 3D ships with 20 verified, solvable levels across 5 themed realms: Magical Attic, Ancient Temple, Enchanted Forest, Ancient Castle, and Magical Library.",
+    },
+    {
+      question: "Is my level progress and star rating saved?",
+      answer:
+        "Yes. Unlocked levels, best star ratings, best scores, move records, and audio/quality settings are saved automatically in your browser's LocalStorage with no account needed.",
+    },
+  ],
+  relatedSlugs: ["echo-heist", "sliding-puzzle", "2048", "sudoku"],
+};
+
+const ALL_GAMES_LIST: GameMeta[] = [
+  ...GAMES,
+  ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
+  SHADOW_PUZZLE_GAME,
+];
 
 // Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
 export const ALL_CATALOG_GAMES: GameMeta[] = ALL_GAMES_LIST;
 if (FEATURE_FLAGS.echoHeist) {
   GAMES.push(ECHO_HEIST_GAME);
 }
+GAMES.push(SHADOW_PUZZLE_GAME);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,

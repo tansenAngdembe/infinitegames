@@ -601,5 +601,54 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           <circle cx="272" cy="90" r="8" fill="#4ADE80" fillOpacity="0.55" />
         </svg>
       );
+
+    case "shadow-puzzle":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Shadow Puzzle 3D magical attic preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <linearGradient id="spThumbBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#3B1D57" />
+              <stop offset="60%" stopColor="#58307A" />
+              <stop offset="100%" stopColor="#28123D" />
+            </linearGradient>
+            <radialGradient id="spThumbLight" cx="18%" cy="22%" r="60%">
+              <stop offset="0%" stopColor="#FFC14D" stopOpacity="0.85" />
+              <stop offset="55%" stopColor="#FF9E3D" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#3B1D57" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="url(#spThumbBg)" />
+          <rect width="320" height="180" fill="url(#spThumbLight)" />
+          {/* Wooden floor & red rug */}
+          <rect x="0" y="152" width="320" height="28" fill="#5D3824" />
+          <rect x="34" y="158" width="252" height="22" rx="4" fill="#7A1C36" />
+          {/* Glowing hanging lantern */}
+          <line x1="56" y1="0" x2="56" y2="28" stroke="#3D2618" strokeWidth="2" />
+          <rect x="46" y="26" width="20" height="24" rx="5" fill="#FFCA57" stroke="#5E3A1C" strokeWidth="2.5" />
+          {/* Floating teal teapot & blue cube */}
+          <ellipse cx="164" cy="48" rx="22" ry="15" fill="#1DA3AD" stroke="#F2B830" strokeWidth="1.8" />
+          <circle cx="164" cy="31" r="4" fill="#F2B830" />
+          <rect x="224" y="34" width="28" height="28" rx="5" fill="#4D82F3" stroke="#93C5FD" strokeWidth="1.5" />
+          {/* Dark cast shadows on the purple wall */}
+          <polygon points="32,134 104,134 156,102 156,116 104,144 32,144" fill="#1B0A2B" opacity="0.82" />
+          <ellipse cx="192" cy="108" rx="26" ry="14" fill="#1B0A2B" opacity="0.8" />
+          <rect x="224" y="96" width="34" height="20" rx="3" fill="#1B0A2B" opacity="0.8" />
+          {/* Golden glowing exit door */}
+          <path d="M262,102 L262,68 A16,16 0 0,1 294,68 L294,102 Z" fill="#FFCB45" stroke="#EFE0C6" strokeWidth="3.5" />
+          {/* Glowing Cyan & Gold Cube-Head Character */}
+          <g transform="translate(122, 106)">
+            <rect x="-6" y="3" width="12" height="11" rx="3" fill="#1EA4E8" />
+            <rect x="-9" y="-11" width="18" height="15" rx="4" fill="#38BDF8" />
+            <rect x="-8" y="-11" width="16" height="5" rx="2" fill="#FFC857" />
+            <rect x="-4" y="-5" width="2.5" height="4" rx="0.8" fill="#FFF4B0" />
+            <rect x="2" y="-5" width="2.5" height="4" rx="0.8" fill="#FFF4B0" />
+          </g>
+        </svg>
+      );
   }
 }
