@@ -7,3 +7,4 @@ export * from "./tutorial";
 export * from "./campaign";
 export * from "./scoring";
 export * from "./protocol";
+export * from "./biomes";

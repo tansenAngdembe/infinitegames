@@ -1,17 +1,24 @@
 "use client";
 
 /**
- * Core 3D Canvas & Fixed-Timestep Simulation loop for Halfsight.
- * Handles:
- * - Fixed 60 Hz physics simulation (wall blocking, hidden hazards, checkpoints, exit)
- * - Collision-aware third-person camera + optional first-person mode
- * - Smooth gamepad + keyboard + mouse-drag camera yaw
- * - 20 Hz multiplayer position sync & server correction reconciliation
- * - Optional lightweight Bloom/Vignette post-processing on Medium/High presets
+ * Upgraded 3D Canvas & Fixed-Timestep Simulation loop for Halfsight:
+ * - Procedural PMREM Image-Based Lighting (IBL) for realistic metallic/floor reflections
+ * - Biome-matched exponential fog, ACES Filmic tone mapping, tuned PCF soft shadows
+ * - Quality-gated Post-Processing: Bloom, Vignette, subtle Film Grain, Chromatic Aberration on swap/damage
+ * - Articulated PBR Explorer rig with velocity-blended animations, swap/ping gestures,
+ *   surface-aware footsteps, soft/hard landing thuds, sprint FOV kick & landing shake
+ * - Live FPS sampling callback when enabled in Graphics Settings
  */
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import {
+  Bloom,
+  ChromaticAberration,
+  EffectComposer,
+  Noise,
+  Vignette,
+} from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
 import * as THREE from "three";
 import {
   applyCoopRopeConstraints,
@@ -22,6 +29,7 @@ import {
   FIXED_PHYSICS_DT,
   nearestHazardDistance,
   PLAYER_RADIUS,
+  selectBiomeForLevel,
   stepDynamicWorld,
   stepPlayerPhysics,
   type PlayerSimState,
@@ -29,6 +37,7 @@ import {
 } from "@/lib/halfsight/core";
 import { halfsightAudio } from "@/lib/halfsight/audio";
 import { useHalfsightStore } from "@/lib/halfsight/store";
+import { createProceduralPmremEnv } from "@/lib/halfsight/visuals/pbrTextures";
 import { HalfsightWorld3D } from "./HalfsightWorld3D";
 import {
   LocalExplorer3D,
@@ -50,6 +59,9 @@ export interface HalfsightInputRef {
 interface HalfsightSceneProps {
   inputRef: React.MutableRefObject<HalfsightInputRef>;
   playerPosRef: React.MutableRefObject<{ x: number; y: number; z: number; yaw: number }>;
+  swapGestureRef: React.MutableRefObject<number>;
+  pingGestureRef: React.MutableRefObject<number>;
+  onFpsSample?: (fps: number) => void;
   onSendMove?: (payload: {
     seq: number;
     x: number;
@@ -69,15 +81,20 @@ interface HalfsightSceneProps {
 function HalfsightSceneInner({
   inputRef,
   playerPosRef,
+  swapGestureRef,
+  pingGestureRef,
+  onFpsSample,
   onSendMove,
   serverCorrectionRef,
 }: HalfsightSceneProps) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
 
   const mode = useHalfsightStore((s) => s.mode);
   const level = useHalfsightStore((s) => s.level);
   const runNonce = useHalfsightStore((s) => s.runNonce);
   const lens = useHalfsightStore((s) => s.lens);
+  const swapTransition = useHalfsightStore((s) => s.swapTransition);
+  const deathOverlaySec = useHalfsightStore((s) => s.deathOverlaySec);
   const activeCheckpointIndex = useHalfsightStore((s) => s.activeCheckpointIndex);
   const localPings = useHalfsightStore((s) => s.localPings);
   const mpRoom = useHalfsightStore((s) => s.mpRoom);
@@ -85,6 +102,19 @@ function HalfsightSceneInner({
   const settings = useHalfsightStore((s) => s.save.settings);
 
   const isMp = mode === "coop" || mode === "versus";
+  const biome = useMemo(() => selectBiomeForLevel(level), [level]);
+
+  // Procedural PMREM IBL Environment (cool studio for Architect, warm thermal for Oracle)
+  const pmremEnv = useMemo(() => {
+    if (settings.quality === "low") return null;
+    return createProceduralPmremEnv(gl, lens === "oracle");
+  }, [gl, lens, settings.quality]);
+
+  useEffect(() => {
+    return () => {
+      pmremEnv?.dispose();
+    };
+  }, [pmremEnv]);
 
   const simRef = useRef<PlayerSimState>(
     createPlayerSim(level.start.x, level.start.z)
@@ -97,11 +127,15 @@ function HalfsightSceneInner({
   const footstepAccRef = useRef(0);
   const netSendAccRef = useRef(0);
   const netSeqRef = useRef(0);
+  const wasGroundedRef = useRef(true);
+  const shakeRef = useRef(0);
+  const fpsFramesRef = useRef(0);
+  const fpsAccRef = useRef(0);
+  const cameraYawRef = useRef(0);
   const smoothCamPosRef = useRef(
     new THREE.Vector3(level.start.x, 7.5, level.start.z + 8.5)
   );
 
-  // Reset simulation on new level or restart
   useEffect(() => {
     simRef.current = createPlayerSim(level.start.x, level.start.z);
     dynamicRef.current = createInitialDynamicState(level);
@@ -109,6 +143,8 @@ function HalfsightSceneInner({
     accRef.current = 0;
     respawnPosRef.current = { x: level.start.x, z: level.start.z };
     invulnRef.current = 0.6;
+    wasGroundedRef.current = true;
+    shakeRef.current = 0;
     playerPosRef.current = {
       x: level.start.x,
       y: 0,
@@ -118,7 +154,6 @@ function HalfsightSceneInner({
     smoothCamPosRef.current.set(level.start.x, 7.5, level.start.z + 8.5);
   }, [level, runNonce, playerPosRef]);
 
-  // Keep dynamic state mirrored from multiplayer snapshot when online
   useEffect(() => {
     if (isMp && mpRoom?.dynamic) {
       dynamicRef.current = mpRoom.dynamic;
@@ -133,12 +168,17 @@ function HalfsightSceneInner({
   useFrame((state, rawDelta) => {
     const store = useHalfsightStore.getState();
     const dt = Math.min(0.05, Math.max(0.0001, rawDelta));
-    if (
-      state.camera instanceof THREE.PerspectiveCamera &&
-      state.camera.fov !== store.save.settings.fov
-    ) {
-      state.camera.fov = store.save.settings.fov;
-      state.camera.updateProjectionMatrix();
+    const stSettings = store.save.settings;
+
+    // Optional lightweight FPS counter (~2 Hz update)
+    if (stSettings.showFps && onFpsSample) {
+      fpsFramesRef.current += 1;
+      fpsAccRef.current += rawDelta;
+      if (fpsAccRef.current >= 0.5) {
+        onFpsSample(Math.round(fpsFramesRef.current / fpsAccRef.current));
+        fpsFramesRef.current = 0;
+        fpsAccRef.current = 0;
+      }
     }
 
     // Apply server reconciliation correction if any
@@ -152,7 +192,7 @@ function HalfsightSceneInner({
 
     const canSimulate =
       store.screen === "playing" &&
-      (!isMp || (store.mpRoom?.phase === "playing"));
+      (!isMp || store.mpRoom?.phase === "playing");
 
     if (canSimulate) {
       if (isMp && store.mpRoom) {
@@ -162,12 +202,10 @@ function HalfsightSceneInner({
         store.tickSoloTimers(dt);
       }
 
-      // Prune expired local pings
       if (!isMp && store.localPings.length > 0) {
         store.pruneLocalPings(Date.now());
       }
 
-      // Poll basic gamepad support (left stick move, right stick yaw, A jump, LB/RB swap)
       let gpMoveX = 0;
       let gpMoveZ = 0;
       let gpJump = false;
@@ -205,6 +243,7 @@ function HalfsightSceneInner({
           const jumpPressed = inp.jumpQueued || gpJump;
           inp.jumpQueued = false;
 
+          const prevVy = simRef.current.vy;
           stepPlayerPhysics(
             level,
             dynamicRef.current,
@@ -220,7 +259,18 @@ function HalfsightSceneInner({
             FIXED_PHYSICS_DT
           );
 
-          // Apply local predicted Co-op rope pull if enabled
+          // Soft vs Hard landing audio & camera shake
+          if (simRef.current.grounded && !wasGroundedRef.current) {
+            if (prevVy < -7.5) {
+              halfsightAudio.play("landHard", biome.surfaceType);
+              if (!stSettings.reducedMotion) shakeRef.current = 0.22;
+            } else if (prevVy < -2.2) {
+              halfsightAudio.play("landSoft", biome.surfaceType);
+            }
+          }
+          wasGroundedRef.current = simRef.current.grounded;
+
+          // Co-op rope constraints
           if (
             isMp &&
             store.mpRoom?.mode === "coop" &&
@@ -265,20 +315,19 @@ function HalfsightSceneInner({
             }
           }
 
-          // Footstep audio
+          // Surface-aware footsteps
           if (
             simRef.current.grounded &&
             Math.hypot(simRef.current.vx, simRef.current.vz) > 1.2
           ) {
             footstepAccRef.current += FIXED_PHYSICS_DT;
-            if (footstepAccRef.current >= (inp.sprint ? 0.24 : 0.34)) {
+            if (footstepAccRef.current >= (inp.sprint ? 0.23 : 0.34)) {
               footstepAccRef.current = 0;
-              halfsightAudio.play("footstep");
+              halfsightAudio.play("footstep", biome.surfaceType);
             }
           }
         }
 
-        // Solo dynamic world & authoritative solo checks
         if (!isMp) {
           stepDynamicWorld(
             level,
@@ -294,7 +343,6 @@ function HalfsightSceneInner({
             FIXED_PHYSICS_DT
           );
 
-          // Checkpoints
           for (const cp of level.checkpoints) {
             if (
               cp.index > store.activeCheckpointIndex &&
@@ -307,7 +355,6 @@ function HalfsightSceneInner({
             }
           }
 
-          // Hazards (ALWAYS lethal even when invisible in Architect lens!)
           if (invulnRef.current <= 0) {
             const killedBy = checkHazardCollision(
               level,
@@ -320,6 +367,7 @@ function HalfsightSceneInner({
             );
             if (killedBy) {
               halfsightAudio.play("death");
+              if (!stSettings.reducedMotion) shakeRef.current = 0.35;
               store.recordSoloDeath();
               simRef.current = createPlayerSim(
                 respawnPosRef.current.x,
@@ -330,7 +378,6 @@ function HalfsightSceneInner({
             }
           }
 
-          // Exit reached!
           if (
             Math.hypot(
               simRef.current.x - level.exit.x,
@@ -345,7 +392,6 @@ function HalfsightSceneInner({
         }
       }
 
-      // Danger proximity hum (only when Oracle or Omniscient)
       if (lens === "oracle" || lens === "omniscient") {
         const d = nearestHazardDistance(level, simRef.current.x, simRef.current.z);
         halfsightAudio.setDangerProximity(d < 4.5 ? 1 - d / 4.5 : 0);
@@ -353,7 +399,6 @@ function HalfsightSceneInner({
         halfsightAudio.setDangerProximity(0);
       }
 
-      // 20 Hz multiplayer position sync
       if (isMp && onSendMove && localAlive) {
         netSendAccRef.current += dt;
         if (netSendAccRef.current >= 0.05) {
@@ -374,7 +419,7 @@ function HalfsightSceneInner({
       halfsightAudio.setDangerProximity(0);
     }
 
-    // Export latest player position for HUD compass & ping placement
+    cameraYawRef.current = inputRef.current.cameraYaw;
     playerPosRef.current = {
       x: simRef.current.x,
       y: simRef.current.y,
@@ -382,63 +427,122 @@ function HalfsightSceneInner({
       yaw: inputRef.current.cameraYaw,
     };
 
-    // Camera follow (first-person OR collision-aware smooth third-person)
+    // Sprint FOV kick + dynamic FOV sync
+    const speed = Math.hypot(simRef.current.vx, simRef.current.vz);
+    const sprintBoost =
+      !stSettings.reducedMotion && inputRef.current.sprint && speed > 5.8 ? 4.5 : 0;
+    if (state.camera instanceof THREE.PerspectiveCamera) {
+      const targetFov = stSettings.fov + sprintBoost;
+      if (Math.abs(state.camera.fov - targetFov) > 0.08) {
+        state.camera.fov += (targetFov - state.camera.fov) * Math.min(1, dt * 8);
+        state.camera.updateProjectionMatrix();
+      }
+    }
+
+    // Camera follow with subtle landing shake & head-bob
+    shakeRef.current = Math.max(0, shakeRef.current - dt * 1.8);
+    const shakeX =
+      shakeRef.current > 0
+        ? (Math.sin(state.clock.elapsedTime * 55) * shakeRef.current * 0.35)
+        : 0;
+    const shakeY =
+      shakeRef.current > 0
+        ? (Math.cos(state.clock.elapsedTime * 62) * shakeRef.current * 0.25)
+        : 0;
+
     const p = simRef.current;
     const yaw = inputRef.current.cameraYaw;
     const pitch = inputRef.current.cameraPitch;
 
-    if (settings.firstPerson) {
-      camera.position.set(p.x, p.y + 1.28, p.z);
+    if (stSettings.firstPerson) {
+      const bob =
+        !stSettings.reducedMotion && p.grounded && speed > 0.8
+          ? Math.sin(state.clock.elapsedTime * 11) * 0.04
+          : 0;
+      camera.position.set(p.x + shakeX, p.y + 1.38 + bob + shakeY, p.z);
       const lookX = p.x - Math.sin(yaw) * Math.cos(pitch) * 6;
-      const lookY = p.y + 1.28 - Math.sin(pitch) * 6;
+      const lookY = p.y + 1.38 - Math.sin(pitch) * 6;
       const lookZ = p.z - Math.cos(yaw) * Math.cos(pitch) * 6;
       camera.lookAt(lookX, lookY, lookZ);
     } else {
-      // Third-person angled camera with subtle wall-avoidance clamping
       const camDist = 7.4;
       const camHeight = 6.2 + pitch * 2.4;
       let targetX = p.x + Math.sin(yaw) * camDist;
       let targetZ = p.z + Math.cos(yaw) * camDist;
 
-      // Keep camera inside outer arena perimeter so outer walls never block view
       const halfW = level.cols * level.tileSize * 0.5 - 0.8;
       const halfD = level.rows * level.tileSize * 0.5 - 0.8;
       targetX = Math.max(-halfW, Math.min(halfW, targetX));
       targetZ = Math.max(-halfD, Math.min(halfD, targetZ));
 
-      const damp = settings.reducedMotion ? 1 : Math.min(1, dt * 8.5);
+      const damp = stSettings.reducedMotion ? 1 : Math.min(1, dt * 8.5);
       smoothCamPosRef.current.lerp(
-        new THREE.Vector3(targetX, p.y + camHeight, targetZ),
+        new THREE.Vector3(targetX + shakeX, p.y + camHeight + shakeY, targetZ),
         damp
       );
       camera.position.copy(smoothCamPosRef.current);
-      camera.lookAt(p.x, p.y + 0.85, p.z);
+      camera.lookAt(p.x, p.y + 0.92, p.z);
     }
   });
 
-  const fogColor =
+  const bgColor =
     lens === "oracle"
-      ? "#14060D"
+      ? biome.oracleBg
       : lens === "omniscient"
         ? "#110B22"
-        : "#091224";
+        : biome.architectBg;
+  const fogColor =
+    lens === "oracle"
+      ? biome.oracleFog
+      : lens === "omniscient"
+        ? "#140D28"
+        : biome.architectFog;
 
   const lowQuality = settings.quality === "low";
-  const highQuality = settings.quality === "high";
+  const highOrUltra = settings.quality === "high" || settings.quality === "ultra";
+  const castShadows = settings.shadowsEnabled && !lowQuality;
+  const shadowSize =
+    settings.quality === "ultra" ? 2048 : settings.quality === "high" ? 1024 : 512;
+
+  const enablePost = settings.postProcessing && !lowQuality && !settings.reduceEffects;
+  const chromaAmt =
+    !settings.reducedMotion && (swapTransition > 0.05 || deathOverlaySec > 0.2)
+      ? 0.0035
+      : 0;
+  const chromaOffset = useMemo(
+    () => new THREE.Vector2(chromaAmt, chromaAmt * 0.6),
+    [chromaAmt]
+  );
 
   return (
     <>
-      <color attach="background" args={[fogColor]} />
-      <fog attach="fog" args={[fogColor, 14, lens === "oracle" ? 30 : 42]} />
+      <color attach="background" args={[bgColor]} />
+      {pmremEnv && <primitive object={pmremEnv} attach="environment" />}
+      <fogExp2
+        attach="fog"
+        args={[fogColor, lens === "oracle" ? 0.036 : 0.022]}
+      />
 
-      <ambientLight intensity={lens === "oracle" ? 0.5 : 0.72} color="#CBD5E1" />
+      {/* Balanced Key + Fill Lighting (augmented by PMREM IBL) */}
+      <hemisphereLight
+        args={[
+          lens === "oracle" ? biome.oracleKeyLight : biome.architectKeyLight,
+          "#0B1020",
+          lens === "oracle" ? 0.45 : 0.62,
+        ]}
+      />
       <directionalLight
         position={[14, 24, 12]}
-        intensity={lens === "oracle" ? 0.7 : 1.15}
-        color={lens === "oracle" ? "#FCA5A5" : "#BAE6FD"}
-        castShadow={!lowQuality}
-        shadow-mapSize-width={highQuality ? 1024 : 512}
-        shadow-mapSize-height={highQuality ? 1024 : 512}
+        intensity={lens === "oracle" ? 0.85 : 1.35}
+        color={lens === "oracle" ? biome.oracleKeyLight : biome.architectKeyLight}
+        castShadow={castShadows}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
+        shadow-bias={-0.0005}
+        shadow-camera-left={-32}
+        shadow-camera-right={32}
+        shadow-camera-top={32}
+        shadow-camera-bottom={-32}
       />
 
       <HalfsightWorld3D
@@ -448,13 +552,19 @@ function HalfsightSceneInner({
         elapsedRef={elapsedRef}
         activeCheckpointIndex={activeCheckpointIndex}
         colorblind={settings.colorblindPalette}
-        lowQuality={lowQuality}
+        quality={settings.quality}
+        shadowsEnabled={settings.shadowsEnabled}
+        reduceEffects={settings.reduceEffects}
       />
 
       <LocalExplorer3D
         simRef={simRef}
         lens={lens}
         firstPerson={settings.firstPerson}
+        swapGestureRef={swapGestureRef}
+        pingGestureRef={pingGestureRef}
+        cameraYawRef={cameraYawRef}
+        castShadow={castShadows}
       />
 
       {isMp && mpRoom && (
@@ -463,19 +573,37 @@ function HalfsightSceneInner({
           localPlayerId={mpPlayerId}
           ropeEnabled={mpRoom.mode === "coop" && mpRoom.ropeEnabled}
           localSimRef={simRef}
+          castShadow={castShadows}
         />
       )}
 
       <WorldPings3D pings={activePings} />
 
-      {!lowQuality && (
+      {enablePost && (
         <EffectComposer multisampling={0}>
           <Bloom
-            intensity={highQuality ? 0.65 : 0.4}
-            luminanceThreshold={0.75}
+            intensity={
+              !settings.bloomEnabled
+                ? 0
+                : settings.quality === "ultra"
+                  ? 0.72
+                  : highOrUltra
+                    ? 0.56
+                    : 0.38
+            }
+            luminanceThreshold={0.78}
             mipmapBlur
           />
-          <Vignette eskil={false} offset={0.22} darkness={0.55} />
+          <Vignette eskil={false} offset={0.22} darkness={0.52} />
+          <Noise
+            opacity={highOrUltra ? 0.025 : 0}
+            blendFunction={BlendFunction.SOFT_LIGHT}
+          />
+          <ChromaticAberration
+            offset={chromaOffset}
+            radialModulation={false}
+            modulationOffset={0.15}
+          />
         </EffectComposer>
       )}
     </>
@@ -483,16 +611,31 @@ function HalfsightSceneInner({
 }
 
 export function HalfsightScene(props: HalfsightSceneProps) {
-  const quality = useHalfsightStore((s) => s.save.settings.quality);
-  const dpr: [number, number] =
-    quality === "low" ? [1, 1] : quality === "high" ? [1, 2] : [1, 1.5];
+  const settings = useHalfsightStore((s) => s.save.settings);
+  const baseDpr =
+    settings.quality === "low"
+      ? 1
+      : settings.quality === "ultra"
+        ? 2
+        : settings.quality === "high"
+          ? 1.5
+          : 1.25;
+  const scaledDpr = Math.max(
+    0.6,
+    Math.min(2, baseDpr * (settings.resolutionScale || 1))
+  );
 
   return (
     <Canvas
-      shadows={quality !== "low"}
-      dpr={dpr}
-      camera={{ position: [0, 8, 10], fov: 66, near: 0.15, far: 110 }}
-      gl={{ antialias: quality !== "low", powerPreference: "high-performance" }}
+      shadows={settings.shadowsEnabled && settings.quality !== "low"}
+      dpr={[Math.min(1, scaledDpr), scaledDpr]}
+      camera={{ position: [0, 8, 10], fov: 66, near: 0.15, far: 115 }}
+      gl={{
+        antialias: settings.quality !== "low",
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.08,
+      }}
       className="h-full w-full"
     >
       <HalfsightSceneInner {...props} />

@@ -6,7 +6,7 @@ import type { ScoreBreakdown } from "./core";
 
 const STORAGE_KEY = "playgrid_halfsight_v1";
 
-export type HalfsightQuality = "low" | "medium" | "high";
+export type HalfsightQuality = "low" | "medium" | "high" | "ultra";
 
 export interface HalfsightSettings {
   masterVolume: number; // 0..1
@@ -15,6 +15,12 @@ export interface HalfsightSettings {
   mouseSensitivity: number; // 0.4..2.0
   fov: number; // 55..85
   quality: HalfsightQuality;
+  resolutionScale: number; // 0.6..1.25
+  shadowsEnabled: boolean;
+  postProcessing: boolean;
+  bloomEnabled: boolean;
+  showFps: boolean;
+  reduceEffects: boolean;
   invertY: boolean;
   colorblindPalette: boolean;
   reducedMotion: boolean;
@@ -47,7 +53,13 @@ export const DEFAULT_HALFSIGHT_SETTINGS: HalfsightSettings = {
   muted: false,
   mouseSensitivity: 1.0,
   fov: 66,
-  quality: "medium",
+  quality: "high",
+  resolutionScale: 1.0,
+  shadowsEnabled: true,
+  postProcessing: true,
+  bloomEnabled: true,
+  showFps: false,
+  reduceEffects: false,
   invertY: false,
   colorblindPalette: false,
   reducedMotion: false,

@@ -204,3 +204,15 @@ npx tsx scripts/test-echoheist-core.ts
 - **Controls:** `WASD` / Arrows move, Mouse Drag look, `Shift` sprint, `Space` jump, `Q` / `Tab` swap lens (Solo), hold `C` Ping Wheel, `V` 1st/3rd-person camera, `Esc`/`P` pause.
 - **Architecture:** Shared framework-free deterministic generator, hazard timing, physics, and scoring in `src/lib/halfsight/core/` reused identically by the React Three Fiber client (`src/components/halfsight/`) and the authoritative Socket.IO server (`server/src/halfsight/`).
 - **Tests:** `npx tsx scripts/test-halfsight-core.ts` (PRNG, 500-seed solvability, <50ms gen, hazards, physics, anti-cheat) and `npx tsx scripts/test-halfsight-mp.ts` (live 2-client Co-op + Versus integration).
+
+### Halfsight Graphics, Biomes & Quality Presets
+
+- **PBR Surfaces & PMREM IBL:** Procedural 512×512 concrete panel, worn tile, and warning chevron PBR maps (`map`, `bumpMap`, `roughnessMap`) lit by a real-time procedural PMREM Image-Based Lighting probe (`src/lib/halfsight/visuals/pbrTextures.ts`) with ACES Filmic tone mapping.
+- **3 Deterministic Biomes:** *Industrial Lab* (concrete), *Flooded Archive* (reflective wet tiles), and *Glass & Steel Vault* (brushed metal), selected deterministically from `(seed, tier)` alongside modular lamps, pipes, ceiling fans, and decals (`src/lib/halfsight/core/biomes.ts`).
+- **Articulated Character Rig:** Velocity-driven humanoid explorer (`HalfsightCharacter3D.tsx`) with idle breathing, walk/run blend, airborne tuck, landing squash, sprint lean, secondary spring scarf, lens-swap visor gesture, ping gesture, and collapse/materialize animations — animated on remote players purely from synced velocity.
+- **Quality Presets** (persisted in `localStorage`, plus resolution scale, shadows, post-processing, bloom, FPS counter, colorblind palette, and reduced-motion/reduce-effects toggles):
+  - **Low:** 1× DPR, no dynamic shadows, no post-processing, no dust particles (targets 60 FPS on integrated GPUs).
+  - **Medium:** 1.25× DPR, 512px PCF shadows, PMREM IBL, Bloom + Vignette, 45 dust motes.
+  - **High:** 1.5× DPR, 1024px PCF shadows, PMREM IBL, volumetric lamp cones, subtle film grain, chromatic aberration on swap/damage, 90 dust motes.
+  - **Ultra:** 2× DPR, 2048px PCF shadows, full Bloom + Grain + volumetric cones, 140 dust motes.
+- See [CREDITS.md](./CREDITS.md) for asset and library licenses.

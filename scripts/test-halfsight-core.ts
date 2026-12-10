@@ -25,9 +25,11 @@ import {
   evaluateSpikePlate,
   evaluateSweeper,
   generateLevel,
+  generateLevelDressing,
   getCampaignLevel,
   getDailySeedInfo,
   PLAYER_RADIUS,
+  selectBiomeForLevel,
   stepPlayerPhysics,
   TUTORIAL_LEVELS,
   validateServerMovement,
@@ -187,10 +189,30 @@ function testTutorialAndCampaign() {
   console.log("[PASS 06] All 3 Tutorial levels & 12 Campaign levels verified solvable");
 }
 
+function testBiomesAndDressingDeterminism() {
+  const lvl = generateLevel(314159, "medium");
+  const b1 = selectBiomeForLevel(lvl);
+  const b2 = selectBiomeForLevel(lvl);
+  assert.deepEqual(b1, b2, "Biome selection must be deterministic for a seed");
+
+  const d1 = generateLevelDressing(lvl);
+  const d2 = generateLevelDressing(lvl);
+  assert.deepEqual(d1, d2, "Modular environment dressing must be identical across clients");
+  assert.ok(d1.lamps.length > 0, "Dressing should place overhead corridor lamps");
+  assert.ok(
+    d1.decals.some((d) => d.kind === "warning"),
+    "Dressing should place Oracle warning decals under hazards"
+  );
+  console.log(
+    `[PASS 07] Deterministic biome (${b1.name}) & modular dressing (${d1.lamps.length} lamps, ${d1.pipes.length} pipes, ${d1.decals.length} decals) verified`
+  );
+}
+
 testPrngAndDaily();
 testGeneratorDeterminismAnd500Seeds();
 testDeterministicHazards();
 testScoringAndShare();
 testPhysicsAndServerValidation();
 testTutorialAndCampaign();
-console.log("\nALL 6 HALFSIGHT CORE UNIT TEST SUITES PASSED!");
+testBiomesAndDressingDeterminism();
+console.log("\nALL 7 HALFSIGHT CORE UNIT TEST SUITES PASSED!");

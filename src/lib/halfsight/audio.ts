@@ -8,12 +8,17 @@
 export type HalfsightSfx =
   | "swap"
   | "footstep"
+  | "landSoft"
+  | "landHard"
+  | "ropeStrain"
   | "ping"
   | "death"
   | "checkpoint"
   | "victory"
   | "click"
   | "error";
+
+export type SurfaceType = "concrete" | "tile" | "metal";
 
 class HalfsightAudioEngine {
   private ctx: AudioContext | null = null;
@@ -108,7 +113,7 @@ class HalfsightAudioEngine {
     this.dangerGain.gain.setTargetAtTime(clamped * 0.06, this.ctx.currentTime, 0.08);
   }
 
-  play(sfx: HalfsightSfx): void {
+  play(sfx: HalfsightSfx, surface: SurfaceType = "concrete"): void {
     if (this.muted || !this.unlocked || !this.ctx || !this.sfxGain) return;
     if (this.ctx.state === "suspended") {
       void this.ctx.resume().catch(() => {});
@@ -134,13 +139,45 @@ class HalfsightAudioEngine {
         break;
       }
       case "footstep": {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(115 + Math.random() * 25, now);
-        osc.frequency.exponentialRampToValueAtTime(50, now + 0.06);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        const baseFreq =
+          surface === "metal" ? 210 : surface === "tile" ? 160 : 112;
+        osc.type = surface === "metal" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(baseFreq + Math.random() * 28, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.42, now + 0.06);
+        gain.gain.setValueAtTime(surface === "metal" ? 0.075 : 0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
         osc.start(now);
-        osc.stop(now + 0.08);
+        osc.stop(now + 0.085);
+        break;
+      }
+      case "landSoft": {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(105, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+        break;
+      }
+      case "landHard": {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.18);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.21);
+        break;
+      }
+      case "ropeStrain": {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(175, now + 0.12);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.15);
         break;
       }
       case "ping": {

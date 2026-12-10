@@ -31,6 +31,7 @@ import {
   formatDurationMMSS,
   getDailySeedInfo,
   QUICK_CHAT_PHRASES,
+  selectBiomeForLevel,
   TUTORIAL_LEVELS,
   type PingKind,
 } from "@/lib/halfsight/core";
@@ -43,6 +44,7 @@ import type { HalfsightQuality } from "@/lib/halfsight/storage";
 
 interface HalfsightHUDProps {
   playerPosRef: React.MutableRefObject<{ x: number; y: number; z: number; yaw: number }>;
+  fps: number | null;
   isFullscreen: boolean;
   fullscreenSupported: boolean;
   onToggleFullscreen: () => void;
@@ -65,6 +67,7 @@ const PING_OPTIONS: Array<{ kind: PingKind; label: string; color: string }> = [
 
 export function HalfsightHUD({
   playerPosRef,
+  fps,
   isFullscreen,
   fullscreenSupported,
   onToggleFullscreen,
@@ -117,6 +120,7 @@ export function HalfsightHUD({
   const meMp = mpRoom?.players.find((p) => p.playerId === mpPlayerId);
   const dailyInfo = getDailySeedInfo();
   const dailyBest = save.dailyBests[dailyInfo.dateKey];
+  const biome = selectBiomeForLevel(level);
 
   // Update mini compass arrow pointing toward Exit at ~10 Hz
   useEffect(() => {
@@ -145,20 +149,35 @@ export function HalfsightHUD({
         />
       )}
 
-      {/* Smooth Scanline Sweep transition on lens swap */}
-      {screen === "playing" && swapTransition > 0 && !save.settings.reducedMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-10 h-16"
-          style={{
-            top: `${(1 - swapTransition) * 100}%`,
-            background:
-              lens === "oracle"
-                ? "linear-gradient(to bottom, transparent, rgba(239,68,68,0.45), transparent)"
-                : "linear-gradient(to bottom, transparent, rgba(56,189,248,0.45), transparent)",
-          }}
-        />
-      )}
+      {/* Cinematic Radial + Scanline Dissolve Transition on Lens Swap */}
+      {screen === "playing" &&
+        swapTransition > 0 &&
+        !save.settings.reducedMotion &&
+        !save.settings.reduceEffects && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10"
+              style={{
+                background:
+                  lens === "oracle"
+                    ? `radial-gradient(circle at center, transparent ${(1 - swapTransition) * 85}%, rgba(239,68,68,0.42) ${(1 - swapTransition) * 100 + 12}%, transparent 100%)`
+                    : `radial-gradient(circle at center, transparent ${(1 - swapTransition) * 85}%, rgba(56,189,248,0.42) ${(1 - swapTransition) * 100 + 12}%, transparent 100%)`,
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 z-10 h-20"
+              style={{
+                top: `${(1 - swapTransition) * 100}%`,
+                background:
+                  lens === "oracle"
+                    ? "linear-gradient(to bottom, transparent, rgba(251,146,60,0.55), transparent)"
+                    : "linear-gradient(to bottom, transparent, rgba(56,189,248,0.55), transparent)",
+              }}
+            />
+          </>
+        )}
 
       {/* Death flash overlay */}
       {screen === "playing" && (deathOverlaySec > 0 || (isMp && meMp && !meMp.alive)) && (
@@ -209,6 +228,14 @@ export function HalfsightHUD({
               <span className="hidden rounded-full border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-xs font-bold text-slate-200 sm:inline">
                 {level.name}
               </span>
+              <span className="hidden rounded-full border border-sky-400/25 bg-slate-950/75 px-2 py-0.5 text-[10px] font-bold text-sky-200/80 lg:inline">
+                {biome.name}
+              </span>
+              {save.settings.showFps && fps !== null && (
+                <span className="rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-300">
+                  {fps} FPS
+                </span>
+              )}
 
               {activeCheckpointIndex > 0 && (
                 <span className="rounded-full border border-emerald-400/40 bg-emerald-950/80 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
@@ -1011,22 +1038,102 @@ export function HalfsightHUD({
             </label>
 
             <label className="block">
-              <span className="font-bold">Graphics Quality</span>
+              <span className="font-bold">Graphics Quality Preset</span>
               <select
                 aria-label="Halfsight graphics quality"
                 value={save.settings.quality}
-                onChange={(e) =>
-                  updateSettings({ quality: e.target.value as HalfsightQuality })
-                }
+                onChange={(e) => {
+                  const q = e.target.value as HalfsightQuality;
+                  updateSettings({
+                    quality: q,
+                    shadowsEnabled: q !== "low",
+                    postProcessing: q !== "low",
+                    bloomEnabled: q !== "low",
+                  });
+                }}
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-semibold text-white"
               >
-                <option value="low">Low (Performance · No Post-FX)</option>
-                <option value="medium">Medium (Balanced Bloom)</option>
-                <option value="high">High (Crisp Shadows + Bloom)</option>
+                <option value="low">Low (Integrated GPU · 60 FPS)</option>
+                <option value="medium">Medium (PBR + Shadows + Bloom)</option>
+                <option value="high">High (PMREM IBL + Light Cones + Grain)</option>
+                <option value="ultra">Ultra (2K Shadows + Max Dust + Full Bloom)</option>
               </select>
             </label>
 
+            <label className="block">
+              <div className="flex justify-between font-bold">
+                <span>Resolution Scale</span>
+                <span>{Math.round(save.settings.resolutionScale * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.6}
+                max={1.25}
+                step={0.05}
+                value={save.settings.resolutionScale}
+                onChange={(e) =>
+                  updateSettings({ resolutionScale: Number(e.target.value) })
+                }
+                className="mt-1 w-full accent-sky-400"
+              />
+            </label>
+
             <div className="grid grid-cols-2 gap-2 pt-1">
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={save.settings.shadowsEnabled}
+                  onChange={(e) =>
+                    updateSettings({ shadowsEnabled: e.target.checked })
+                  }
+                  className="accent-sky-400"
+                />
+                <span>Dynamic Shadows</span>
+              </label>
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={save.settings.postProcessing}
+                  onChange={(e) =>
+                    updateSettings({ postProcessing: e.target.checked })
+                  }
+                  className="accent-sky-400"
+                />
+                <span>Post-Processing</span>
+              </label>
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={save.settings.bloomEnabled}
+                  onChange={(e) =>
+                    updateSettings({ bloomEnabled: e.target.checked })
+                  }
+                  className="accent-sky-400"
+                />
+                <span>Emissive Bloom</span>
+              </label>
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={save.settings.showFps}
+                  onChange={(e) =>
+                    updateSettings({ showFps: e.target.checked })
+                  }
+                  className="accent-emerald-400"
+                />
+                <span>Show FPS Counter</span>
+              </label>
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={save.settings.reduceEffects}
+                  onChange={(e) =>
+                    updateSettings({ reduceEffects: e.target.checked })
+                  }
+                  className="accent-amber-400"
+                />
+                <span>Reduce Effects</span>
+              </label>
               <label className="flex items-center gap-2 font-semibold">
                 <input
                   type="checkbox"

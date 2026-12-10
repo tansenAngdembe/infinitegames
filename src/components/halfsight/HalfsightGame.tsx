@@ -36,6 +36,7 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
   const { recordPlayed, recordBestScore } = useArcadeStorage();
 
   const [startCountdown, setStartCountdown] = useState<number | null>(null);
+  const [fps, setFps] = useState<number | null>(null);
   const lastRunNonceRef = useRef<number>(0);
 
   const screen = useHalfsightStore((s) => s.screen);
@@ -73,6 +74,8 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
   });
 
   const playerPosRef = useRef({ x: 0, y: 0, z: 0, yaw: 0 });
+  const swapGestureRef = useRef(0);
+  const pingGestureRef = useRef(0);
   const serverCorrectionRef = useRef<{ x: number; y: number; z: number } | null>(
     null
   );
@@ -280,6 +283,7 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
   const handleSwapLens = useCallback(() => {
     halfsightAudio.unlock();
     const ok = trySwapLens();
+    if (ok) swapGestureRef.current = 0.55;
     halfsightAudio.play(ok ? "swap" : "error");
   }, [trySwapLens]);
 
@@ -287,6 +291,7 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
     (kind: PingKind) => {
       halfsightAudio.unlock();
       halfsightAudio.play("ping");
+      pingGestureRef.current = 0.6;
       const pos = playerPosRef.current;
       const st = useHalfsightStore.getState();
       if (st.mode === "coop" || st.mode === "versus") {
@@ -443,6 +448,9 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
       <HalfsightScene
         inputRef={inputRef}
         playerPosRef={playerPosRef}
+        swapGestureRef={swapGestureRef}
+        pingGestureRef={pingGestureRef}
+        onFpsSample={setFps}
         onSendMove={handleSendMove}
         serverCorrectionRef={serverCorrectionRef}
       />
@@ -450,6 +458,7 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
       {startCountdown === null && (
         <HalfsightHUD
           playerPosRef={playerPosRef}
+          fps={fps}
           isFullscreen={isFullscreen}
           fullscreenSupported={isSupported}
           onToggleFullscreen={toggleFullscreen}
