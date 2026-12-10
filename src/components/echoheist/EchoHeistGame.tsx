@@ -14,6 +14,7 @@ import { echoHeistAudio } from "@/lib/echoheist/audio";
 import { useEchoHeistStore } from "@/lib/echoheist/store";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { useFullscreen } from "@/hooks/useFullscreen";
+import { CountdownOverlay } from "@/components/ui/GameFullscreenStage";
 import { EchoHeistCanvas } from "./EchoHeistCanvas";
 import { EchoHeistOverlays } from "./EchoHeistOverlays";
 import { MobileTouchControls } from "./MobileTouchControls";
@@ -91,9 +92,14 @@ export interface EchoHeistGameProps {
  */
 export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isFullscreen, isSupported, toggle: toggleFullscreen } =
-    useFullscreen(containerRef);
+  const {
+    isFullscreen,
+    isSupported,
+    enter: enterFullscreen,
+    toggle: toggleFullscreen,
+  } = useFullscreen(containerRef);
   const { recordPlayed, recordBestScore } = useArcadeStorage();
+  const [startCountdown, setStartCountdown] = useState<number | null>(null);
 
   const screen = useEchoHeistStore((s) => s.screen);
   const mode = useEchoHeistStore((s) => s.mode);
@@ -148,6 +154,7 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   const launchMode = useCallback(
     (nextMode: GameMode) => {
       echoHeistAudio.unlock();
+      void enterFullscreen();
       runCounterRef.current += 1;
       const seed = createSeedForMode(nextMode, runCounterRef.current);
       const nextRuntime = createRuntime(nextMode, seed);
@@ -160,9 +167,27 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
         powerUp: st.powerUpPickup?.type ?? null,
       });
       startModeAction(nextMode);
+      setScreen("paused");
+      setStartCountdown(3);
     },
-    [startModeAction]
+    [enterFullscreen, setScreen, startModeAction]
   );
+
+  // Automatic 3 -> 2 -> 1 countdown before gameplay begins in fullscreen
+  useEffect(() => {
+    if (startCountdown === null) return;
+    if (startCountdown <= 0) {
+      const id = window.requestAnimationFrame(() => {
+        setStartCountdown(null);
+        setScreen("playing");
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+    const timer = window.setTimeout(() => {
+      setStartCountdown((prev) => (prev !== null ? prev - 1 : null));
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [startCountdown, setScreen]);
 
   const handleRestartRun = useCallback(() => {
     launchMode(mode);
@@ -279,7 +304,7 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
       ref={containerRef}
       className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-[#060B18] shadow-xl ${
         isFullscreen
-          ? "h-screen w-screen rounded-none border-none"
+          ? "fixed inset-0 z-50 h-screen w-screen rounded-none border-none"
           : "aspect-[16/10] min-h-[440px] max-h-[76vh] sm:aspect-[16/9]"
       }`}
       style={{ touchAction: "none" }}
@@ -293,15 +318,21 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
         onVaultChanged={handleVaultChanged}
       />
 
-      <EchoHeistOverlays
-        vault={sceneSync.vault}
-        isFullscreen={isFullscreen}
-        fullscreenSupported={isSupported}
-        onToggleFullscreen={toggleFullscreen}
-        onStartMode={launchMode}
-        onRestartRun={handleRestartRun}
-        onUsePowerUp={() => runtimeRef.current.triggerPowerUp()}
-      />
+      {startCountdown === null && (
+        <EchoHeistOverlays
+          vault={sceneSync.vault}
+          isFullscreen={isFullscreen}
+          fullscreenSupported={isSupported}
+          onToggleFullscreen={toggleFullscreen}
+          onStartMode={launchMode}
+          onRestartRun={handleRestartRun}
+          onUsePowerUp={() => runtimeRef.current.triggerPowerUp()}
+        />
+      )}
+
+      {startCountdown !== null && startCountdown > 0 && (
+        <CountdownOverlay count={startCountdown} title="Echo Heist" />
+      )}
 
       {screen === "playing" && (
         <MobileTouchControls

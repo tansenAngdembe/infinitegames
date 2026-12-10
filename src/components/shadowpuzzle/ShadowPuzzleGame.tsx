@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getLevelByIndex,
   getTotalStars,
@@ -10,6 +10,7 @@ import { shadowAudio } from "@/lib/shadowpuzzle/audio";
 import { useShadowPuzzleStore } from "@/lib/shadowpuzzle/store";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { useFullscreen } from "@/hooks/useFullscreen";
+import { CountdownOverlay } from "@/components/ui/GameFullscreenStage";
 import { ShadowOverlays } from "./ShadowOverlays";
 import { ShadowScene, type ShadowInputRef } from "./ShadowScene";
 
@@ -28,9 +29,15 @@ export default function ShadowPuzzleGame({
   autoStartLevel,
 }: ShadowPuzzleGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isFullscreen, isSupported, toggle: toggleFullscreen } =
-    useFullscreen(containerRef);
+  const {
+    isFullscreen,
+    isSupported,
+    enter: enterFullscreen,
+    toggle: toggleFullscreen,
+  } = useFullscreen(containerRef);
   const { recordPlayed, recordBestScore } = useArcadeStorage();
+  const [startCountdown, setStartCountdown] = useState<number | null>(null);
+  const lastCountdownNonceRef = useRef<number>(0);
 
   const screen = useShadowPuzzleStore((s) => s.screen);
   const currentLevelIndex = useShadowPuzzleStore((s) => s.currentLevelIndex);
@@ -51,6 +58,35 @@ export default function ShadowPuzzleGame({
   });
 
   const level = getLevelByIndex(currentLevelIndex);
+
+  // Auto-enter fullscreen + trigger 3 -> 2 -> 1 countdown on every level start
+  useEffect(() => {
+    if (screen === "playing" && runNonce !== lastCountdownNonceRef.current) {
+      lastCountdownNonceRef.current = runNonce;
+      void enterFullscreen();
+      const id = window.requestAnimationFrame(() => {
+        setScreen("paused");
+        setStartCountdown(3);
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+    return undefined;
+  }, [screen, runNonce, enterFullscreen, setScreen]);
+
+  useEffect(() => {
+    if (startCountdown === null) return;
+    if (startCountdown <= 0) {
+      const id = window.requestAnimationFrame(() => {
+        setStartCountdown(null);
+        setScreen("playing");
+      });
+      return () => window.cancelAnimationFrame(id);
+    }
+    const timer = window.setTimeout(() => {
+      setStartCountdown((prev) => (prev !== null ? prev - 1 : null));
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [startCountdown, setScreen]);
 
   // Hydrate saved progression + settings
   useEffect(() => {
@@ -194,7 +230,7 @@ export default function ShadowPuzzleGame({
       ref={containerRef}
       className={`relative w-full overflow-hidden rounded-xl border border-purple-900/60 bg-[#1A0E29] shadow-xl ${
         isFullscreen
-          ? "h-screen w-screen rounded-none border-none"
+          ? "fixed inset-0 z-50 h-screen w-screen rounded-none border-none"
           : "aspect-[16/10] min-h-[460px] max-h-[78vh] sm:aspect-[16/9]"
       }`}
       style={{ touchAction: "none" }}
@@ -207,12 +243,21 @@ export default function ShadowPuzzleGame({
         lowQuality={lowQuality}
       />
 
-      <ShadowOverlays
-        inputRef={inputRef}
-        isFullscreen={isFullscreen}
-        fullscreenSupported={isSupported}
-        onToggleFullscreen={toggleFullscreen}
-      />
+      {startCountdown === null && (
+        <ShadowOverlays
+          inputRef={inputRef}
+          isFullscreen={isFullscreen}
+          fullscreenSupported={isSupported}
+          onToggleFullscreen={toggleFullscreen}
+        />
+      )}
+
+      {startCountdown !== null && startCountdown > 0 && (
+        <CountdownOverlay
+          count={startCountdown}
+          title={`Puzzle ${level.index} · ${level.name}`}
+        />
+      )}
 
       {screen === "playing" && (
         <span className="sr-only" aria-live="polite">
