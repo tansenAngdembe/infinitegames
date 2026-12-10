@@ -62,9 +62,10 @@ export function VaultItemsAndEffects({
   const tutorialBeaconRef = useRef<THREE.Group>(null);
   const particleMeshRef = useRef<THREE.InstancedMesh>(null);
 
-  // Pre-allocated particle pool (ZERO per-frame heap allocations)
-  const pool = useMemo<ParticleSlot[]>(() => {
-    return Array.from({ length: poolSize }, () => ({
+  // Pre-allocated particle pool in a mutable ref (ZERO per-frame heap allocations)
+  const poolRef = useRef<ParticleSlot[]>([]);
+  useEffect(() => {
+    poolRef.current = Array.from({ length: poolSize }, () => ({
       active: false,
       x: 0,
       y: -10,
@@ -79,8 +80,8 @@ export function VaultItemsAndEffects({
   }, [poolSize]);
 
   const poolCursorRef = useRef(0);
-  const tempDummy = useMemo(() => new THREE.Object3D(), []);
-  const tempColor = useMemo(() => new THREE.Color(), []);
+  const tempDummyRef = useRef(new THREE.Object3D());
+  const tempColorRef = useRef(new THREE.Color());
 
   const sharedGeo = useMemo(() => {
     const particleGeo = new THREE.OctahedronGeometry(1, 0);
@@ -101,6 +102,10 @@ export function VaultItemsAndEffects({
     const rt = runtimeRef.current;
     const state = rt.sim.getState();
     const t = rt.elapsed;
+    const pool = poolRef.current;
+    const tempDummy = tempDummyRef.current;
+    const tempColor = tempColorRef.current;
+    if (pool.length === 0) return;
 
     // 1. Drain particle spawn queue into the fixed pool
     while (rt.particleQueue.length > 0) {
@@ -108,8 +113,8 @@ export function VaultItemsAndEffects({
       tempColor.set(req.color);
       const count = lowQuality ? Math.max(4, Math.floor(req.count * 0.5)) : req.count;
       for (let i = 0; i < count; i++) {
-        const idx = poolCursorRef.current % poolSize;
-        poolCursorRef.current = (idx + 1) % poolSize;
+        const idx = poolCursorRef.current % pool.length;
+        poolCursorRef.current = (idx + 1) % pool.length;
         const slot = pool[idx];
         const angle = (i / count) * Math.PI * 2 + (idx % 7) * 0.21;
         const spd = (req.speed ?? 3.2) * (0.55 + ((idx * 37) % 100) / 140);
@@ -132,7 +137,7 @@ export function VaultItemsAndEffects({
 
     // 2. Step pooled particles
     if (particleMeshRef.current) {
-      for (let i = 0; i < poolSize; i++) {
+      for (let i = 0; i < pool.length; i++) {
         const p = pool[i];
         if (!p.active) {
           tempDummy.position.set(0, -50, 0);

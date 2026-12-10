@@ -1,36 +1,189 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PlayGrid – Modern Online Mini Games Arcade (10 Games)
 
-## Getting Started
+PlayGrid is a production-ready, responsive online mini-games arcade built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **HTML5 Canvas**, and **Lucide React**. Visitors can play 10 complete browser-based games for free with no login required, with scores, favorites, and progress persisted in `LocalStorage`.
 
-First, run the development server:
+---
 
+## Included Playable Games
+
+1. **Snake** (`/games/snake`) — HTML5 Canvas grid arcade with progressive speed, golden bonus fruit, arrow/WASD keys, touch swipe, and on-screen D-pad.
+2. **Tic Tac Toe** (`/games/tic-tac-toe`) — Local 2-Player mode and AI mode with Easy, Medium, and unbeatable Minimax Hard difficulties plus persistent scoreboard.
+3. **2048** (`/games/2048`) — 4×4 merge puzzle with keyboard + swipe controls, Undo, auto-saved board progress, and 2048 victory + endless mode.
+4. **Memory Card Match** (`/games/memory-match`) — 3D flip animations, live timer, move counter, and Easy (4×3), Medium (4×4), and Hard (6×4) decks.
+5. **Rock Paper Scissors** (`/games/rock-paper-scissors`) — Endless and Best-of-5 modes, original vector artwork, keyboard shortcuts (`1`/`2`/`3`), streaks, and round history.
+6. **Brick Breaker** (`/games/brick-breaker`) — Smooth 60 FPS Canvas paddle arcade with 4 handcrafted levels, reinforced 2-HP bricks, 3 lives, and mouse/touch/keyboard steering.
+7. **Sudoku** (`/games/sudoku`) — Randomly generated unique-solution 9×9 puzzles (Easy/Medium/Hard), Pencil Notes mode, conflict highlighting, Hint, Validate, timer, and autosave.
+8. **Sliding Puzzle** (`/games/sliding-puzzle`) — Classic 3×3 and 4×4 numbered tile grids with guaranteed solvable shuffles, move counter, timer, and keyboard/tap controls.
+9. **Word Guess** (`/games/word-guess`) — Original 5-letter English dictionary, deterministic Daily Word challenge + Unlimited Practice mode, 6 attempts, on-screen + physical keyboard, and streak stats.
+10. **Sky Hopper** (`/games/flappy-game`) — Original geometric tap-to-fly HTML5 Canvas arcade game with progressive difficulty and instant restarts.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4 (clean light theme default + optional dark theme toggle)
+- **Icons:** Lucide React
+- **Persistence:** Browser `LocalStorage` (favorites, recently played, best scores, active boards)
+- **SEO:** Dynamic metadata, canonical URLs, Open Graph, `sitemap.xml`, `robots.txt`, and JSON-LD (`WebSite`, `VideoGame`, `BreadcrumbList`)
+
+---
+
+## Local Installation & Running
+
+### Prerequisites
+- Node.js 20+ and npm 10+
+
+### Setup
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Copy the environment variable template
+cp .env.example .env.local
+
+# 3. Start the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+  app/
+    page.tsx                  # Homepage
+    games/
+      page.tsx                # Full searchable & filterable directory
+      snake/page.tsx
+      tic-tac-toe/page.tsx
+      2048/page.tsx
+      memory-match/page.tsx
+      rock-paper-scissors/page.tsx
+      brick-breaker/page.tsx
+      sudoku/page.tsx
+      sliding-puzzle/page.tsx
+      word-guess/page.tsx
+      flappy-game/page.tsx
+    about/page.tsx
+    contact/page.tsx
+    privacy-policy/page.tsx
+    sitemap.ts
+    robots.ts
+  components/
+    ads/                      # AdBanner & AdSenseScript
+    games/                    # All 10 game UIs, GameCard, GamePageShell, GameThumbnail
+    home/                     # HomeClient
+    layout/                   # Header, Footer, ThemeProvider, ContactForm
+  data/
+    games.ts                  # Game catalog metadata, instructions, tips, FAQ
+    words.ts                  # Original 5-letter English dictionary
+  hooks/
+    useArcadeStorage.ts       # LocalStorage state sync for favorites, history, best scores
+  lib/
+    seo.ts                    # Metadata & JSON-LD builders
+    games/                    # Pure game logic separated from UI components
+  types/
+    game.ts
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Connecting a Real Google AdSense Account
 
-## Deploy on Vercel
+PlayGrid is built so **no fake ads are ever shown** and **no AdSense scripts load until valid IDs are configured**:
+- In **development** (`NODE_ENV=development`), unconfigured slots display a clearly labeled neutral development placeholder so you can inspect page spacing.
+- In **production** (`NODE_ENV=production`), unconfigured slots automatically collapse and render nothing.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Step-by-Step Activation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Deploy your site on a custom domain** (e.g., via Vercel, Netlify, or Cloudflare) and set `NEXT_PUBLIC_SITE_URL=https://yourdomain.com`.
+2. **Apply to Google AdSense** at [https://www.google.com/adsense](https://www.google.com/adsense) and verify your domain ownership.
+3. **Add `public/ads.txt`** using your real publisher ID from AdSense:
+   ```text
+   google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+   ```
+4. **Create responsive Display Ad Units** in AdSense (*Ads → By ad unit → Display ads → Responsive*) for each placement:
+   - Homepage Top Banner (`home-top`)
+   - Homepage Mid Banner (`home-mid`)
+   - Game Page Top Banner (`game-top`)
+   - Game Page Bottom Banner (`game-bottom`)
+   - Catalog Page Banner (`catalog-mid`)
+5. **Configure environment variables** in `.env.local` (or your hosting provider's Environment Variables panel):
+   ```env
+   NEXT_PUBLIC_SITE_URL=https://yourdomain.com
+   NEXT_PUBLIC_ADSENSE_PUBLISHER_ID=ca-pub-XXXXXXXXXXXXXXXX
+   NEXT_PUBLIC_ADSENSE_SLOT_HOME_TOP=1234567890
+   NEXT_PUBLIC_ADSENSE_SLOT_HOME_MID=2345678901
+   NEXT_PUBLIC_ADSENSE_SLOT_GAME_TOP=3456789012
+   NEXT_PUBLIC_ADSENSE_SLOT_GAME_BOTTOM=4567890123
+   NEXT_PUBLIC_ADSENSE_SLOT_CATALOG_MID=5678901234
+   ```
+6. **Rebuild & redeploy.** Once `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` matches `ca-pub-...` and a numeric slot ID is present, `AdSenseScript` loads `adsbygoogle.js` and `AdBanner` activates real responsive units.
+7. **Consent Management (EEA/UK/US):** If you serve traffic in regions requiring a CMP (such as GDPR in the EEA/UK), enable Google's built-in Privacy & Messaging consent dialog in your AdSense dashboard before enabling personalized ads.
+
+---
+
+## Deployment (Vercel Recommended)
+
+1. Push this repository to GitHub, GitLab, or Bitbucket.
+2. Import the repository in [Vercel](https://vercel.com/new).
+3. Add `NEXT_PUBLIC_SITE_URL` (and your AdSense variables once approved) in **Project Settings → Environment Variables**.
+4. Deploy — Vercel automatically builds with `next build` and serves `sitemap.xml`, `robots.txt`, and all game routes at the edge.
+
+---
+
+## Echo Heist — Architecture, Replays & Extensibility
+
+**Echo Heist** (`/games/echo-heist`) is a 100% client-side 3D solo stealth-heist game with zero backend, zero database, and LocalStorage-only persistence. It is gated by `FEATURE_FLAGS.echoHeist` in `src/lib/featureFlags.ts` (disable via `NEXT_PUBLIC_ENABLE_ECHO_HEIST=false`).
+
+### Architecture
+
+- **`src/lib/echoheist/core/` (Pure, framework-free TypeScript — zero React / Three.js imports)**
+  - `prng.ts` — Deterministic Mulberry32 seeded PRNG & FNV-1a date hashing for **Daily Vault**.
+  - `replay.ts` — Quantized input packing (`-7..7` axes + sneak + gadget), live Run-Length Encoding (RLE), and ASCII serialize/deserialize.
+  - `vaultGenerator.ts` — Procedural grid vault generator with BFS solvability validator & difficulty scaling.
+  - `vision.ts` — Amanatides-Woo 2D grid DDA raycasting, wall line-of-sight, and allocation-free vision cone polygon generation.
+  - `scoring.ts` — Score breakdown (`loot × 100 + rounds × 250 + timeBonus + noPowerUpBonus`) & plain-language catch hints.
+  - `simulation.ts` — Fixed 60 Hz deterministic simulation engine (`EchoHeistSimulation`).
+- **`src/lib/echoheist/` (State, Storage, i18n, Web Audio)**
+  - `store.ts` (Zustand UI/HUD store), `storage.ts` (versioned `try/catch` LocalStorage), `i18n.ts` (English string catalog), `audio.ts` (procedural Web Audio API synthesizer with low-pass slow-motion filter).
+- **`src/components/echoheist/` (3D Visuals & UI)**
+  - `EchoHeistLauncher.tsx` — Static `next/image` poster in a reserved aspect-ratio frame that lazy-loads `EchoHeistGame` via `next/dynamic(..., { ssr: false })` only after clicking Play.
+  - `EchoHeistCanvas.tsx`, `VaultEnvironment.tsx`, `ThiefCharacter.tsx`, `EchoCharacter.tsx`, `VaultItemsAndEffects.tsx`, `EchoHeistOverlays.tsx`, `MobileTouchControls.tsx`, `CatchReplayMiniCanvas.tsx`.
+- **`src/app/games/echo-heist/` (SSR SEO Route & Dynamic OG Image)**
+  - `page.tsx` (Server Component with H1, How to Play, Modes, Controls Table, FAQ, and `VideoGame` + `FAQPage` + `BreadcrumbList` JSON-LD) and `opengraph-image.tsx`.
+
+### How Deterministic Replays Work
+
+1. Every 60 Hz simulation tick quantizes the player's merged input (WASD/Arrows, touch joystick, or Gamepad) into signed integers (`ix, iy ∈ [-7, 7]`) plus `sneak` and `usePowerUp` flags, packed into a single 10-bit integer.
+2. `ReplayRecorder` compresses identical consecutive ticks on the fly via Run-Length Encoding (`{ code, count }[]`).
+3. When the round clears, the recording is converted into a new patrolling **Echo** (up to 6 active; the oldest fades out).
+4. `simulateReplayTrajectory()` decodes the RLE stream and steps every tick through the **exact same `stepActorMovement()`** physics integrator used by the live player—guaranteeing 1:1 identical paths, pauses, and sneak stances across 60 Hz and 144 Hz monitors.
+
+### How to Add a New Power-Up
+
+1. Add the new ID to `PowerUpType` in `src/lib/echoheist/core/types.ts` and include it in `POWERUP_ROTATION` in `vaultGenerator.ts`.
+2. Handle its activation inside `EchoHeistSimulation.step()` (`src/lib/echoheist/core/simulation.ts`) and emit a `powerup_used` event.
+3. Add its 3D pickup geometry & active VFX in `src/components/echoheist/VaultItemsAndEffects.tsx`, its synthesized sound in `src/lib/echoheist/audio.ts`, and its strings in `src/lib/echoheist/i18n.ts`.
+
+### How to Add a New Vault Theme
+
+1. Add the theme ID to `VaultThemeId` in `src/lib/echoheist/core/types.ts` and `VAULT_THEMES` in `src/lib/echoheist/core/vaultGenerator.ts`.
+2. Add the corresponding floor, wall, light-strip, and security-lamp color palette entry in `THEME_COLORS` inside `src/components/echoheist/VaultEnvironment.tsx`.
+
+### Running Echo Heist Tests
+
+```bash
+npx tsx scripts/test-echoheist-core.ts
+```

@@ -214,7 +214,16 @@ export function EchoCharacter({
     return { line, geo, mat, count: sampled.length / 3 };
   }, [initialEcho.recordedPath, initialEcho.profile.emissiveHex]);
 
+  const ghostMatRef = useRef<THREE.ShaderMaterial | null>(null);
+  const coneResRef = useRef<typeof coneResources | null>(null);
+  const trailResRef = useRef<typeof trailLine | null>(null);
+  const fullPathResRef = useRef<typeof fullPathLine | null>(null);
+
   useEffect(() => {
+    ghostMatRef.current = ghostMat;
+    coneResRef.current = coneResources;
+    trailResRef.current = trailLine;
+    fullPathResRef.current = fullPathLine;
     return () => {
       ghostMat.dispose();
       coneResources.geo.dispose();
@@ -230,7 +239,11 @@ export function EchoCharacter({
     const rt = runtimeRef.current;
     const state = rt.sim.getState();
     const echo = state.echoes[echoIndex];
-    if (!echo || !rootRef.current) return;
+    const gMat = ghostMatRef.current;
+    const cRes = coneResRef.current;
+    const tRes = trailResRef.current;
+    const fpRes = fullPathResRef.current;
+    if (!echo || !rootRef.current || !gMat || !cRes || !tRes || !fpRes) return;
 
     const alpha = rt.alpha;
     const ix = echo.prevX + (echo.x - echo.prevX) * alpha;
@@ -250,9 +263,9 @@ export function EchoCharacter({
     }
 
     // Update ghost hologram shader uniforms
-    ghostMat.uniforms.uTime.value = t + echoIndex * 2.7;
-    ghostMat.uniforms.uAlert.value = echo.alertLevel;
-    ghostMat.uniforms.uOpacity.value = echo.blinded ? 0.35 : 0.92;
+    gMat.uniforms.uTime.value = t + echoIndex * 2.7;
+    gMat.uniforms.uAlert.value = echo.alertLevel;
+    gMat.uniforms.uOpacity.value = echo.blinded ? 0.35 : 0.92;
 
     // Cinematic birth pulse ring ("Meet your echo")
     const revealingNew = isNewestEcho && rt.echoBirthRevealTime > 0;
@@ -270,18 +283,18 @@ export function EchoCharacter({
     // Draw recorded path progressively during "Meet your echo" reveal OR fully in Practice/Tutorial
     if (revealingNew) {
       const progress = 1 - rt.echoBirthRevealTime / Math.max(0.01, rt.echoBirthMaxTime);
-      fullPathLine.line.visible = true;
-      fullPathLine.geo.setDrawRange(
+      fpRes.line.visible = true;
+      fpRes.geo.setDrawRange(
         0,
-        Math.max(2, Math.floor(fullPathLine.count * progress))
+        Math.max(2, Math.floor(fpRes.count * progress))
       );
-      fullPathLine.mat.opacity = 0.85;
+      fpRes.mat.opacity = 0.85;
     } else if (showPathOverlay) {
-      fullPathLine.line.visible = true;
-      fullPathLine.geo.setDrawRange(0, fullPathLine.count);
-      fullPathLine.mat.opacity = 0.38;
+      fpRes.line.visible = true;
+      fpRes.geo.setDrawRange(0, fpRes.count);
+      fpRes.mat.opacity = 0.38;
     } else {
-      fullPathLine.line.visible = false;
+      fpRes.line.visible = false;
     }
 
     // Update wall-clipped raycast vision cone (zero heap allocation!)
@@ -289,7 +302,7 @@ export function EchoCharacter({
       if (echo.blinded) {
         // Smoke bomb makes cone flicker out!
         coneMeshRef.current.visible = Math.sin(t * 50) > 0.78;
-        coneResources.mat.opacity = 0.07;
+        cRes.mat.opacity = 0.07;
       } else {
         coneMeshRef.current.visible = true;
         const flareWidth = echo.alerted ? echo.visionHalfAngle * 1.24 : echo.visionHalfAngle;
@@ -302,29 +315,29 @@ export function EchoCharacter({
           flareWidth,
           flareRange,
           rayCount,
-          coneResources.rayBuf
+          cRes.rayBuf
         );
 
-        const posArr = coneResources.positions;
+        const posArr = cRes.positions;
         for (let i = 0; i <= rayCount + 1; i++) {
-          posArr[i * 3 + 0] = coneResources.rayBuf[i * 2 + 0];
+          posArr[i * 3 + 0] = cRes.rayBuf[i * 2 + 0];
           posArr[i * 3 + 1] = 0.04;
-          posArr[i * 3 + 2] = coneResources.rayBuf[i * 2 + 1];
+          posArr[i * 3 + 2] = cRes.rayBuf[i * 2 + 1];
         }
         (
-          coneResources.geo.attributes.position as THREE.BufferAttribute
+          cRes.geo.attributes.position as THREE.BufferAttribute
         ).needsUpdate = true;
 
         // Calm neon pulse -> sharp crimson flare when spotted
         if (echo.alerted || echo.alertLevel > 0.25) {
-          coneResources.mat.color.set("#EF4444");
-          coneResources.mat.opacity = 0.44 + Math.sin(t * 24) * 0.1;
+          cRes.mat.color.set("#EF4444");
+          cRes.mat.opacity = 0.44 + Math.sin(t * 24) * 0.1;
         } else if (echo.distracted) {
-          coneResources.mat.color.set("#38BDF8");
-          coneResources.mat.opacity = 0.26 + Math.sin(t * 8) * 0.06;
+          cRes.mat.color.set("#38BDF8");
+          cRes.mat.opacity = 0.26 + Math.sin(t * 8) * 0.06;
         } else {
-          coneResources.mat.color.set(echo.profile.hex);
-          coneResources.mat.opacity = 0.21 + Math.sin(t * 3.2 + echoIndex) * 0.04;
+          cRes.mat.color.set(echo.profile.hex);
+          cRes.mat.opacity = 0.21 + Math.sin(t * 3.2 + echoIndex) * 0.04;
         }
       }
     }
@@ -348,12 +361,12 @@ export function EchoCharacter({
     const trail = echo.trail;
     const len = Math.min(trail.length, MAX_TRAIL_VERTS);
     for (let i = 0; i < len; i++) {
-      trailLine.pos[i * 3 + 0] = trail[i].x;
-      trailLine.pos[i * 3 + 1] = 0.16;
-      trailLine.pos[i * 3 + 2] = trail[i].y;
+      tRes.pos[i * 3 + 0] = trail[i].x;
+      tRes.pos[i * 3 + 1] = 0.16;
+      tRes.pos[i * 3 + 2] = trail[i].y;
     }
-    trailLine.geo.setDrawRange(0, len);
-    (trailLine.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    tRes.geo.setDrawRange(0, len);
+    (tRes.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   });
 
   return (

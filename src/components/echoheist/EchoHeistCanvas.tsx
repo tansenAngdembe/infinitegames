@@ -6,7 +6,7 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Bloom,
   ChromaticAberration,
@@ -132,10 +132,8 @@ function EchoHeistScene({
   onVaultChanged,
   onAddPopup,
 }: SceneContentProps) {
-  const { camera } = useThree();
   const mode = useEchoHeistStore((s) => s.mode);
   const settings = useEchoHeistStore((s) => s.saveData.settings);
-  const slowMoEnabled = useEchoHeistStore((s) => s.slowMoEnabled);
   const showEchoPaths = useEchoHeistStore((s) => s.showEchoPaths);
   const tutorialStep = useEchoHeistStore((s) => s.tutorialStep);
   const autoReducedQuality = useEchoHeistStore((s) => s.autoReducedQuality);
@@ -144,14 +142,17 @@ function EchoHeistScene({
     settings.quality === "low" ||
     (settings.quality === "auto" && autoReducedQuality);
 
-  const camTarget = useMemo(() => new THREE.Vector3(), []);
-  const camDesiredPos = useMemo(() => new THREE.Vector3(), []);
+  const camTargetRef = useRef(new THREE.Vector3());
+  const camDesiredPosRef = useRef(new THREE.Vector3());
   const chromaticOffset = useMemo(() => new THREE.Vector2(0, 0), []);
   const hudSyncTimerRef = useRef(0);
   const tutorialHideCounterRef = useRef(0);
   const tutorialStep3TimerRef = useRef(0);
 
-  useFrame((_, rawDelta) => {
+  useFrame((frameState, rawDelta) => {
+    const camera = frameState.camera;
+    const camTarget = camTargetRef.current;
+    const camDesiredPos = camDesiredPosRef.current;
     const rt = runtimeRef.current;
     const dt = Math.min(0.05, Math.max(0.0001, rawDelta));
     rt.elapsed += dt;

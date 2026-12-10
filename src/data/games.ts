@@ -1,0 +1,694 @@
+import type { GameCategory, GameMeta, GameSlug } from "@/types/game";
+import { FEATURE_FLAGS } from "@/lib/featureFlags";
+
+export const GAME_CATEGORIES: GameCategory[] = [
+  "Puzzle",
+  "Arcade",
+  "Brain Games",
+  "Classic Games",
+  "Casual Games",
+];
+
+export const GAMES: GameMeta[] = [
+  {
+    slug: "snake",
+    title: "Snake",
+    shortTitle: "Snake",
+    tagline: "Guide the growing serpent, eat apples, and master tight turns.",
+    shortDescription:
+      "Classic arcade Snake with responsive arrow and touch controls, smooth acceleration, and high-score tracking.",
+    category: "Arcade",
+    tags: ["arcade", "retro", "reflex", "endless"],
+    popular: true,
+    difficulty: "Variable",
+    estimatedTime: "2–5 min",
+    scoreLabel: "Best Score",
+    accentColor: "#2E7D5B",
+    seoTitle: "Play Snake Online Free – Classic Browser Arcade Game",
+    seoDescription:
+      "Play classic Snake online for free in your browser. Collect food, grow longer, beat your personal high score, and enjoy smooth keyboard and mobile touch controls.",
+    keywords: [
+      "play snake online",
+      "free snake game",
+      "classic browser snake",
+      "arcade snake game",
+    ],
+    overview: [
+      "Snake is one of the most enduring arcade games ever created. You steer a continuously moving snake across a gridded arena, eating apples to earn points and extend your tail. Every bite increases both your length and your speed, turning open space into a tight spatial puzzle.",
+      "This modern browser edition runs directly on HTML5 Canvas with crisp grid visuals, instant input buffering so rapid turns never feel dropped, and dedicated on-screen directional controls plus swipe gestures for phones and tablets.",
+    ],
+    howToPlay: [
+      "Press Start or tap any directional key to launch the snake across the board.",
+      "Collect red apples for 10 points each and golden bonus fruit for 30 points before it vanishes.",
+      "Avoid colliding with the outer arena walls or any segment of your own growing tail.",
+      "Speed rises smoothly every few apples collected; press Space or Pause anytime to catch your breath.",
+    ],
+    controls: [
+      { input: "Arrow Keys / WASD", action: "Steer up, down, left, or right" },
+      { input: "Swipe on Canvas", action: "Change direction on touch screens" },
+      { input: "On-Screen D-Pad", action: "Precise mobile tap steering" },
+      { input: "Space / P", action: "Pause or resume the current run" },
+    ],
+    tips: [
+      "Follow a loose zig-zag or perimeter pattern once your tail occupies more than a quarter of the grid.",
+      "Avoid sharp U-turns directly beside the wall—leave a one-tile safety lane whenever possible.",
+      "Chase golden bonus apples only when your exit path back to open space is clear.",
+    ],
+    faq: [
+      {
+        question: "Does Snake save my high score automatically?",
+        answer:
+          "Yes. Your highest score is stored locally in your browser via LocalStorage with no sign-up required.",
+      },
+      {
+        question: "Can I play Snake on mobile without a keyboard?",
+        answer:
+          "Yes. You can either swipe directly over the game board or use the touch-friendly directional pad below the canvas.",
+      },
+    ],
+    relatedSlugs: ["flappy-game", "brick-breaker", "2048", "sliding-puzzle"],
+  },
+  {
+    slug: "tic-tac-toe",
+    title: "Tic Tac Toe",
+    shortTitle: "Tic Tac Toe",
+    tagline: "Outsmart an unbeatable AI or challenge a friend on one device.",
+    shortDescription:
+      "Play 3x3 Tic Tac Toe locally with two players or against Easy, Medium, and unbeatable Hard computer opponents.",
+    category: "Classic Games",
+    tags: ["classic", "strategy", "2-player", "board"],
+    popular: true,
+    difficulty: "Variable",
+    estimatedTime: "1–2 min",
+    scoreLabel: "Wins",
+    accentColor: "#526B8A",
+    seoTitle: "Play Tic Tac Toe Online Free – 2 Player & AI Modes",
+    seoDescription:
+      "Play Tic Tac Toe free online against Easy, Medium, or unbeatable Hard AI, or enjoy local two-player matches with an automatic scoreboard.",
+    keywords: [
+      "play tic tac toe online",
+      "free tic tac toe",
+      "tic tac toe vs computer",
+      "two player tic tac toe",
+    ],
+    overview: [
+      "Tic Tac Toe distills tactical thinking into a crisp 3x3 grid. Place three of your marks in a horizontal, vertical, or diagonal line before your opponent does—or force a draw when every square is contested.",
+      "Switch effortlessly between Local 2-Player mode for quick tabletop duels and Computer mode with three distinct skill levels. Hard mode uses a complete minimax solver, making it a sharp training partner for learning forks and defensive blocks.",
+    ],
+    howToPlay: [
+      "Choose between vs Computer or 2 Players Local, and select Easy, Medium, or Hard difficulty.",
+      "Player X always moves first. Click or tap any open square to place your mark.",
+      "Align three matching marks in any row, column, or diagonal to win the round.",
+      "Track cumulative wins and draws on the scoreboard and start a fresh round in one click.",
+    ],
+    controls: [
+      { input: "Click / Tap Square", action: "Place your X or O mark" },
+      { input: "Mode Switcher", action: "Toggle between AI and 2-player local play" },
+      { input: "New Round Button", action: "Clear the board while keeping your scoreboard" },
+    ],
+    tips: [
+      "Taking the center square gives you access to four winning lines immediately.",
+      "Create a fork—a position with two simultaneous threats—so your opponent cannot block both.",
+      "Against Hard AI, play carefully on the corners and center to force a clean draw.",
+    ],
+    faq: [
+      {
+        question: "Is Hard mode really unbeatable?",
+        answer:
+          "Yes. Hard mode evaluates every possible remaining move using minimax search, so the best possible outcome against it is a draw.",
+      },
+      {
+        question: "Can two people play on the same phone or computer?",
+        answer:
+          "Yes. Select the 2 Players mode above the board to alternate turns locally.",
+      },
+    ],
+    relatedSlugs: ["rock-paper-scissors", "sudoku", "memory-match", "sliding-puzzle"],
+  },
+  {
+    slug: "2048",
+    title: "2048",
+    shortTitle: "2048",
+    tagline: "Slide and merge matching numbered tiles to forge the 2048 tile.",
+    shortDescription:
+      "Addictive 4x4 number puzzle with keyboard arrows, mobile swipe gestures, saved progress, and high-score tracking.",
+    category: "Puzzle",
+    tags: ["puzzle", "numbers", "math", "strategy"],
+    popular: true,
+    difficulty: "Medium",
+    estimatedTime: "5–10 min",
+    scoreLabel: "Best Score",
+    accentColor: "#C2782E",
+    seoTitle: "Play 2048 Online Free – Number Merge Puzzle Game",
+    seoDescription:
+      "Play 2048 online for free with smooth keyboard and swipe controls. Merge matching tiles, save your best score automatically, and chase higher powers of two.",
+    keywords: [
+      "play 2048 online",
+      "free 2048 game",
+      "number puzzle game",
+      "2048 browser game",
+    ],
+    overview: [
+      "2048 challenges you to slide numbered tiles across a 4x4 grid so identical values collide and double—2 becomes 4, 4 becomes 8, all the way up to 2048 and beyond. Every slide introduces a new 2 or 4 tile, so keeping space open is essential.",
+      "Your active board and best score are saved automatically in your browser, letting you pause a promising run and continue later without losing progress.",
+    ],
+    howToPlay: [
+      "Use your arrow keys, WASD, or swipe in any direction to shift all tiles simultaneously.",
+      "When two tiles with the same number collide during a slide, they merge into a single tile worth their sum.",
+      "Reach the 2048 tile to win—and optionally keep playing in Endless mode to push your high score even further.",
+      "The game ends when all 16 squares are filled and no adjacent tiles can merge.",
+    ],
+    controls: [
+      { input: "Arrow Keys / WASD", action: "Slide all tiles up, down, left, or right" },
+      { input: "Swipe Anywhere on Board", action: "Slide tiles on touch devices" },
+      { input: "Undo Move", action: "Step back one turn if you slip" },
+    ],
+    tips: [
+      "Anchor your highest tile in one corner (such as bottom-right) and avoid sliding it out of place.",
+      "Keep the row or column adjacent to your corner filled in descending order so chains merge effortlessly.",
+      "Limit yourself mostly to two primary directions, using a third only when needed and avoiding the fourth.",
+    ],
+    faq: [
+      {
+        question: "Can I keep playing after creating the 2048 tile?",
+        answer:
+          "Yes. Reaching 2048 displays a victory banner with a Continue Playing button so you can aim for 4096 or higher.",
+      },
+      {
+        question: "Is my 2048 board saved if I refresh the page?",
+        answer:
+          "Yes. Your current tiles, score, and all-time best score are saved automatically in LocalStorage.",
+      },
+    ],
+    relatedSlugs: ["sudoku", "sliding-puzzle", "word-guess", "snake"],
+  },
+  {
+    slug: "memory-match",
+    title: "Memory Card Match",
+    shortTitle: "Memory Match",
+    tagline: "Flip cards, remember symbols, and clear the deck in minimal moves.",
+    shortDescription:
+      "Clean card-matching brain trainer with smooth flip animations, move counter, live timer, and three board sizes.",
+    category: "Brain Games",
+    tags: ["memory", "cards", "brain", "concentration"],
+    popular: false,
+    difficulty: "Variable",
+    estimatedTime: "2–4 min",
+    scoreLabel: "Best Moves",
+    scoreUnit: "moves",
+    lowerScoreIsBetter: true,
+    accentColor: "#3D7A8A",
+    seoTitle: "Play Memory Card Match Online Free – Brain Concentration Game",
+    seoDescription:
+      "Train your visual memory with free online Memory Card Match. Choose Easy, Medium, or Hard grids, beat your lowest move count, and race the timer.",
+    keywords: [
+      "memory card game online",
+      "free concentration game",
+      "card matching game",
+      "brain training games",
+    ],
+    overview: [
+      "Memory Card Match is a focused concentration exercise where every card begins face down. Turn over two cards per turn to uncover matching illustrated symbols. If they match, they lock face up; if not, remember their positions before they flip back.",
+      "Three difficulty levels let you scale from a breezy 12-card warm-up to a demanding 24-card board, tracking both elapsed time and total moves.",
+    ],
+    howToPlay: [
+      "Select Easy (6 pairs), Medium (8 pairs), or Hard (12 pairs).",
+      "Click or tap any face-down card to reveal its icon, then select a second card.",
+      "Matched pairs stay revealed; mismatched cards flip back over after a short pause.",
+      "Match every pair on the board in as few moves and as little time as possible.",
+    ],
+    controls: [
+      { input: "Click / Tap Card", action: "Flip a face-down card" },
+      { input: "Difficulty Tabs", action: "Switch between 4x3, 4x4, and 6x4 grids" },
+      { input: "Restart Button", action: "Shuffle a new deck immediately" },
+    ],
+    tips: [
+      "Explore unflipped cards systematically row by row rather than tapping at random.",
+      "Focus on memorizing the color and silhouette of each icon as soon as it appears.",
+      "When you reveal a new symbol you have seen before, pair it on the very next move before opening new territory.",
+    ],
+    faq: [
+      {
+        question: "How is my best score recorded?",
+        answer:
+          "Your fewest moves for clearing a board is tracked locally, alongside separate personal records per difficulty.",
+      },
+      {
+        question: "Does the timer start immediately?",
+        answer:
+          "No. The clock starts on your very first card flip so you can choose your difficulty without rush.",
+      },
+    ],
+    relatedSlugs: ["sudoku", "word-guess", "sliding-puzzle", "tic-tac-toe"],
+  },
+  {
+    slug: "rock-paper-scissors",
+    title: "Rock Paper Scissors",
+    shortTitle: "Rock Paper Scissors",
+    tagline: "Fast, classic head-to-head duels against an unpredictable CPU.",
+    shortDescription:
+      "Play quick rounds or Best-of-5 matches of Rock Paper Scissors with instant visual reveals, streak tracking, and round history.",
+    category: "Casual Games",
+    tags: ["casual", "quick", "classic", "hand-game"],
+    popular: false,
+    difficulty: "Easy",
+    estimatedTime: "1–2 min",
+    scoreLabel: "Best Streak",
+    scoreUnit: "streak",
+    accentColor: "#8A5A44",
+    seoTitle: "Play Rock Paper Scissors Online Free – Quick Browser Game",
+    seoDescription:
+      "Play Rock Paper Scissors online against the computer in Endless or Best-of-5 mode. Track win streaks, scoreboard totals, and round-by-round history.",
+    keywords: [
+      "play rock paper scissors online",
+      "free rock paper scissors",
+      "quick casual browser games",
+    ],
+    overview: [
+      "Rock Paper Scissors is the timeless decision game stripped down to pure anticipation. Pick Rock, Paper, or Scissors each round while the computer makes a fair, randomized counter-selection.",
+      "Play continuously in Endless mode to build your longest win streak, or switch to Best-of-5 Match mode for structured quick sets.",
+    ],
+    howToPlay: [
+      "Pick Endless or Best-of-5 mode at the top of the arena.",
+      "Select Rock, Paper, or Scissors using the buttons or keys 1, 2, and 3.",
+      "Rock crushes Scissors, Scissors cuts Paper, and Paper covers Rock.",
+      "Review the outcome, watch your streak climb, and keep playing or reset the scoreboard anytime.",
+    ],
+    controls: [
+      { input: "Click / Tap Choice", action: "Throw Rock, Paper, or Scissors" },
+      { input: "Keys 1 / 2 / 3", action: "Quickly select Rock, Paper, or Scissors" },
+      { input: "Reset Score", action: "Clear wins, losses, draws, and history" },
+    ],
+    tips: [
+      "Because computer throws are truly uniform and independent, every round gives you an exact one-in-three chance for each outcome.",
+      "Try Best-of-5 mode for short, focused sessions with clear match winners.",
+    ],
+    faq: [
+      {
+        question: "Does the computer cheat or read my choice?",
+        answer:
+          "Never. The computer selects uniformly at random from Rock, Paper, and Scissors on every round.",
+      },
+    ],
+    relatedSlugs: ["tic-tac-toe", "memory-match", "flappy-game", "snake"],
+  },
+  {
+    slug: "brick-breaker",
+    title: "Brick Breaker",
+    shortTitle: "Brick Breaker",
+    tagline: "Deflect the ball, shatter multi-layered brick walls, and clear levels.",
+    shortDescription:
+      "Smooth HTML5 Canvas arcade Brick Breaker with multiple handcrafted levels, tough multi-hit bricks, lives, and mouse or touch control.",
+    category: "Arcade",
+    tags: ["arcade", "paddle", "action", "levels"],
+    popular: true,
+    difficulty: "Medium",
+    estimatedTime: "3–8 min",
+    scoreLabel: "Best Score",
+    accentColor: "#4A6FA5",
+    seoTitle: "Play Brick Breaker Online Free – Classic Paddle Arcade Game",
+    seoDescription:
+      "Play Brick Breaker free in your browser. Control the paddle with mouse, touch, or keyboard, smash multi-level brick layouts, and chase high scores.",
+    keywords: [
+      "play brick breaker online",
+      "free breakout game",
+      "paddle ball browser game",
+      "arcade brick breaker",
+    ],
+    overview: [
+      "Brick Breaker brings classic paddle-and-ball arcade action to desktop and mobile screens. Launch the steel ball into rows of colorful bricks, angled precisely by where the ball meets your paddle.",
+      "Progress through four handcrafted level formations featuring reinforced multi-hit bricks, escalating ball speed, and a three-life reserve to test your focus.",
+    ],
+    howToPlay: [
+      "Press Space, click, or tap the canvas to launch the ball off your paddle.",
+      "Move the paddle horizontally using your mouse, finger drag, or Arrow / A & D keys.",
+      "Hit the ball near the edges of the paddle to produce sharper rebound angles and reach tricky corners.",
+      "Break every brick in the stage to advance to the next level; losing all 3 lives ends the run.",
+    ],
+    controls: [
+      { input: "Mouse / Touch Drag", action: "Glide the paddle directly to your pointer" },
+      { input: "Left / Right or A / D", action: "Move the paddle with the keyboard" },
+      { input: "Space / Click", action: "Launch the ball or pause/resume" },
+    ],
+    tips: [
+      "Aim to carve a vertical channel through one side so the ball gets trapped above the top row and clears dozens of bricks automatically.",
+      "Watch reinforced steel-trimmed bricks—they take two hits to shatter.",
+      "Stay centered under the ball’s predicted drop zone rather than chasing it sideways at the last millisecond.",
+    ],
+    faq: [
+      {
+        question: "How many levels does Brick Breaker have?",
+        answer:
+          "There are four handcrafted layouts with increasing density and reinforced bricks, plus victory tracking once you clear them all.",
+      },
+      {
+        question: "Does touch control work smoothly on mobile?",
+        answer:
+          "Yes. Slide your finger directly along the canvas area and the paddle tracks your horizontal position cleanly without scrolling the page.",
+      },
+    ],
+    relatedSlugs: ["snake", "flappy-game", "2048", "sliding-puzzle"],
+  },
+  {
+    slug: "sudoku",
+    title: "Sudoku",
+    shortTitle: "Sudoku",
+    tagline: "Solve freshly generated 9x9 logic grids with pencil notes and hints.",
+    shortDescription:
+      "Full-featured 9x9 Sudoku with random puzzle generation, Easy/Medium/Hard modes, conflict highlighting, pencil notes, validation, and timer.",
+    category: "Brain Games",
+    tags: ["logic", "numbers", "puzzle", "daily-brain"],
+    popular: true,
+    difficulty: "Variable",
+    estimatedTime: "8–20 min",
+    scoreLabel: "Fastest Solve",
+    scoreUnit: "sec",
+    lowerScoreIsBetter: true,
+    accentColor: "#3B5998",
+    seoTitle: "Play Sudoku Online Free – 9x9 Logic Puzzle with Notes",
+    seoDescription:
+      "Play free online 9x9 Sudoku with randomly generated Easy, Medium, and Hard puzzles, pencil notes mode, live conflict highlighting, and puzzle validation.",
+    keywords: [
+      "play sudoku online",
+      "free sudoku game",
+      "9x9 sudoku puzzle",
+      "online brain games",
+    ],
+    overview: [
+      "Sudoku is the premier deductive number puzzle. Every 9x9 grid is divided into nine 3x3 boxes, and your goal is to fill every blank square with digits 1 through 9 so no number repeats in any row, column, or 3x3 box.",
+      "Every puzzle is generated fresh in your browser with a verified solution. Use Pencil Notes mode to track candidates, spot row/column/box conflicts immediately, and validate your work whenever you want a sanity check.",
+    ],
+    howToPlay: [
+      "Select Easy, Medium, or Hard difficulty to generate a fresh 9x9 Sudoku board.",
+      "Click or tap an empty cell and enter a digit from 1 to 9 using your keyboard or the on-screen number pad.",
+      "Toggle Notes mode (or press N) to pencil in small candidate numbers inside a cell.",
+      "Duplicate numbers in the same row, column, or 3x3 box highlight automatically so you can catch slips early.",
+    ],
+    controls: [
+      { input: "Click / Arrow Keys", action: "Select any square on the 9x9 grid" },
+      { input: "Digits 1–9", action: "Enter a value or toggle a pencil note" },
+      { input: "Backspace / Delete", action: "Erase the selected editable cell" },
+      { input: "N Key / Notes Toggle", action: "Switch between Normal input and Pencil Notes" },
+    ],
+    tips: [
+      "Scan for 'naked singles' first—cells where eight other numbers already appear in the intersecting row, column, and 3x3 box.",
+      "Use Notes mode on Medium and Hard puzzles to spot hidden singles and pairs inside a 3x3 box.",
+      "Selecting any filled number highlights every matching digit across the board, making cross-hatching much faster.",
+    ],
+    faq: [
+      {
+        question: "Are the Sudoku puzzles randomly generated?",
+        answer:
+          "Yes. A built-in backtracking solver constructs a fresh, valid completed grid and removes clues according to your chosen difficulty.",
+      },
+      {
+        question: "Will my Sudoku progress be saved if I leave the page?",
+        answer:
+          "Yes. Your active grid, notes, difficulty, and elapsed timer are saved automatically in LocalStorage.",
+      },
+    ],
+    relatedSlugs: ["2048", "word-guess", "sliding-puzzle", "memory-match"],
+  },
+  {
+    slug: "sliding-puzzle",
+    title: "Sliding Puzzle",
+    shortTitle: "Sliding Puzzle",
+    tagline: "Slide numbered tiles into order on classic 3x3 and 4x4 grids.",
+    shortDescription:
+      "Classic 8-puzzle and 15-puzzle with guaranteed solvable shuffles, move counter, live timer, and keyboard or tap controls.",
+    category: "Puzzle",
+    tags: ["puzzle", "tiles", "spatial", "classic"],
+    popular: false,
+    difficulty: "Variable",
+    estimatedTime: "2–6 min",
+    scoreLabel: "Best Moves",
+    scoreUnit: "moves",
+    lowerScoreIsBetter: true,
+    accentColor: "#4E7A66",
+    seoTitle: "Play Sliding Puzzle Online Free – 3x3 & 4x4 Number Tiles",
+    seoDescription:
+      "Play classic 3x3 and 4x4 Sliding Number Puzzles online for free. Every shuffle is mathematically guaranteed solvable, with timer and move tracking.",
+    keywords: [
+      "play sliding puzzle online",
+      "15 puzzle game free",
+      "8 puzzle browser game",
+      "number tile puzzle",
+    ],
+    overview: [
+      "The Sliding Puzzle (also known as the 8-puzzle on a 3x3 grid and the 15-puzzle on a 4x4 grid) asks you to restore scrambled numbered tiles into sequential order from 1 up to the bottom-right open slot.",
+      "Every shuffle performs verified legal moves and checks board parity so you will never encounter an unsolvable arrangement. Tiles turn softly tinted when resting in their home position for clean visual feedback.",
+    ],
+    howToPlay: [
+      "Choose 3x3 (8 tiles) for a quick challenge or 4x4 (15 tiles) for the classic test.",
+      "Click, tap, or press arrow keys to slide an adjacent tile into the empty space.",
+      "Arrange the numbers left-to-right, top-to-bottom starting from 1, leaving the empty slot in the bottom-right corner.",
+      "Press Shuffle anytime to deal a fresh solvable board.",
+    ],
+    controls: [
+      { input: "Click / Tap Tile", action: "Slide any tile touching the empty space" },
+      { input: "Arrow Keys / WASD", action: "Slide the neighboring tile into the gap" },
+      { input: "3x3 / 4x4 Switch", action: "Change grid size immediately" },
+    ],
+    tips: [
+      "Solve the top row completely first, then the leftmost column—never disturb completed top rows unless positioning the last two tiles of a row together.",
+      "To place the final two tiles of a row (like 3 and 4), position them vertically beneath the corner and rotate them into place as a pair.",
+    ],
+    faq: [
+      {
+        question: "Is every shuffled Sliding Puzzle guaranteed to be solvable?",
+        answer:
+          "Yes. Boards are shuffled using legal moves and validated against inversion parity, guaranteeing a solution every time.",
+      },
+    ],
+    relatedSlugs: ["2048", "sudoku", "memory-match", "word-guess"],
+  },
+  {
+    slug: "word-guess",
+    title: "Word Guess",
+    shortTitle: "Word Guess",
+    tagline: "Deduce the secret five-letter word in six tries—daily or unlimited.",
+    shortDescription:
+      "Original five-letter word deduction game with a Daily Challenge, Unlimited Practice mode, on-screen keyboard, and streak stats.",
+    category: "Brain Games",
+    tags: ["word", "daily", "vocabulary", "puzzle"],
+    popular: true,
+    difficulty: "Medium",
+    estimatedTime: "2–4 min",
+    scoreLabel: "Win Streak",
+    scoreUnit: "streak",
+    accentColor: "#5C6BC0",
+    seoTitle: "Play Word Guess Online Free – Daily 5-Letter Word Game",
+    seoDescription:
+      "Play Word Guess free in your browser. Solve the Daily 5-letter word challenge or switch to Unlimited mode with six attempts, keyboard support, and streak tracking.",
+    keywords: [
+      "word guessing game online",
+      "free 5 letter word game",
+      "daily word puzzle",
+      "browser word game",
+    ],
+    overview: [
+      "Word Guess challenges your vocabulary and logic with a hidden five-letter English word. After each guess, color-coded letter tiles show which letters sit in the exact right spot, which appear elsewhere in the word, and which are absent.",
+      "Play the shared Daily Word challenge—automatically synced to today’s date and saved in your browser—or switch to Unlimited Practice mode whenever you want another round right away.",
+    ],
+    howToPlay: [
+      "Type any valid five-letter English word using your keyboard or the on-screen keys, then press Enter.",
+      "Green means the letter is in the secret word and in the exact position.",
+      "Amber means the letter appears in the word, but in a different column.",
+      "Slate gray means the letter is not in the secret word at all. Solve it within 6 tries.",
+    ],
+    controls: [
+      { input: "Letters A–Z", action: "Type letters into the active row" },
+      { input: "Enter", action: "Submit your five-letter guess" },
+      { input: "Backspace", action: "Delete the last entered letter" },
+      { input: "On-Screen Keyboard", action: "Tap keys on mobile or track remaining letters" },
+    ],
+    tips: [
+      "Open with a balanced word containing common consonants and two or three distinct vowels (such as CRANE, SLATE, or AUDIO).",
+      "Pay attention to duplicate letters—if a letter turns amber once and gray on a second occurrence, the answer contains only one copy.",
+      "Use the shaded on-screen keyboard to avoid accidentally reusing eliminated letters.",
+    ],
+    faq: [
+      {
+        question: "What is the difference between Daily and Unlimited mode?",
+        answer:
+          "Daily mode serves one deterministic five-letter word per calendar day and saves your progress for today. Unlimited mode lets you play endless fresh words on demand.",
+      },
+    ],
+    relatedSlugs: ["sudoku", "memory-match", "2048", "tic-tac-toe"],
+  },
+  {
+    slug: "flappy-game",
+    title: "Sky Hopper",
+    shortTitle: "Sky Hopper",
+    tagline:
+      "Soar across 8 3D country worlds with 10 birds, 5 levels, Fire Mode & 4P multiplayer.",
+    shortDescription:
+      "3D one-tap arcade flyer featuring 10 sculpted birds, 5 difficulty levels, 8 random country worlds, Fire Flame Mode, 3 lives, and live 4-player multiplayer.",
+    category: "Casual Games",
+    tags: ["arcade", "one-tap", "endless", "timing", "multiplayer", "3d"],
+    popular: true,
+    featured: true,
+    difficulty: "Variable",
+    estimatedTime: "1–4 min",
+    scoreLabel: "Best Score",
+    accentColor: "#2D8BBA",
+    seoTitle: "Play Sky Hopper Online Free – Tap-to-Fly Arcade Game",
+    seoDescription:
+      "Play Sky Hopper free online. Tap, click, or press Space to keep your geometric glider soaring through moving sky pillars with progressive difficulty.",
+    keywords: [
+      "tap to fly browser game",
+      "free arcade flying game",
+      "flappy style game online",
+      "casual browser games",
+    ],
+    overview: [
+      "Sky Hopper is a crisp, original one-button arcade flyer built on HTML5 Canvas. Every tap, click, or Spacebar press gives your geometric songbird a steady upward lift against gravity as you thread the gaps between scrolling stone-blue pillars.",
+      "As your score climbs, pillar speed edges upward and openings tighten gradually, rewarding calm rhythm over frantic tapping.",
+    ],
+    howToPlay: [
+      "Click, tap the canvas, or press Space / Up Arrow to start flying.",
+      "Each input gives a controlled upward flap—release between flaps to let gravity arc you cleanly through gaps.",
+      "Score 1 point for every pair of pillars cleared without touching an obstacle or the ground.",
+      "Press Space or click Play Again after a crash for an instant restart.",
+    ],
+    controls: [
+      { input: "Space / Up Arrow", action: "Flap upward on desktop" },
+      { input: "Click / Tap Canvas", action: "Flap upward with mouse or touch" },
+      { input: "Restart Button / Space", action: "Start a fresh flight right away" },
+    ],
+    tips: [
+      "Aim to pass through the lower-middle third of each opening so you always have room to flap upward if the next gap is higher.",
+      "Use short, rhythmic taps rather than double-tapping quickly, which sends you straight into the upper pillar.",
+    ],
+    faq: [
+      {
+        question: "Does Sky Hopper get harder as my score rises?",
+        answer:
+          "Yes. Pillar scrolling speed increases gently and vertical gap heights narrow modestly as you pass higher milestones.",
+      },
+    ],
+    relatedSlugs: ["snake", "brick-breaker", "rock-paper-scissors", "2048"],
+  },
+];
+
+export const ECHO_HEIST_GAME: GameMeta = {
+  slug: "echo-heist",
+  title: "Echo Heist",
+  shortTitle: "Echo Heist",
+  tagline:
+    "3D neo-noir stealth heist where your own past runs become the patrolling guards.",
+  shortDescription:
+    "Steal glowing amber gems and reach the exit in a 3D stealth vault—then outsmart neon ghost Echoes replaying your exact previous runs.",
+  category: "Arcade",
+  tags: ["stealth", "3d", "heist", "arcade", "daily", "strategy", "solo"],
+  popular: true,
+  difficulty: "Variable",
+  estimatedTime: "3–8 min",
+  scoreLabel: "Best Score",
+  accentColor: "#06B6D4",
+  seoTitle: "Play Echo Heist Online Free – 3D Solo Stealth Heist Game",
+  seoDescription:
+    "Play Echo Heist free in your browser with no download or account. Steal vault loot and outsmart up to 6 neon ghost Echoes replaying your exact previous runs across Endless, Daily Vault, and Practice modes.",
+  keywords: [
+    "echo heist game",
+    "play echo heist online",
+    "free 3d stealth browser game",
+    "time loop stealth game online",
+    "free solo 3d web game",
+  ],
+  overview: [
+    "Echo Heist is a stylized low-poly neo-noir 3D stealth-heist game built to run smoothly in any modern browser. In each round, you infiltrate a procedural dark-navy vault, collect every glowing amber gem, and slip through the emerald exit portal.",
+    "The twist arrives immediately in Round 2: your exact Round 1 run—every turn, pause, and crouch—is replayed deterministically as a neon holographic ghost guard ('Echo') sweeping the corridors with a wall-clipped vision cone. Every round you survive spawns another Echo (up to 6 active), forcing you to outsmart your former selves using cover walls, timing, and single-round vault gadgets.",
+  ],
+  howToPlay: [
+    "Press Play Echo Heist to launch the 3D vault (first-time players automatically start in a skippable 5-step interactive tutorial).",
+    "Move with WASD, Arrow keys, a connected Gamepad, or the mobile touch joystick to collect all glowing amber loot gems.",
+    "Once every gem is collected, the exit portal turns bright emerald green—reach it to clear the round and lock in your run as a new patrolling Echo.",
+    "Stay out of every Echo's vision cone (cover walls block line of sight) and avoid touching Echoes. Pick up Smoke Bombs, Holo Decoys, or Phase Step gadgets to break through tight patrols.",
+  ],
+  controls: [
+    { input: "WASD / Arrow Keys", action: "Move thief through the vault" },
+    { input: "Shift (Hold)", action: "Sneak with a lower stance and quieter footsteps" },
+    { input: "Space / E", action: "Trigger held gadget (Smoke Bomb, Decoy, or Phase Step)" },
+    { input: "P / Escape", action: "Pause or resume your heist" },
+    { input: "R", action: "Instantly restart the current run" },
+    { input: "M", action: "Mute or unmute Web Audio soundscape" },
+    { input: "Touch Stick + Buttons", action: "Full portrait & landscape mobile controls" },
+    { input: "Gamepad (Left Stick / A / LB)", action: "Move, trigger gadget, and sneak" },
+  ],
+  tips: [
+    "Plan ahead in Round 1: wide, clean perimeter paths leave you safer center cover lanes when that path becomes Echo #1 in Round 2.",
+    "Interior cover walls block Echo vision cones completely—and Phase Step lets you dash straight through one thin cover wall.",
+    "Save your Smoke Bomb (3-second blind) or Holo Decoy (4-second vision lure) for crossing overlapping multi-Echo choke points.",
+    "Clearing a round without spending your gadget awards an extra +150 No-Gadget Bonus on top of your Speed Time Bonus.",
+  ],
+  faq: [
+    {
+      question: "How do Echoes work in Echo Heist?",
+      answer:
+        "Every input you make during a round is recorded at 60 Hz, compressed with run-length encoding, and replayed deterministically through the exact same movement simulation on the next round—including your pauses and sneaking. Up to 6 active Echoes patrol at once before the oldest fades out.",
+    },
+    {
+      question: "What is the difference between Endless, Daily Vault, and Practice modes?",
+      answer:
+        "Endless mode generates fresh seeded vaults each session and saves your Top-10 local scores. Daily Vault uses your local calendar date as a deterministic seed so everyone gets the same daily vault layout without a backend. Practice mode adds a Slow-Motion toggle and visible recorded Echo paths.",
+    },
+    {
+      question: "Does Echo Heist require an account or download?",
+      answer:
+        "No. Echo Heist runs 100% client-side in your browser with zero backend, zero login, and automatic LocalStorage saving for your best scores, settings, and tutorial completion.",
+    },
+    {
+      question: "What gadgets (power-ups) can I find in the vault?",
+      answer:
+        "Each round spawns one vault gadget: Smoke Bomb blinds all Echoes for 3 seconds, Holo Decoy drops a holographic clone that attracts Echo vision cones for 4 seconds, and Phase Step lets you dash through one thin interior cover wall.",
+    },
+    {
+      question: "Is Echo Heist accessible for color-blind or reduced-motion players?",
+      answer:
+        "Yes. Settings include Color-Blind Symbols (distinct 3D geometric crests above each Echo), Reduced Motion (disables screen shake and heavy camera swoops), Visual Audio Captions, HUD scaling, and a fixed full-map camera toggle.",
+    },
+  ],
+  relatedSlugs: ["snake", "flappy-game", "brick-breaker", "2048"],
+};
+
+const ALL_GAMES_LIST: GameMeta[] = FEATURE_FLAGS.echoHeist
+  ? [...GAMES, ECHO_HEIST_GAME]
+  : GAMES;
+
+// Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
+export const ALL_CATALOG_GAMES: GameMeta[] = ALL_GAMES_LIST;
+if (FEATURE_FLAGS.echoHeist) {
+  GAMES.push(ECHO_HEIST_GAME);
+}
+
+export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
+  ...GAMES,
+  ...(FEATURE_FLAGS.echoHeist ? [] : [ECHO_HEIST_GAME]),
+].reduce(
+  (acc, game) => {
+    acc[game.slug] = game;
+    return acc;
+  },
+  {} as Record<GameSlug, GameMeta>
+);
+
+export function getGameBySlug(slug: string): GameMeta | undefined {
+  return GAMES.find((g) => g.slug === slug);
+}
+
+export function getPopularGames(): GameMeta[] {
+  return GAMES.filter((g) => g.popular);
+}
+
+export function getFeaturedGame(): GameMeta {
+  return GAMES.find((g) => g.featured) ?? GAMES[0];
+}
+
+export function getRelatedGames(slug: GameSlug): GameMeta[] {
+  const game = GAMES_BY_SLUG[slug];
+  if (!game) return GAMES.slice(0, 4);
+  return game.relatedSlugs
+    .map((related) => GAMES_BY_SLUG[related])
+    .filter(Boolean);
+}

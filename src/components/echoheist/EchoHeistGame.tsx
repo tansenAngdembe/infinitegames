@@ -91,9 +91,9 @@ export interface EchoHeistGameProps {
  */
 export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { isFullscreen, isSupported, toggle: toggleFullscreen } =
     useFullscreen(containerRef);
-  const { recordPlayed, saveBestScore } = useArcadeStorage();
+  const { recordPlayed, recordBestScore } = useArcadeStorage();
 
   const screen = useEchoHeistStore((s) => s.screen);
   const mode = useEchoHeistStore((s) => s.mode);
@@ -106,24 +106,27 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   const updateSettings = useEchoHeistStore((s) => s.updateSettings);
 
   const runCounterRef = useRef(1);
-  const runtimeRef = useRef<EchoRuntimeRef>(
-    createRuntime("endless", createSeedForMode("endless", 1))
-  );
+  const [initialBundle] = useState(() => {
+    const rt = createRuntime("endless", createSeedForMode("endless", 1));
+    const s = rt.sim.getState();
+    return {
+      rt,
+      scene: {
+        vault: s.vault,
+        echoes: s.echoes,
+        loot: s.loot,
+        powerUp: s.powerUpPickup?.type ?? null,
+      },
+    };
+  });
+  const runtimeRef = useRef<EchoRuntimeRef>(initialBundle.rt);
 
   const [sceneSync, setSceneSync] = useState<{
     vault: VaultGrid;
     echoes: EchoState[];
     loot: LootState[];
     powerUp: PowerUpType | null;
-  }>(() => {
-    const s = runtimeRef.current.sim.getState();
-    return {
-      vault: s.vault,
-      echoes: s.echoes,
-      loot: s.loot,
-      powerUp: s.powerUpPickup?.type ?? null,
-    };
-  });
+  }>(initialBundle.scene);
 
   const handleVaultChanged = useCallback(
     (
@@ -179,9 +182,9 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   // Sync best score back to PlayGrid's arcade shelf
   useEffect(() => {
     if (bestScore > 0) {
-      saveBestScore("echo-heist", bestScore);
+      recordBestScore("echo-heist", bestScore);
     }
-  }, [bestScore, saveBestScore]);
+  }, [bestScore, recordBestScore]);
 
   // Sync Web Audio settings & pause ambient hum when paused/menu
   useEffect(() => {

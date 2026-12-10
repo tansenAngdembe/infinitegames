@@ -158,7 +158,10 @@ export function VaultEnvironment({
     return { floorGeo, solidGeo, thinGeo, dustGeo, floorMat, solidMat, dustMat, stripMat };
   }, [ts, palette.solidWall, palette.strip]);
 
+  const stripMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+
   useEffect(() => {
+    stripMatRef.current = resources.stripMat;
     return () => {
       resources.floorGeo.dispose();
       resources.solidGeo.dispose();
@@ -228,12 +231,14 @@ export function VaultEnvironment({
     const t = rt.elapsed;
 
     // 1. Animate floor light strips pulsing toward exit
-    const baseOp = state.exitUnlocked ? 0.72 : 0.34;
-    resources.stripMat.opacity =
-      baseOp + Math.sin(t * 3.4) * (reducedMotion ? 0.04 : 0.16);
-    resources.stripMat.color.set(
-      state.exitUnlocked ? "#22C55E" : palette.strip
-    );
+    if (stripMatRef.current) {
+      const baseOp = state.exitUnlocked ? 0.72 : 0.34;
+      stripMatRef.current.opacity =
+        baseOp + Math.sin(t * 3.4) * (reducedMotion ? 0.04 : 0.16);
+      stripMatRef.current.color.set(
+        state.exitUnlocked ? "#22C55E" : palette.strip
+      );
+    }
 
     // 2. Wall occlusion fade: thin interior walls directly south of player/echoes fade translucent!
     const px = state.player.x;
