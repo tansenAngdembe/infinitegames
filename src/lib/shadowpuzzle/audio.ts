@@ -7,6 +7,8 @@ export type ShadowSfxName =
   | "jump"
   | "land"
   | "lantern"
+  | "warning"
+  | "impact"
   | "victory"
   | "fail"
   | "click";
@@ -85,14 +87,26 @@ class ShadowPuzzleAudioManager {
     if (this.muted || this.sfxVolume <= 0.01) return;
     if (!this.initialized) this.unlock();
     const now = performance.now();
-    const cooldown = name === "footstep" ? 180 : name === "rotate" ? 65 : 40;
+    const cooldown =
+      name === "footstep"
+        ? 180
+        : name === "rotate"
+          ? 65
+          : name === "warning"
+            ? 250
+            : 40;
     const prev = this.lastPlayed.get(name) ?? 0;
     if (now - prev < cooldown) return;
     this.lastPlayed.set(name, now);
 
-    const h = this.sfx.get(name);
+    const mappedName: ShadowSfxName =
+      name === "warning" ? "lantern" : name === "impact" ? "land" : name;
+    const mappedRate =
+      name === "warning" ? 1.55 : name === "impact" ? 0.62 : rate;
+
+    const h = this.sfx.get(mappedName);
     if (!h) return;
-    h.rate(rate);
+    h.rate(mappedRate);
     h.volume(this.sfxVolume);
     h.play();
   }

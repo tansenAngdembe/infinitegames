@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   THEMES,
   WALL_H,
   WALL_W,
+  type LanternState,
   type LevelDef,
 } from "@/lib/shadowpuzzle/core";
+import { shadowAudio } from "@/lib/shadowpuzzle/audio";
 
 interface ShadowRoomProps {
   level: LevelDef;
+  lantern: LanternState;
   lanternRatio: number; // 0..1
+  lanternSelected: boolean;
+  interactive: boolean;
   doorOpen: boolean;
   lowQuality: boolean;
+  onSelectLantern: () => void;
+  onMoveLantern: (patch: Partial<LanternState>, countMove: boolean) => void;
 }
 
 const DUST_COUNT_HIGH = 64;
@@ -31,17 +38,35 @@ const DUST_COUNT_LOW = 24;
  */
 export function ShadowRoom({
   level,
+  lantern,
   lanternRatio,
+  lanternSelected,
+  interactive,
   doorOpen,
   lowQuality,
+  onSelectLantern,
+  onMoveLantern,
 }: ShadowRoomProps) {
   const theme = THEMES[level.theme];
   const flameRef = useRef<THREE.Mesh>(null);
   const lanternGroupRef = useRef<THREE.Group>(null);
+  const lanternHaloRef = useRef<THREE.Mesh>(null);
   const spotRef = useRef<THREE.SpotLight>(null);
   const spotTargetRef = useRef<THREE.Object3D>(null);
   const doorLeafRef = useRef<THREE.Group>(null);
   const dustRef = useRef<THREE.InstancedMesh>(null);
+
+  const [lanternHovered, setLanternHovered] = useState(false);
+  const draggingLanternRef = useRef(false);
+  const lanternDragStartRef = useRef({
+    clientX: 0,
+    clientY: 0,
+    startX: 0,
+    startY: 0,
+    moved: false,
+  });
+
+  const lanternMovable = Boolean(level.lanternConfig?.movable);
 
   const dustCount = lowQuality ? DUST_COUNT_LOW : DUST_COUNT_HIGH;
 
@@ -78,12 +103,52 @@ export function ShadowRoom({
     };
   }, [dustResources]);
 
-  // Attach SpotLight target cleanly
+  // Attach SpotLight target cleanly & update whenever aim changes
   useEffect(() => {
     if (spotRef.current && spotTargetRef.current) {
+      spotTargetRef.current.position.set(lantern.aimX, lantern.aimY, 0);
+      spotTargetRef.current.updateMatrixWorld();
       spotRef.current.target = spotTargetRef.current;
     }
-  }, [level.id]);
+  }, [level.id, lantern.aimX, lantern.aimY]);
+
+  // Mouse & touch dragging for the 3D lantern (horizontal X & vertical Y movement)
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (!draggingLanternRef.current) return;
+      const d = lanternDragStartRef.current;
+      const dx = (e.clientX - d.clientX) * 0.022;
+      const dy = -(e.clientY - d.clientY) * 0.022;
+      if (Math.hypot(dx, dy) > 0.08) {
+        d.moved = true;
+      }
+      onMoveLantern(
+        {
+          x: Math.round((d.startX + dx) * 10) / 10,
+          y: Math.round((d.startY + dy) * 10) / 10,
+        },
+        false
+      );
+    };
+
+    const onPointerUp = () => {
+      if (!draggingLanternRef.current) return;
+      draggingLanternRef.current = false;
+      if (lanternDragStartRef.current.moved) {
+        shadowAudio.play("rotate", 1.15);
+        onMoveLantern({}, true);
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [onMoveLantern]);
 
   const tempDummyRef = useRef(new THREE.Object3D());
   const doorAngleRef = useRef(0);
@@ -98,14 +163,20 @@ export function ShadowRoom({
 
     // Subtle lantern sway & flame pulse
     if (lanternGroupRef.current) {
-      lanternGroupRef.current.rotation.z = Math.sin(t * 1.4) * 0.035;
+      lanternGroupRef.current.rotation.z = draggingLanternRef.current
+        ? 0
+        : Math.sin(t * 1.4) * 0.035;
+    }
+    if (lanternHaloRef.current) {
+      lanternHaloRef.current.rotation.z = t * 0.9;
     }
     if (flameRef.current) {
       const fScale = Math.max(0.35, 0.55 + lanternRatio * 0.55) * flicker;
       flameRef.current.scale.set(fScale, fScale * 1.25, fScale);
     }
     if (spotRef.current) {
-      const baseIntensity = 210 * (0.45 + 0.55 * lanternRatio);
+      const baseIntensity =
+        215 * lantern.intensity * (0.45 + 0.55 * lanternRatio);
       spotRef.current.intensity = baseIntensity * flicker;
     }
 
@@ -139,9 +210,26 @@ export function ShadowRoom({
     }
   });
 
-  // Visual lantern hangs slightly closer to the wall plane than the wide SpotLight source
-  const lanternVisualX = Math.max(1.4, Math.min(WALL_W - 1.4, level.light[0]));
-  const lanternVisualY = Math.min(WALL_H - 0.85, level.light[1]);
+  // Visual lantern tracks live movable lantern X/Y and reflects depth Z cleanly
+  const lanternVisualX = Math.max(1.2, Math.min(WALL_W - 1.2, lantern.x));
+  const lanternVisualY = Math.max(2.0, Math.min(WALL_H - 0.6, lantern.y));
+  const lanternVisualZ = Math.max(1.8, Math.min(4.2, lantern.z * 0.32));
+
+  const handleLanternPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!interactive || !lanternMovable) return;
+    e.stopPropagation();
+    shadowAudio.unlock();
+    shadowAudio.play("select", 1.15);
+    onSelectLantern();
+    draggingLanternRef.current = true;
+    lanternDragStartRef.current = {
+      clientX: e.nativeEvent.clientX,
+      clientY: e.nativeEvent.clientY,
+      startX: lantern.x,
+      startY: lantern.y,
+      moved: false,
+    };
+  };
 
   return (
     <group>
@@ -153,22 +241,22 @@ export function ShadowRoom({
         color="#E6DBFF"
       />
 
-      {/* PRIMARY LANTERN SPOTLIGHT (Exact level.light coords -> synced with collision!) */}
-      <object3D ref={spotTargetRef} position={[WALL_W * 0.5, WALL_H * 0.45, 0]} />
+      {/* PRIMARY MOVABLE LANTERN SPOTLIGHT (Exact live lantern coords -> synced 1:1 with collision!) */}
+      <object3D ref={spotTargetRef} position={[lantern.aimX, lantern.aimY, 0]} />
       <spotLight
         ref={spotRef}
-        position={level.light}
+        position={[lantern.x, lantern.y, lantern.z]}
         color={theme.lanternColor}
-        intensity={210}
-        distance={36}
-        angle={1.15}
-        penumbra={0.38}
-        decay={1.4}
+        intensity={215 * lantern.intensity}
+        distance={40}
+        angle={1.22}
+        penumbra={0.36}
+        decay={1.35}
         castShadow
         shadow-mapSize-width={lowQuality ? 1024 : 2048}
         shadow-mapSize-height={lowQuality ? 1024 : 2048}
         shadow-camera-near={1.2}
-        shadow-camera-far={24}
+        shadow-camera-far={26}
         shadow-bias={-0.0005}
         shadow-radius={2.5}
       />
@@ -289,11 +377,38 @@ export function ShadowRoom({
         />
       </group>
 
-      {/* HANGING BRASS LANTERN (Visual Anchor) */}
+      {/* HANGING BRASS LANTERN (Draggable in 3D when lanternMovable is enabled!) */}
       <group
         ref={lanternGroupRef}
-        position={[lanternVisualX, lanternVisualY, 2.2]}
+        position={[lanternVisualX, lanternVisualY, lanternVisualZ]}
+        onPointerDown={handleLanternPointerDown}
+        onPointerOver={(e) => {
+          if (!interactive || !lanternMovable) return;
+          e.stopPropagation();
+          setLanternHovered(true);
+          if (typeof document !== "undefined") {
+            document.body.style.cursor = "move";
+          }
+        }}
+        onPointerOut={() => {
+          setLanternHovered(false);
+          if (typeof document !== "undefined") {
+            document.body.style.cursor = "auto";
+          }
+        }}
       >
+        {/* Glowing Selection / Hover Ring around Draggable Lantern */}
+        {lanternMovable && (lanternSelected || lanternHovered) && interactive && (
+          <mesh ref={lanternHaloRef} position={[0, -0.04, -0.1]}>
+            <ringGeometry args={[0.52, 0.64, 32]} />
+            <meshBasicMaterial
+              color={lanternSelected ? "#FACC15" : "#FDE68A"}
+              transparent
+              opacity={lanternSelected ? 0.92 : 0.55}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
         {/* Suspension chain */}
         <mesh position={[0, 0.9, 0]}>
           <cylinderGeometry args={[0.025, 0.025, 1.6, 8]} />

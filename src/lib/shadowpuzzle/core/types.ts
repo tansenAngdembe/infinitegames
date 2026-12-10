@@ -83,7 +83,50 @@ export type ObjectKind =
 
 export type ControlMode = "dial" | "yaw" | "both" | "fixed";
 
-export type ThemeId = "attic" | "temple" | "forest" | "castle" | "library";
+export type ThemeId =
+  | "attic"
+  | "temple"
+  | "forest"
+  | "castle"
+  | "library"
+  | "workshop"
+  | "royal"
+  | "nightmare"
+  | "sanctum";
+
+export interface LanternState {
+  x: number;
+  y: number;
+  z: number;
+  aimX: number;
+  aimY: number;
+  intensity: number; // 0.6..1.5 multiplier
+}
+
+export interface LanternConstraints {
+  movable: boolean;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+  canAim?: boolean;
+}
+
+export type FallingHazardKind = "crate" | "book" | "stone" | "stool" | "urn";
+
+export interface HazardSpawnerDef {
+  id: string;
+  kind: FallingHazardKind;
+  x: number;
+  spawnY: number;
+  intervalSec: number;
+  initialDelaySec: number;
+  warningSec: number;
+  fallSpeed: number;
+  radius: number;
+}
 
 export interface ObjectPose {
   /** Degrees around the world vertical axis (Y). */
@@ -152,6 +195,8 @@ export interface LevelDef {
   /** Fraction of lantern energy that must remain for 3★ / 2★. */
   energyStars: { three: number; two: number };
   fallPenaltySeconds: number;
+  lanternConfig?: LanternConstraints;
+  hazards?: HazardSpawnerDef[];
   hints: string[];
   tutorial?: string;
 }

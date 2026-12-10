@@ -15,7 +15,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import { chromium } from "playwright-core";
 
-const PORT = 8094;
+const PORT = 8096;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const CHROME_PATHS = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
@@ -42,11 +42,17 @@ async function waitForServer(url: string): Promise<void> {
 
 async function main() {
   const executablePath = findBrowser();
-  const nextBin = process.platform === "win32" ? "npx.cmd" : "npx";
   const serverProc: ChildProcess = spawn(
-    nextBin,
-    ["next", "start", "--port", String(PORT), "--hostname", "127.0.0.1"],
-    { stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" }
+    process.execPath,
+    [
+      "node_modules/next/dist/bin/next",
+      "start",
+      "--port",
+      String(PORT),
+      "--hostname",
+      "127.0.0.1",
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] }
   );
 
   const pageErrors: string[] = [];
@@ -90,13 +96,18 @@ async function main() {
       await page.getByTestId("shadow-play-btn").waitFor({ state: "visible", timeout: 10000 });
       console.log("[PASS 03] Lazy 3D canvas hydrated & Main Menu rendered");
 
-      // Open Level Selection & verify 20 levels exist, then return & start Puzzle 1
+      // Verify Settings screen & switch to Performance quality for fast headless SwiftShader execution
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByLabel("3D graphics quality").selectOption("low");
+      await page.getByRole("button", { name: /Close settings/i }).click();
+
+      // Open Level Selection & verify 30 levels exist, then return & start Puzzle 1
       await page.getByRole("button", { name: /Level Selection/i }).click();
-      await page.getByText("#20").waitFor({ state: "visible", timeout: 5000 });
+      await page.getByText("#30").waitFor({ state: "visible", timeout: 5000 });
       await page.getByRole("button", { name: /Back to menu/i }).click();
       await page.getByTestId("shadow-play-btn").click();
-      await page.getByText(/Magical Attic, Puzzle 1/i).waitFor({ state: "visible", timeout: 8000 });
-      console.log("[PASS 04] Level Selection (20 levels) & Puzzle 1 HUD active");
+      await page.getByText(/Magical Attic, Puzzle 1/i).waitFor({ state: "visible", timeout: 10000 });
+      console.log("[PASS 04] Level Selection (30 levels), 3-2-1 countdown & Puzzle 1 HUD active");
 
       // Pause & resume stops/resumes cleanly
       await page.getByRole("button", { name: /Pause game/i }).click();
@@ -120,16 +131,39 @@ async function main() {
       // Reload page & confirm progress persisted in localStorage (Puzzle 2 unlocked!)
       await page.reload({ waitUntil: "networkidle" });
       await page.getByTestId("shadow-puzzle-launch-btn").click();
-      await page.getByText(/2\/20 Unlocked/i).waitFor({ state: "visible", timeout: 10000 });
+      await page.getByText(/2\/30 Unlocked/i).waitFor({ state: "visible", timeout: 10000 });
       console.log("[PASS 07] Level 2 unlock & stars persisted across browser reload");
 
+      // Unlock all 30 levels in localStorage, test Level 21 (Movable Lantern + Hazards) & Boss Level 30
+      await page.evaluate(() => {
+        const raw = window.localStorage.getItem("playgrid_shadow_puzzle_3d_v1");
+        const parsed = raw ? JSON.parse(raw) : { version: 1, lastLevelIndex: 21, progression: { unlockedCount: 30, records: {} }, settings: {} };
+        parsed.progression.unlockedCount = 30;
+        window.localStorage.setItem("playgrid_shadow_puzzle_3d_v1", JSON.stringify(parsed));
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      await page.getByTestId("shadow-puzzle-launch-btn").click();
+      await page.getByRole("button", { name: /Level Selection/i }).click();
+      await page.getByRole("button", { name: /#21/i }).click();
+      await page.getByText(/Magical Library, Puzzle 21/i).waitFor({ state: "visible", timeout: 12000 });
+      await page.getByTestId("lantern-mode-btn").click();
+      await page.getByLabel("Lantern horizontal position").waitFor({ state: "visible", timeout: 5000 });
+      console.log("[PASS 08] Level 21 Movable Lantern Control Panel verified");
+
+      // Open Level 30 Boss ("The Impossible Shadow")
+      await page.getByRole("button", { name: /Pause game/i }).click();
+      await page.getByRole("button", { name: /Level Selection/i }).click();
+      await page.getByRole("button", { name: /#30/i }).click();
+      await page.getByText(/Grand Magical Chamber, Puzzle 30/i).waitFor({ state: "visible", timeout: 12000 });
+      console.log("[PASS 09] Boss Level 30 (The Impossible Shadow) loaded cleanly");
+
       assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join("; ")}`);
-      console.log("[PASS 08] Zero uncaught browser console errors");
+      console.log("[PASS 10] Zero uncaught browser console errors");
     } finally {
       await browser.close();
     }
 
-    console.log("\nALL 8 SHADOW PUZZLE 3D PLAYWRIGHT SMOKE CHECKS PASSED!");
+    console.log("\nALL 10 SHADOW PUZZLE 3D PLAYWRIGHT SMOKE CHECKS PASSED!");
   } finally {
     serverProc.kill("SIGTERM");
     if (process.platform === "win32" && serverProc.pid) {
@@ -137,8 +171,8 @@ async function main() {
         stdio: "ignore",
       });
     }
-    process.exit(0);
   }
+  process.exit(0);
 }
 
 main().catch((err) => {

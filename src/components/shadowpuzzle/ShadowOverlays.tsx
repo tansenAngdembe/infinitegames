@@ -1,24 +1,30 @@
 "use client";
 
-import { useEffect, useRef, type MutableRefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import gsap from "gsap";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Box,
   ChevronRight,
+  Compass,
+  Flag,
   Flame,
   Grid,
   Lightbulb,
   Lock,
   Maximize2,
   Minimize2,
+  Move,
   Pause,
   Play,
   RotateCcw,
   RotateCw,
   Settings,
+  SlidersHorizontal,
   Star,
   Volume2,
   VolumeX,
@@ -53,27 +59,44 @@ export function ShadowOverlays({
   const screen = useShadowPuzzleStore((s) => s.screen);
   const previousScreen = useShadowPuzzleStore((s) => s.previousScreen);
   const currentLevelIndex = useShadowPuzzleStore((s) => s.currentLevelIndex);
+  const interactionMode = useShadowPuzzleStore((s) => s.interactionMode);
+  const lantern = useShadowPuzzleStore((s) => s.lantern);
   const poses = useShadowPuzzleStore((s) => s.poses);
   const selectedObjectId = useShadowPuzzleStore((s) => s.selectedObjectId);
   const movesUsed = useShadowPuzzleStore((s) => s.movesUsed);
   const lanternRemaining = useShadowPuzzleStore((s) => s.lanternRemaining);
   const lanternMax = useShadowPuzzleStore((s) => s.lanternMax);
+  const hintsUsed = useShadowPuzzleStore((s) => s.hintsUsed);
   const hintText = useShadowPuzzleStore((s) => s.hintText);
+  const activeCheckpointIndex = useShadowPuzzleStore(
+    (s) => s.activeCheckpointIndex
+  );
+  const activeHazardWarnings = useShadowPuzzleStore(
+    (s) => s.activeHazardWarnings
+  );
+  const hazardHitFlash = useShadowPuzzleStore((s) => s.hazardHitFlash);
+  const gameOverReason = useShadowPuzzleStore((s) => s.gameOverReason);
   const completion = useShadowPuzzleStore((s) => s.completion);
   const save = useShadowPuzzleStore((s) => s.save);
 
   const setScreen = useShadowPuzzleStore((s) => s.setScreen);
+  const setInteractionMode = useShadowPuzzleStore((s) => s.setInteractionMode);
   const startLevel = useShadowPuzzleStore((s) => s.startLevel);
   const restartLevel = useShadowPuzzleStore((s) => s.restartLevel);
   const nextLevel = useShadowPuzzleStore((s) => s.nextLevel);
   const setObjectPose = useShadowPuzzleStore((s) => s.setObjectPose);
+  const updateLantern = useShadowPuzzleStore((s) => s.updateLantern);
+  const resetLantern = useShadowPuzzleStore((s) => s.resetLantern);
   const resetSelectedObject = useShadowPuzzleStore((s) => s.resetSelectedObject);
   const showNextHint = useShadowPuzzleStore((s) => s.showNextHint);
   const updateSettings = useShadowPuzzleStore((s) => s.updateSettings);
 
+  const [lanternPanelOpen, setLanternPanelOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const level = getLevelByIndex(currentLevelIndex);
+  const lanternMovable = Boolean(level.lanternConfig?.movable);
+  const lanternCfg = level.lanternConfig;
   const theme = THEMES[level.theme];
   const lanternRatio = Math.max(
     0,
@@ -150,10 +173,25 @@ export function ShadowOverlays({
               </span>
             </div>
 
-            {/* Top-right: Moves, Hint, Mute, Fullscreen, Pause */}
-            <div className="flex items-center gap-1.5">
+            {/* Top-right: Moves, Checkpoint, Hazard Warning, Hint, Mute, Fullscreen, Pause */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeHazardWarnings > 0 && (
+                <div className="flex animate-pulse items-center gap-1 rounded-full border border-red-400/70 bg-red-950/90 px-2.5 py-1 text-[11px] font-bold text-red-200">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Falling Hazard!</span>
+                </div>
+              )}
+
+              {activeCheckpointIndex > 0 && (
+                <div className="hidden items-center gap-1 rounded-full border border-cyan-400/50 bg-cyan-950/80 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 sm:flex">
+                  <Flag className="h-3 w-3" aria-hidden="true" />
+                  <span>CP {activeCheckpointIndex}</span>
+                </div>
+              )}
+
               <div className="rounded-full border border-purple-300/30 bg-[#1B0E2D]/85 px-3 py-1.5 text-xs font-bold tabular-nums text-amber-100">
                 Moves: {movesUsed}
+                {level.moveLimits.max ? `/${level.moveLimits.max}` : ""}
               </div>
 
               <button
@@ -167,7 +205,9 @@ export function ShadowOverlays({
                 className="flex h-8 items-center gap-1 rounded-full border border-amber-400/45 bg-[#1B0E2D]/85 px-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-950/70"
               >
                 <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Hint</span>
+                <span className="hidden sm:inline">
+                  Hint{hintsUsed > 0 ? ` (${hintsUsed})` : ""}
+                </span>
               </button>
 
               <button
@@ -229,6 +269,196 @@ export function ShadowOverlays({
                   level.tutorial
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Non-graphic red edge flash on falling hazard impact */}
+          {hazardHitFlash && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 border-4 border-red-500/80 bg-red-600/20"
+            />
+          )}
+
+          {/* Mode Switcher (Object Mode vs Lantern Mode) + Collapsible Lantern Control Panel */}
+          {lanternMovable && lanternCfg && (
+            <div className="pointer-events-auto absolute left-3 top-14 z-20 flex flex-col items-start gap-2">
+              <div className="flex items-center gap-1 rounded-full border border-amber-300/40 bg-[#1B0E2D]/90 p-1 text-[11px] shadow-lg backdrop-blur-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    shadowAudio.play("click");
+                    setInteractionMode("object");
+                  }}
+                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors ${
+                    interactionMode === "object"
+                      ? "bg-cyan-400 text-slate-950"
+                      : "text-purple-200 hover:text-white"
+                  }`}
+                >
+                  <Box className="h-3 w-3" aria-hidden="true" />
+                  <span>Objects</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="lantern-mode-btn"
+                  onClick={() => {
+                    shadowAudio.play("click");
+                    setInteractionMode("lantern");
+                    setLanternPanelOpen(true);
+                  }}
+                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-bold transition-colors ${
+                    interactionMode === "lantern"
+                      ? "bg-amber-400 text-slate-950"
+                      : "text-amber-200 hover:text-white"
+                  }`}
+                >
+                  <Move className="h-3 w-3" aria-hidden="true" />
+                  <span>Lantern</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Toggle lantern controls panel"
+                  onClick={() => setLanternPanelOpen((o) => !o)}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-amber-200 hover:bg-purple-800/70"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {lanternPanelOpen && (
+                <div className="w-60 rounded-xl border border-amber-300/40 bg-[#1B0E2D]/94 p-3 text-[11px] shadow-2xl backdrop-blur-sm">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="flex items-center gap-1 font-bold text-amber-300">
+                      <Compass className="h-3.5 w-3.5" />
+                      Lantern Controls
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        shadowAudio.play("click");
+                        resetLantern();
+                      }}
+                      className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-purple-200 hover:bg-purple-800/70"
+                    >
+                      Reset
+                    </button>
+                  </div>
+
+                  <div className="space-y-2 text-purple-100">
+                    <label className="block">
+                      <div className="flex justify-between">
+                        <span>Position X</span>
+                        <span className="tabular-nums text-amber-200">
+                          {lantern.x.toFixed(1)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Lantern horizontal position"
+                        min={lanternCfg.minX}
+                        max={lanternCfg.maxX}
+                        step={0.2}
+                        value={lantern.x}
+                        onChange={(e) =>
+                          updateLantern({ x: Number(e.target.value) }, false)
+                        }
+                        onPointerUp={() => updateLantern({}, true)}
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+
+                    <label className="block">
+                      <div className="flex justify-between">
+                        <span>Height Y</span>
+                        <span className="tabular-nums text-amber-200">
+                          {lantern.y.toFixed(1)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Lantern height"
+                        min={lanternCfg.minY}
+                        max={lanternCfg.maxY}
+                        step={0.2}
+                        value={lantern.y}
+                        onChange={(e) =>
+                          updateLantern({ y: Number(e.target.value) }, false)
+                        }
+                        onPointerUp={() => updateLantern({}, true)}
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+
+                    <label className="block">
+                      <div className="flex justify-between">
+                        <span>Wall Distance Z</span>
+                        <span className="tabular-nums text-amber-200">
+                          {lantern.z.toFixed(1)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Lantern distance from wall"
+                        min={lanternCfg.minZ}
+                        max={lanternCfg.maxZ}
+                        step={0.2}
+                        value={lantern.z}
+                        onChange={(e) =>
+                          updateLantern({ z: Number(e.target.value) }, false)
+                        }
+                        onPointerUp={() => updateLantern({}, true)}
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+
+                    <label className="block">
+                      <div className="flex justify-between">
+                        <span>Light Aim X</span>
+                        <span className="tabular-nums text-cyan-200">
+                          {lantern.aimX.toFixed(1)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Light aim direction"
+                        min={2}
+                        max={14}
+                        step={0.5}
+                        value={lantern.aimX}
+                        onChange={(e) =>
+                          updateLantern({ aimX: Number(e.target.value) }, false)
+                        }
+                        className="w-full accent-cyan-400"
+                      />
+                    </label>
+
+                    <label className="block">
+                      <div className="flex justify-between">
+                        <span>Intensity</span>
+                        <span className="tabular-nums text-amber-200">
+                          {Math.round(lantern.intensity * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Lantern light intensity"
+                        min={0.6}
+                        max={1.5}
+                        step={0.05}
+                        value={lantern.intensity}
+                        onChange={(e) =>
+                          updateLantern(
+                            { intensity: Number(e.target.value) },
+                            false
+                          )
+                        }
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -416,7 +646,7 @@ export function ShadowOverlays({
           >
             <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
               <Flame className="h-3.5 w-3.5" />
-              20 Puzzles · 5 Magical Realms
+              30 Puzzles · Movable Lantern &amp; Hazards
             </div>
             <h2 className="mt-2.5 text-3xl font-black tracking-tight text-white">
               SHADOW PUZZLE 3D
@@ -464,7 +694,7 @@ export function ShadowOverlays({
                 className="flex items-center justify-center gap-2 rounded-xl border border-purple-400/40 bg-purple-950/65 px-4 py-2.5 text-xs font-bold text-purple-100 hover:bg-purple-900/75"
               >
                 <Grid className="h-4 w-4 text-amber-300" />
-                Level Selection (20 Levels)
+                Level Selection (30 Levels)
               </button>
 
               <div className="grid grid-cols-2 gap-2">
@@ -511,7 +741,7 @@ export function ShadowOverlays({
                   Select Puzzle
                 </h2>
                 <p className="text-xs text-purple-200/75">
-                  {totalStars} / {LEVELS.length * 3} Stars Earned · 5 Realms
+                  {totalStars} / {LEVELS.length * 3} Stars Earned · {LEVELS.length} Levels
                 </p>
               </div>
               <button
@@ -827,10 +1057,12 @@ export function ShadowOverlays({
             className="w-full max-w-sm rounded-2xl border border-amber-300/50 bg-[#1B0E2E] p-6 text-center shadow-[0_0_55px_rgba(251,191,36,0.28)]"
           >
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-              Puzzle {level.index} Complete!
+              {level.index === 30
+                ? "FINAL BOSS CONQUERED!"
+                : `Puzzle ${level.index} Complete!`}
             </p>
             <h2 className="mt-1 text-2xl font-black text-white">
-              Congratulations!
+              {level.index === 30 ? "Master of Shadows!" : "Congratulations!"}
             </h2>
 
             {/* 3-Star Rating */}
@@ -920,11 +1152,14 @@ export function ShadowOverlays({
           >
             <Flame className="mx-auto h-10 w-10 text-red-400" />
             <h2 className="mt-2 text-xl font-black text-white">
-              Lantern Expired
+              {gameOverReason === "moves"
+                ? "Out of Moves"
+                : "Lantern Expired"}
             </h2>
             <p className="mt-1.5 text-xs text-purple-200/80">
-              The magical flame faded before you reached the exit. Rotate the
-              shadows and try again!
+              {gameOverReason === "moves"
+                ? "You reached this puzzle's strict move limit. Plan your lantern & rotations carefully!"
+                : "The magical flame faded before you reached the exit. Rotate the shadows and try again!"}
             </p>
             <div className="mt-5 flex flex-col gap-2">
               <button

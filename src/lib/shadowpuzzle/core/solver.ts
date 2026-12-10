@@ -19,6 +19,7 @@ import type {
   CollisionWorld,
   LevelDef,
   PoseMap,
+  Vec3,
 } from "./types";
 
 export const EXIT_HALF_W = 0.52;
@@ -174,8 +175,9 @@ export function testReachability(
 
 export function canReachExitWithPoses(
   level: LevelDef,
-  poses: PoseMap
+  poses: PoseMap,
+  overrideLight?: Vec3
 ): SolveResult {
-  const { world } = evaluateLevelShadow(level, poses);
+  const { world } = evaluateLevelShadow(level, poses, overrideLight);
   return testReachability(level, world);
 }

@@ -43,6 +43,7 @@ export default function ShadowPuzzleGame({
   const currentLevelIndex = useShadowPuzzleStore((s) => s.currentLevelIndex);
   const runNonce = useShadowPuzzleStore((s) => s.runNonce);
   const poses = useShadowPuzzleStore((s) => s.poses);
+  const lantern = useShadowPuzzleStore((s) => s.lantern);
   const save = useShadowPuzzleStore((s) => s.save);
   const hydrate = useShadowPuzzleStore((s) => s.hydrate);
   const startLevel = useShadowPuzzleStore((s) => s.startLevel);
@@ -238,6 +239,7 @@ export default function ShadowPuzzleGame({
       <ShadowScene
         level={level}
         poses={poses}
+        lantern={lantern}
         runNonce={runNonce}
         inputRef={inputRef}
         lowQuality={lowQuality}

@@ -8,17 +8,22 @@ import {
   CELL,
   COLS,
   createCharacter,
+  createHazardInstances,
   DEFAULT_CHARACTER,
   evaluateLevelShadow,
   extractSurfaceCells,
   FIXED_DT,
   getExitRect,
   overlapsRect,
+  resetHazardsForRespawn,
   resolveEmbedding,
   stepCharacter,
+  stepHazards,
   WALL_H,
   WALL_W,
   type CharacterState,
+  type HazardInstance,
+  type LanternState,
   type LevelDef,
   type ObjectPose,
   type PoseMap,
@@ -26,6 +31,7 @@ import {
 import { shadowAudio } from "@/lib/shadowpuzzle/audio";
 import { useShadowPuzzleStore } from "@/lib/shadowpuzzle/store";
 import { ShadowCharacter3D } from "./ShadowCharacter3D";
+import { ShadowHazards3D } from "./ShadowHazards3D";
 import { ShadowObjects } from "./ShadowObjects";
 import { ShadowRoom } from "./ShadowRoom";
 
@@ -39,6 +45,7 @@ export interface ShadowInputRef {
 interface ShadowSceneInnerProps {
   level: LevelDef;
   poses: PoseMap;
+  lantern: LanternState;
   runNonce: number;
   inputRef: MutableRefObject<ShadowInputRef>;
   lowQuality: boolean;
@@ -104,11 +111,13 @@ function ShadowSurfaceRim({
 function ShadowSceneInner({
   level,
   poses,
+  lantern,
   runNonce,
   inputRef,
   lowQuality,
 }: ShadowSceneInnerProps) {
   const screen = useShadowPuzzleStore((s) => s.screen);
+  const interactionMode = useShadowPuzzleStore((s) => s.interactionMode);
   const selectedObjectId = useShadowPuzzleStore((s) => s.selectedObjectId);
   const lanternRemaining = useShadowPuzzleStore((s) => s.lanternRemaining);
   const lanternMax = useShadowPuzzleStore((s) => s.lanternMax);
@@ -117,11 +126,13 @@ function ShadowSceneInner({
   );
   const selectObject = useShadowPuzzleStore((s) => s.selectObject);
   const setObjectPose = useShadowPuzzleStore((s) => s.setObjectPose);
+  const setInteractionMode = useShadowPuzzleStore((s) => s.setInteractionMode);
+  const updateLantern = useShadowPuzzleStore((s) => s.updateLantern);
 
-  // Recalculate synchronized 3D transforms & analytical shadow collision ONLY when level or poses change!
+  // Recalculate synchronized 3D transforms & analytical shadow collision ONLY when level, poses, or lantern position change!
   const evaluated = useMemo(
-    () => evaluateLevelShadow(level, poses),
-    [level, poses]
+    () => evaluateLevelShadow(level, poses, [lantern.x, lantern.y, lantern.z]),
+    [level, poses, lantern.x, lantern.y, lantern.z]
   );
 
   const worldRef = useRef(evaluated.world);
@@ -129,7 +140,12 @@ function ShadowSceneInner({
   const charRef = useRef<CharacterState>(
     createCharacter(level.start.x, level.start.y)
   );
-  const checkpointRef = useRef({ x: level.start.x, y: level.start.y });
+  const hazardsRef = useRef<HazardInstance[]>(
+    createHazardInstances(level.hazards)
+  );
+  const invulnRef = useRef(0);
+  const hitFreezeRef = useRef(0);
+  const checkpointRef = useRef({ x: level.start.x, y: level.start.y, idx: 0 });
   const accumulatorRef = useRef(0);
   const lanternTickAccRef = useRef(0);
   const footstepAccRef = useRef(0);
@@ -142,7 +158,10 @@ function ShadowSceneInner({
   useEffect(() => {
     exitRectRef.current = getExitRect(level);
     charRef.current = createCharacter(level.start.x, level.start.y);
-    checkpointRef.current = { x: level.start.x, y: level.start.y };
+    hazardsRef.current = createHazardInstances(level.hazards);
+    invulnRef.current = 0;
+    hitFreezeRef.current = 0;
+    checkpointRef.current = { x: level.start.x, y: level.start.y, idx: 0 };
     accumulatorRef.current = 0;
   }, [level, runNonce]);
 
@@ -206,12 +225,63 @@ function ShadowSceneInner({
       }
 
       // Activate checkpoints if crossed while grounded
-      for (const cp of level.checkpoints) {
+      for (let ci = 0; ci < level.checkpoints.length; ci++) {
+        const cp = level.checkpoints[ci];
         if (
           charRef.current.grounded &&
           Math.hypot(charRef.current.x - cp.x, charRef.current.y - cp.y) < 0.9
         ) {
-          checkpointRef.current = { x: cp.x, y: cp.y };
+          if (checkpointRef.current.idx < ci + 1) {
+            checkpointRef.current = { x: cp.x, y: cp.y, idx: ci + 1 };
+            store.setActiveCheckpoint(ci + 1);
+            shadowAudio.play("select", 1.35);
+          }
+        }
+      }
+
+      // Tick post-respawn invulnerability & brief non-graphic hit freeze
+      if (invulnRef.current > 0) {
+        invulnRef.current = Math.max(0, invulnRef.current - FIXED_DT);
+      }
+      if (hitFreezeRef.current > 0) {
+        hitFreezeRef.current = Math.max(0, hitFreezeRef.current - FIXED_DT);
+        if (hitFreezeRef.current <= 0) {
+          store.setHazardHitFlash(false);
+          const cp = checkpointRef.current;
+          charRef.current = createCharacter(cp.x, cp.y + 0.15);
+          resolveEmbedding(charRef.current, worldRef.current, DEFAULT_CHARACTER);
+          invulnRef.current = 1.6;
+          resetHazardsForRespawn(hazardsRef.current, level.hazards);
+        }
+        continue;
+      }
+
+      // Step falling-object hazards (Levels 15-30)
+      if (hazardsRef.current.length > 0) {
+        const hazEv = stepHazards(
+          hazardsRef.current,
+          FIXED_DT,
+          charRef.current.x,
+          charRef.current.y,
+          invulnRef.current > 0
+        );
+        if (hazEv.warningStarted.length > 0) {
+          shadowAudio.play("warning");
+        }
+        if (hazEv.impacts.length > 0) {
+          shadowAudio.play("impact");
+        }
+        if (store.activeHazardWarnings !== hazEv.activeWarningCount) {
+          store.setHazardWarnings(hazEv.activeWarningCount);
+        }
+        if (hazEv.hitPlayer) {
+          shadowAudio.play("fail");
+          store.setHazardHitFlash(true);
+          store.applyFallPenalty();
+          if (useShadowPuzzleStore.getState().screen === "playing") {
+            hitFreezeRef.current = 0.35;
+          }
+          return;
         }
       }
 
@@ -230,6 +300,8 @@ function ShadowSceneInner({
           const cp = checkpointRef.current;
           charRef.current = createCharacter(cp.x, cp.y + 0.15);
           resolveEmbedding(charRef.current, worldRef.current, DEFAULT_CHARACTER);
+          invulnRef.current = 1.2;
+          resetHazardsForRespawn(hazardsRef.current, level.hazards);
         }
         return;
       }
@@ -255,9 +327,14 @@ function ShadowSceneInner({
 
       <ShadowRoom
         level={level}
+        lantern={lantern}
         lanternRatio={lanternRatio}
+        lanternSelected={interactionMode === "lantern"}
+        interactive={screen === "playing"}
         doorOpen={screen === "victory"}
         lowQuality={lowQuality}
+        onSelectLantern={() => setInteractionMode("lantern")}
+        onMoveLantern={(patch, countMove) => updateLantern(patch, countMove)}
       />
 
       <ShadowSurfaceRim
@@ -267,13 +344,23 @@ function ShadowSceneInner({
 
       <ShadowObjects
         transforms={evaluated.transforms}
-        selectedObjectId={selectedObjectId}
+        selectedObjectId={
+          interactionMode === "object" ? selectedObjectId : null
+        }
         interactive={screen === "playing"}
         onSelect={selectObject}
         onPoseChange={handlePoseChange}
       />
 
-      <ShadowCharacter3D charRef={charRef} victory={screen === "victory"} />
+      {level.hazards && level.hazards.length > 0 && (
+        <ShadowHazards3D spawners={level.hazards} hazardsRef={hazardsRef} />
+      )}
+
+      <ShadowCharacter3D
+        charRef={charRef}
+        invulnRef={invulnRef}
+        victory={screen === "victory"}
+      />
 
       {!lowQuality && (
         <EffectComposer multisampling={0}>
@@ -293,6 +380,7 @@ function ShadowSceneInner({
 interface ShadowSceneProps {
   level: LevelDef;
   poses: PoseMap;
+  lantern: LanternState;
   runNonce: number;
   inputRef: MutableRefObject<ShadowInputRef>;
   lowQuality: boolean;
@@ -301,6 +389,7 @@ interface ShadowSceneProps {
 export function ShadowScene({
   level,
   poses,
+  lantern,
   runNonce,
   inputRef,
   lowQuality,
@@ -328,6 +417,7 @@ export function ShadowScene({
         <ShadowSceneInner
           level={level}
           poses={poses}
+          lantern={lantern}
           runNonce={runNonce}
           inputRef={inputRef}
           lowQuality={lowQuality}

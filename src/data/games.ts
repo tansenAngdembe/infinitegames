@@ -660,7 +660,7 @@ export const SHADOW_PUZZLE_GAME: GameMeta = {
   tagline:
     "Rotate floating 3D objects to sculpt walkable shadow platforms on the wall.",
   shortDescription:
-    "Magical 3D shadow-platformer with 20 handcrafted levels across 5 realms. Drag floating chairs, teapots, relics, and gears to shape real-time shadows and reach the golden exit door.",
+    "Magical 3D shadow-platformer with 30 handcrafted levels. Rotate floating relics, move the glowing lantern, and dodge falling hazards across real-time cast shadows.",
   category: "Puzzle",
   tags: ["3d", "puzzle", "platformer", "shadows", "magic", "solo"],
   popular: true,

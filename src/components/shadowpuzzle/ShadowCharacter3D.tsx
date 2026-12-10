@@ -7,6 +7,7 @@ import type { CharacterState } from "@/lib/shadowpuzzle/core";
 
 interface ShadowCharacter3DProps {
   charRef: MutableRefObject<CharacterState>;
+  invulnRef: MutableRefObject<number>;
   victory: boolean;
 }
 
@@ -18,6 +19,7 @@ interface ShadowCharacter3DProps {
  */
 export function ShadowCharacter3D({
   charRef,
+  invulnRef,
   victory,
 }: ShadowCharacter3DProps) {
   const rootRef = useRef<THREE.Group>(null);
@@ -36,8 +38,10 @@ export function ShadowCharacter3D({
     if (!rootRef.current || !rigRef.current) return;
     const t = state.clock.elapsedTime;
 
-    // Position flush against wall plane (z = 0.24)
+    // Position flush against wall plane (z = 0.24) + blink during post-respawn invulnerability
     rootRef.current.position.set(c.x, c.y, 0.24);
+    const inv = invulnRef.current;
+    rootRef.current.visible = inv <= 0 || Math.sin(t * 28) > -0.35;
     const targetRotY = c.facing > 0 ? 0.35 : -0.35;
     rootRef.current.rotation.y +=
       (targetRotY - rootRef.current.rotation.y) * Math.min(1, delta * 14);

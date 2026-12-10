@@ -80,7 +80,7 @@ export function ShadowPuzzleLauncher() {
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 py-6 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-[#1B0E2E]/85 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
           <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-          3D Shadow Platformer · 20 Levels · 5 Realms
+          3D Shadow Platformer · 30 Levels · Movable Lantern &amp; Hazards
         </span>
 
         <h2 className="mt-3 text-3xl font-black tracking-tight text-white drop-shadow-sm sm:text-4xl">

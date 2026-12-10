@@ -48,12 +48,12 @@ export function loadShadowSave(): ShadowPuzzleSaveData {
       version: 1,
       lastLevelIndex:
         typeof parsed.lastLevelIndex === "number" && parsed.lastLevelIndex >= 1
-          ? Math.min(20, Math.round(parsed.lastLevelIndex))
+          ? Math.min(30, Math.round(parsed.lastLevelIndex))
           : 1,
       progression: {
         unlockedCount: Math.max(
           1,
-          Math.min(20, parsed.progression?.unlockedCount ?? 1)
+          Math.min(30, parsed.progression?.unlockedCount ?? 1)
         ),
         records:
           parsed.progression?.records &&

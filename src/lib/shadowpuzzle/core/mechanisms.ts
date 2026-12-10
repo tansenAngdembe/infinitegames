@@ -112,14 +112,16 @@ export interface EvaluatedLevelShadow {
 
 export function evaluateLevelShadow(
   level: LevelDef,
-  poses: PoseMap
+  poses: PoseMap,
+  overrideLight?: Vec3
 ): EvaluatedLevelShadow {
   const transforms = resolveLevelTransforms(level, poses);
   const prepared = transforms.map((t) =>
     prepareObject(t.def.kind, t.matrix, t.scale)
   );
   const staticMask = rasterizeRects(level.platforms);
-  const shadow = computeShadowMask(level.light, prepared);
+  const activeLight = overrideLight ?? level.light;
+  const shadow = computeShadowMask(activeLight, prepared);
   const grid = buildWalkableGrid(shadow, staticMask);
   const world: CollisionWorld = {
     solid: grid.walkable,

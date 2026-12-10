@@ -4,6 +4,7 @@ export * from "./shapes";
 export * from "./shadowGrid";
 export * from "./character";
 export * from "./mechanisms";
+export * from "./hazards";
 export * from "./solver";
 export * from "./themes";
 export * from "./scoring";

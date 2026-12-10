@@ -18,6 +18,7 @@ import {
   COLS,
   computeShadowMask,
   createCharacter,
+  createHazardInstances,
   createInitialPoses,
   DEFAULT_CHARACTER,
   evaluateLevelShadow,
@@ -26,8 +27,10 @@ import {
   objectWorldMatrix,
   prepareObject,
   rasterizeRects,
+  resetHazardsForRespawn,
   ROWS,
   stepCharacter,
+  stepHazards,
   type CollisionWorld,
 } from "../src/lib/shadowpuzzle/core";
 
@@ -118,14 +121,57 @@ function testScoringAndProgression() {
   pass("3-star scoring & level unlock progression verified");
 }
 
-function testAll20LevelsSolvability() {
-  assert.equal(LEVELS.length, 20, "Must have 20 levels");
+function testLanternMovementAndHazards() {
+  // Moving the lantern MUST change the projected shadow grid!
+  const lvl21 = LEVELS[20]; // Level 21 - The Moving Light
+  const shadowInitLight = evaluateLevelShadow(lvl21, lvl21.solutionPoses, lvl21.light).grid.walkable;
+  const shadowMovedLight = evaluateLevelShadow(lvl21, lvl21.solutionPoses, lvl21.solutionLight).grid.walkable;
+  let diff = 0;
+  for (let i = 0; i < shadowInitLight.length; i++) {
+    if (shadowInitLight[i] !== shadowMovedLight[i]) diff++;
+  }
+  assert.ok(diff > 40, `Moving the lantern must shift shadow collision grid (diff=${diff})`);
+
+  // Falling hazard warning -> falling -> player hit -> respawn reset
+  const lvl15 = LEVELS[14]; // Level 15 first hazard level
+  assert.ok((lvl15.hazards?.length ?? 0) >= 1, "Level 15 must introduce falling hazards");
+  const hazards = createHazardInstances(lvl15.hazards);
+  let sawWarning = false;
+  let sawHit = false;
+  for (let i = 0; i < 600; i++) {
+    const ev = stepHazards(hazards, FIXED_DT, lvl15.hazards![0].x, 2.5, false);
+    if (ev.warningStarted.length > 0) sawWarning = true;
+    if (ev.hitPlayer) {
+      sawHit = true;
+      break;
+    }
+  }
+  assert.equal(sawWarning, true, "Falling hazard must display warning before dropping");
+  assert.equal(sawHit, true, "Falling hazard must detect player collision");
+  resetHazardsForRespawn(hazards, lvl15.hazards);
+  assert.equal(hazards[0].phase, "cooldown", "Respawn must reset falling hazard safely");
+  pass("Movable lantern shadow shift & falling-object hazard warning/hit/respawn verified");
+}
+
+function testAll30LevelsSolvability() {
+  assert.equal(LEVELS.length, 30, "Must have 30 levels");
   const failures: string[] = [];
 
   for (const lvl of LEVELS) {
+    // Verify hazard progression rule: Levels 1-14 have 0 hazards; Levels 15-30 have >= 1
+    if (lvl.index <= 14) {
+      assert.equal(lvl.hazards?.length ?? 0, 0, `Level ${lvl.index} should not have falling hazards`);
+    } else {
+      assert.ok((lvl.hazards?.length ?? 0) >= 1, `Level ${lvl.index} must have falling hazards`);
+    }
+
     const initPoses = createInitialPoses(lvl);
-    const initCheck = canReachExitWithPoses(lvl, initPoses);
-    const solCheck = canReachExitWithPoses(lvl, lvl.solutionPoses);
+    const initCheck = canReachExitWithPoses(lvl, initPoses, lvl.light);
+    const solCheck = canReachExitWithPoses(
+      lvl,
+      lvl.solutionPoses,
+      lvl.solutionLight ?? lvl.light
+    );
 
     if (initCheck.reachable) {
       failures.push(
@@ -133,9 +179,8 @@ function testAll20LevelsSolvability() {
       );
     }
     if (!solCheck.reachable) {
-      const { transforms } = evaluateLevelShadow(lvl, lvl.solutionPoses);
       failures.push(
-        `Level ${lvl.index} (${lvl.id} ${lvl.name}): NOT REACHABLE at solutionPoses (maxX=${solCheck.maxXReached.toFixed(2)}, maxY=${solCheck.maxYReached.toFixed(2)}, objs=${transforms.map((t) => `${t.def.id}@(${t.position[0].toFixed(1)},${t.position[1].toFixed(1)}) r=${t.roll}`).join(", ")})`
+        `Level ${lvl.index} (${lvl.id} ${lvl.name}): NOT REACHABLE at solutionPoses+solutionLight (maxX=${solCheck.maxXReached.toFixed(2)}, maxY=${solCheck.maxYReached.toFixed(2)})`
       );
     }
   }
@@ -144,11 +189,12 @@ function testAll20LevelsSolvability() {
     console.error("LEVEL SOLVABILITY FAILURES:\n" + failures.join("\n"));
     process.exit(1);
   }
-  pass("All 20 levels verified: non-trivial start AND genuinely walkable/jumpable solution!");
+  pass("All 30 levels verified: L1-14 hazard-free, L15-30 hazards active, non-trivial starts & genuinely solvable solutions!");
 }
 
 testShadowProjectionAndRotation();
 testCharacterPhysicsAndEmptySpaceFall();
 testScoringAndProgression();
-testAll20LevelsSolvability();
+testLanternMovementAndHazards();
+testAll30LevelsSolvability();
 console.log(`\nALL ${passed} SHADOW PUZZLE 3D CORE TEST SUITES PASSED!`);
