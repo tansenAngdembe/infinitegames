@@ -1,0 +1,7 @@
+/**
+ * Lightweight client/server-safe feature flags for incremental rollouts.
+ * Defaults to enabled unless explicitly set to "false" via environment variable.
+ */
+export const FEATURE_FLAGS = {
+  echoHeist: process.env.NEXT_PUBLIC_ENABLE_ECHO_HEIST !== "false",
+} as const;
