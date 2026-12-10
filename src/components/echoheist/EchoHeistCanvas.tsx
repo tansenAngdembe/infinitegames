@@ -158,11 +158,11 @@ function EchoHeistScene({
     rt.elapsed += dt;
 
     // 1. Adaptive FPS Quality Monitor (auto-lowers bloom & particles if FPS < 45)
-    const instFps = 1 / dt;
+    const instFps = 1 / Math.max(0.0001, rawDelta);
     rt.fpsSamples.push(instFps);
-    if (rt.fpsSamples.length > 45) rt.fpsSamples.shift();
-    rt.fpsCheckTimer += dt;
-    if (rt.fpsCheckTimer >= 2.0 && rt.fpsSamples.length >= 20) {
+    if (rt.fpsSamples.length > 30) rt.fpsSamples.shift();
+    rt.fpsCheckTimer += Math.min(0.25, Math.max(0.0001, rawDelta));
+    if (rt.fpsCheckTimer >= 1.0 && rt.fpsSamples.length >= 5) {
       rt.fpsCheckTimer = 0;
       const avg =
         rt.fpsSamples.reduce((a, b) => a + b, 0) / rt.fpsSamples.length;

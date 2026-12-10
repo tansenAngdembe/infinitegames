@@ -171,7 +171,7 @@ export function generateTutorialVault(seed = 4201): VaultGrid {
     cells,
     startTile: { x: 1, y: 3 },
     exitTile: { x: 9, y: 3 },
-    lootSpawns: [{ x: 5, y: 1 }],
+    lootSpawns: [{ x: 3, y: 1 }],
     powerUpSpawn: { pos: { x: 2, y: 5 }, type: "smoke" },
     themeId: "obsidian",
   };
