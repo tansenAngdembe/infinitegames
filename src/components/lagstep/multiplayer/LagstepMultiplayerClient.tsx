@@ -75,11 +75,12 @@ const NICKNAME_STORAGE_KEY = "lagstep_mp_nickname_v1";
 const TUTORIAL_STORAGE_KEY = "lagstep_mp_tutorial_seen_v1";
 
 function getMultiplayerServerUrl(): string {
-  if (typeof window === "undefined") return "http://localhost:4000";
+  if (typeof window === "undefined") return "http://localhost:4001";
   return (
+    process.env.NEXT_PUBLIC_MP_SERVER_URL ||
     process.env.NEXT_PUBLIC_MULTIPLAYER_URL ||
     process.env.NEXT_PUBLIC_SOCKET_URL ||
-    `${window.location.protocol}//${window.location.hostname}:4000`
+    `${window.location.protocol}//${window.location.hostname}:4001`
   );
 }
 
