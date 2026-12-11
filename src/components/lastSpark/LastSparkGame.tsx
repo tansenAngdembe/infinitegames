@@ -621,7 +621,7 @@ export function LastSparkGame() {
               <div className="flex items-center justify-between">
                 <span className="text-slate-300">Graphics Quality</span>
                 <div className="flex gap-1.5">
-                  {(["low", "medium", "high"] as const).map((q) => (
+                  {(["low", "medium", "high", "ultra"] as const).map((q) => (
                     <button
                       key={q}
                       type="button"

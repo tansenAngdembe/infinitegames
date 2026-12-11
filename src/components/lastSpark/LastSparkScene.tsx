@@ -22,6 +22,9 @@ import type {
 } from "@/lib/lastSpark/types";
 import { SparkRobot } from "./SparkRobot";
 import { lastSparkAudio } from "@/lib/lastSpark/audio";
+import { StationArchitecture } from "./environment/StationArchitecture";
+import { WorldSpecificSetpieces } from "./environment/WorldSpecificSetpieces";
+import { AtmosphereAndPostFX } from "./environment/AtmosphereAndPostFX";
 
 export interface SparkInputState {
   moveX: number;
@@ -50,96 +53,7 @@ interface LastSparkSceneProps {
   onHudUpdate: (hud: SparkHudSnapshot) => void;
   onCollectibleFound: (id: string, title: string, lore: string) => void;
   onLevelComplete: (timeSec: number, batteryPct: number) => void;
-  quality: "low" | "medium" | "high";
-}
-
-function AmbientDustParticles({ color, count }: { color: string; count: number }) {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const seeds = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        x: ((i * 73) % 100) / 100 * 18 - 9,
-        y: ((i * 37) % 100) / 100 * 4.5 + 0.5,
-        z: ((i * 59) % 100) / 100 * 18 - 9,
-        speed: 0.3 + ((i * 19) % 10) * 0.05,
-      })),
-    [count]
-  );
-
-  useFrame((state) => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const t = state.clock.elapsedTime;
-    for (let i = 0; i < seeds.length; i++) {
-      const s = seeds[i];
-      dummy.position.set(
-        s.x + Math.sin(t * s.speed + i) * 0.35,
-        s.y + Math.cos(t * s.speed * 0.8 + i) * 0.25,
-        s.z
-      );
-      dummy.scale.setScalar(0.035);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 6, 6]} />
-      <meshBasicMaterial color={color} transparent opacity={0.45} />
-    </instancedMesh>
-  );
-}
-
-function CentralReactorMesh({
-  ignited,
-  ready,
-}: {
-  ignited: boolean;
-  ready: boolean;
-}) {
-  const ring1Ref = useRef<THREE.Mesh>(null);
-  const ring2Ref = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    const speed = ignited ? 2.4 : ready ? 0.9 : 0.2;
-    if (ring1Ref.current) ring1Ref.current.rotation.z += delta * speed;
-    if (ring2Ref.current) ring2Ref.current.rotation.x += delta * speed * 0.8;
-  });
-
-  const col = ignited ? "#38BDF8" : ready ? "#C084FC" : "#475569";
-
-  return (
-    <group position={[0, 2.4, -4.5]}>
-      {/* Central Core Sphere */}
-      <mesh>
-        <sphereGeometry args={[1.15, 24, 24]} />
-        <meshStandardMaterial
-          color={col}
-          emissive={col}
-          emissiveIntensity={ignited ? 3.2 : ready ? 1.4 : 0.2}
-          toneMapped={false}
-        />
-      </mesh>
-      {/* Floating Energy Rings */}
-      <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0, 0]}>
-        <torusGeometry args={[1.85, 0.08, 12, 36]} />
-        <meshStandardMaterial color={col} emissive={col} emissiveIntensity={ignited ? 2.6 : 0.8} toneMapped={false} />
-      </mesh>
-      <mesh ref={ring2Ref} rotation={[0, Math.PI / 4, Math.PI / 3]}>
-        <torusGeometry args={[2.35, 0.06, 12, 36]} />
-        <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={ignited ? 2.4 : 0.4} toneMapped={false} />
-      </mesh>
-      {/* Pedestal Column */}
-      <mesh position={[0, -1.7, 0]}>
-        <cylinderGeometry args={[1.4, 1.8, 1.4, 24]} />
-        <meshStandardMaterial color="#1E1B3A" roughness={0.5} metalness={0.6} />
-      </mesh>
-      <pointLight color={col} intensity={ignited ? 8 : ready ? 3 : 0.8} distance={14} decay={2} />
-    </group>
-  );
+  quality: "low" | "medium" | "high" | "ultra";
 }
 
 function SceneController({
@@ -151,7 +65,8 @@ function SceneController({
   onHudUpdate,
   onCollectibleFound,
   onLevelComplete,
-}: Omit<LastSparkSceneProps, "quality">) {
+  quality,
+}: LastSparkSceneProps) {
   const { camera } = useThree();
   const theme = WORLD_THEMES[level.worldId];
 
@@ -590,46 +505,36 @@ function SceneController({
   return (
     <>
       <color attach="background" args={[theme.bgColor]} />
-      <fog attach="fog" args={[theme.fogColor, 14, 42]} />
+      <fog attach="fog" args={[theme.fogColor, 14, 44]} />
 
-      <ambientLight intensity={0.62} color={theme.ambientColor} />
+      {/* Cinematic Lighting: Abandoned Dim/Atmospheric -> Restored Bright Operational */}
+      <ambientLight intensity={doorOpen ? 0.65 : 0.34} color={theme.ambientColor} />
       <directionalLight
-        position={[8, 14, 6]}
-        intensity={1.55}
-        color={theme.keyLightColor}
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        position={[7, 15, 6]}
+        intensity={doorOpen ? 1.85 : 1.05}
+        color={doorOpen ? "#F0F9FF" : theme.keyLightColor}
+        castShadow={quality !== "low"}
+        shadow-mapSize-width={quality === "ultra" ? 2048 : 1024}
+        shadow-mapSize-height={quality === "ultra" ? 2048 : 1024}
+        shadow-bias={-0.0004}
       />
       <pointLight
-        position={[0, 4.5, 0]}
-        color={theme.accentColor}
-        intensity={doorOpen ? 4.5 : 1.8}
-        distance={20}
+        position={[0, 4.6, 0]}
+        color={doorOpen ? "#E0F2FE" : theme.accentColor}
+        intensity={doorOpen ? 5.2 : 2.0}
+        distance={22}
         decay={2}
       />
 
-      <AmbientDustParticles color={theme.accentColor} count={36} />
-
-      {/* Station Floor & Walls */}
-      <mesh position={[0, -0.2, 0]} receiveShadow>
-        <boxGeometry args={[level.roomWidth, 0.4, level.roomDepth]} />
-        <meshStandardMaterial color={theme.floorColor} roughness={0.78} metalness={0.22} />
-      </mesh>
-      {/* Back North Wall */}
-      <mesh position={[0, 2.2, -level.roomDepth / 2 - 0.25]}>
-        <boxGeometry args={[level.roomWidth + 0.5, 4.4, 0.5]} />
-        <meshStandardMaterial color={theme.wallColor} roughness={0.7} metalness={0.28} />
-      </mesh>
-      {/* Side Walls */}
-      <mesh position={[-level.roomWidth / 2 - 0.25, 2.2, 0]}>
-        <boxGeometry args={[0.5, 4.4, level.roomDepth]} />
-        <meshStandardMaterial color={theme.wallColor} roughness={0.7} metalness={0.28} />
-      </mesh>
-      <mesh position={[level.roomWidth / 2 + 0.25, 2.2, 0]}>
-        <boxGeometry args={[0.5, 4.4, level.roomDepth]} />
-        <meshStandardMaterial color={theme.wallColor} roughness={0.7} metalness={0.28} />
-      </mesh>
+      {/* AAA Space Station Architecture, World Setpieces & Post-Processing */}
+      <StationArchitecture level={level} theme={theme} restored={doorOpen} />
+      <WorldSpecificSetpieces
+        level={level}
+        restored={doorOpen}
+        reactorIgnited={puzzleState.reactorIgnited}
+        reactorReady={areReactorPrereqsReady(level, puzzleState)}
+      />
+      <AtmosphereAndPostFX theme={theme} restored={doorOpen} quality={quality} />
 
       {/* Level Architectural Geometry */}
       {level.geometry.map((b) => (
@@ -896,13 +801,7 @@ function SceneController({
         );
       })}
 
-      {/* World 5 Central Reactor */}
-      {level.hasReactor && (
-        <CentralReactorMesh
-          ignited={puzzleState.reactorIgnited}
-          ready={areReactorPrereqsReady(level, puzzleState)}
-        />
-      )}
+      {/* World 5 Central Reactor rendered by WorldSpecificSetpieces */}
 
       {/* Player: Collectible 3D SPARK Robot + Carried Object */}
       <group ref={playerGroupRef} position={[level.spawn.x, level.spawn.y, level.spawn.z]}>

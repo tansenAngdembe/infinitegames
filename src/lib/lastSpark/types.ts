@@ -226,6 +226,6 @@ export interface LastSparkSaveData {
     musicVolume: number;
     sfxVolume: number;
     muted: boolean;
-    quality: "low" | "medium" | "high";
+    quality: "low" | "medium" | "high" | "ultra";
   };
 }
