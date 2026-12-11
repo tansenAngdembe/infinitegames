@@ -136,19 +136,6 @@ export const GAME_COMICS: readonly GameComicSeries[] = [
       "Discover how a tiny glowing cube-spirit awoke inside a forgotten magical attic and learned to bend light and shadow.",
     chapters: [],
   },
-  {
-    slug: "sky-hopper",
-    title: "SKY HOPPER",
-    subtitle: "Wings Across Eight Realms",
-    issueLabel: "Issue #1 · Planned",
-    status: "coming-soon",
-    gameSlug: "flappy-game",
-    genre: "Lighthearted Adventure",
-    tagline: "Ten fearless birds, eight world skies, and the legend of the Flame Pillars.",
-    description:
-      "Follow Sunny, Sky, Ruby, and Shadow as they race from the Dragon Temple to the Northern Lights.",
-    chapters: [],
-  },
 ];
 
 export function getComicBySlug(slug: string): GameComicSeries | undefined {
