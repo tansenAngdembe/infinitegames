@@ -861,12 +861,81 @@ export const HOLLOW_ORBIT_GAME: GameMeta = {
   relatedSlugs: ["halfsight", "shadow-puzzle", "echo-heist", "flappy-game"],
 };
 
+export const LAGSTEP_GAME: GameMeta = {
+  slug: "lagstep",
+  title: "Lagstep",
+  shortTitle: "Lagstep",
+  tagline: "Steer the cyan Orb — your Runner follows the exact same path 2 seconds later.",
+  shortDescription:
+    "3D isometric neo-noir puzzle game built with custom Blender models. Guide an immune cyan Orb through lasers and spinning blades while keeping your trailing Runner alive.",
+  category: "Puzzle",
+  tags: ["3D", "Isometric", "Timing", "Stealth", "Puzzle", "Solo"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "2–8 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#3AD6E8",
+  seoTitle: "Play Lagstep Free Online — 3D Isometric 2-Second Delay Puzzle Game",
+  seoDescription:
+    "Play Lagstep free in your browser: steer a glowing cyan Orb across neo-noir vaults while a 3D Runner follows your exact path 2 seconds behind. Dodge lasers, spinning blades, grab keys, and unlock the exit.",
+  keywords: [
+    "lagstep game",
+    "3d isometric puzzle game",
+    "delay path puzzle browser game",
+    "free 3d web game no download",
+  ],
+  overview: [
+    "Lagstep is a stylized low-poly 3D neo-noir puzzle game with a mind-bending timing twist: you directly steer a glowing cyan Orb, and a human Runner follows your exact recorded footsteps precisely 2.0 seconds later.",
+    "Because the Orb is immune to hazards, you can freely cross laser beams and spinning blades—but your Runner is not. Every turn, pause, and dodge you make with the Orb must be timed 2 seconds ahead so the Runner slips through laser cycles and around whirling floor blades unscathed.",
+    "Collect the golden key with your Runner to retract the red security gate, then lead your Runner through the glowing green Exit Portal across 8 handcrafted isometric vault rooms.",
+  ],
+  howToPlay: [
+    "Move the glowing cyan Orb using WASD, Arrow Keys, or the on-screen mobile joystick/D-pad.",
+    "Watch the glowing cyan trail behind the Orb—your Runner will trace that exact path 2.0 seconds later.",
+    "Time your Orb's pauses and sprints 2 seconds ahead of pulsing red Laser Beams and Spinning Blades so the Runner crosses safely.",
+    "Guide the Runner over the floating Gold Key to unlock the Exit Door, then lead the Runner into the green Exit Portal to clear the room.",
+  ],
+  controls: [
+    { input: "WASD / Arrow Keys", action: "Steer the glowing cyan Orb" },
+    { input: "Touch D-Pad / Drag", action: "Steer the Orb on mobile & tablet" },
+    { input: "R", action: "Instant room retry" },
+    { input: "Space / Enter", action: "Start or advance to next room" },
+    { input: "F", action: "Toggle fullscreen" },
+  ],
+  tips: [
+    "Stop the Orb in a safe tile for 2 seconds whenever you want the Runner to pause and wait for a laser cycle to turn off.",
+    "You can cross an active laser with the Orb right before it turns off—by the time your Runner arrives 2 seconds later, the beam will be inactive!",
+    "Keep an eye on the cyan lag trail: it shows the exact path your Runner is about to walk.",
+  ],
+  faq: [
+    {
+      question: "Why doesn't the Orb take damage from lasers or blades?",
+      answer:
+        "The cyan Orb is an intangible guide drone that is completely immune to hazards. The challenge of Lagstep is thinking 2 seconds ahead so the human Runner following your trail stays safe.",
+    },
+    {
+      question: "Does Lagstep save my progress?",
+      answer:
+        "Yes! Completed rooms, best times, and 1–3 star ratings are saved locally in your browser's LocalStorage with no account required.",
+    },
+    {
+      question: "Can I play Lagstep on mobile and tablet?",
+      answer:
+        "Yes! Lagstep includes responsive isometric scaling, automatic fullscreen support, and touch controls for phones and tablets.",
+    },
+  ],
+  relatedSlugs: ["echo-heist", "halfsight", "shadow-puzzle", "hollow-orbit"],
+};
+
 const ALL_GAMES_LIST: GameMeta[] = [
   ...GAMES,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   SHADOW_PUZZLE_GAME,
   HALFSIGHT_GAME,
   ...(FEATURE_FLAGS.hollowOrbit ? [HOLLOW_ORBIT_GAME] : []),
+  LAGSTEP_GAME,
 ];
 
 // Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
@@ -879,6 +948,7 @@ GAMES.push(HALFSIGHT_GAME);
 if (FEATURE_FLAGS.hollowOrbit) {
   GAMES.push(HOLLOW_ORBIT_GAME);
 }
+GAMES.push(LAGSTEP_GAME);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,

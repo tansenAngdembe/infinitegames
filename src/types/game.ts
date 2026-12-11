@@ -19,7 +19,8 @@ export type GameSlug =
   | "echo-heist"
   | "shadow-puzzle"
   | "halfsight"
-  | "hollow-orbit";
+  | "hollow-orbit"
+  | "lagstep";
 
 export interface GameControl {
   input: string;

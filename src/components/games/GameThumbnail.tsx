@@ -742,5 +742,15 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "lagstep":
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/images/lagstep/preview_room.png"
+          alt="Lagstep 3D isometric neo-noir vault preview"
+          className={`h-full w-full object-cover ${className}`}
+        />
+      );
   }
 }
