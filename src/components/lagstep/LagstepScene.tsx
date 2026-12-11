@@ -10,6 +10,8 @@ import {
   SIM_DT,
   stepLagstepSim,
 } from "@/lib/lagstep/core";
+import { CharacterModel } from "@/components/chibi/CharacterModel";
+import type { ChibiAnimMode } from "@/components/chibi/types";
 
 export interface LagstepInputRef {
   x: number;
@@ -196,16 +198,13 @@ function ProceduralExitPortal({
 
 function ProceduralRunner({ simRef }: { simRef: React.MutableRefObject<LagstepSimState> }) {
   const rootRef = useRef<THREE.Group>(null);
-  const bodyRef = useRef<THREE.Group>(null);
-  const leftArmRef = useRef<THREE.Mesh>(null);
-  const rightArmRef = useRef<THREE.Mesh>(null);
-  const leftLegRef = useRef<THREE.Mesh>(null);
-  const rightLegRef = useRef<THREE.Mesh>(null);
+  const animModeRef = useRef<ChibiAnimMode>("ShyIdle");
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
     const r = simRef.current.runner;
+
+    animModeRef.current = r.anim === "Idle" ? "ShyIdle" : r.anim;
 
     if (rootRef.current) {
       rootRef.current.position.set(r.x, 0.02, r.z);
@@ -215,107 +214,21 @@ function ProceduralRunner({ simRef }: { simRef: React.MutableRefObject<LagstepSi
       while (diff < -Math.PI) diff += Math.PI * 2;
       rootRef.current.rotation.y = curY + diff * Math.min(1, dt * 14);
     }
-
-    if (bodyRef.current && leftArmRef.current && rightArmRef.current && leftLegRef.current && rightLegRef.current) {
-      if (r.anim === "Run") {
-        const swing = Math.sin(t * 14);
-        bodyRef.current.position.y = Math.abs(Math.cos(t * 14)) * 0.07;
-        bodyRef.current.rotation.x = 0.12;
-        bodyRef.current.rotation.z = 0;
-        leftLegRef.current.rotation.x = swing * 0.7;
-        rightLegRef.current.rotation.x = -swing * 0.7;
-        leftArmRef.current.rotation.x = -swing * 0.55;
-        rightArmRef.current.rotation.x = swing * 0.55;
-      } else if (r.anim === "Hit_Laser" || r.anim === "Hit_Blade") {
-        bodyRef.current.position.y = 0.05;
-        bodyRef.current.rotation.x = -0.75;
-        bodyRef.current.rotation.z = Math.sin(t * 40) * 0.14;
-        leftArmRef.current.rotation.x = -1.1;
-        rightArmRef.current.rotation.x = -1.1;
-        leftLegRef.current.rotation.x = 0.3;
-        rightLegRef.current.rotation.x = -0.3;
-      } else if (r.anim === "Victory") {
-        bodyRef.current.position.y = Math.abs(Math.sin(t * 8)) * 0.25;
-        bodyRef.current.rotation.x = 0;
-        bodyRef.current.rotation.z = 0;
-        leftArmRef.current.rotation.x = -2.4;
-        rightArmRef.current.rotation.x = -2.4;
-        leftLegRef.current.rotation.x = 0;
-        rightLegRef.current.rotation.x = 0;
-      } else if (r.anim === "PickUp_Key") {
-        bodyRef.current.position.y = -0.05;
-        bodyRef.current.rotation.x = 0.35;
-        bodyRef.current.rotation.z = 0;
-        leftArmRef.current.rotation.x = -0.6;
-        rightArmRef.current.rotation.x = -0.8;
-      } else {
-        // Idle breathing
-        bodyRef.current.position.y = Math.sin(t * 3.2) * 0.025;
-        bodyRef.current.rotation.x = 0;
-        bodyRef.current.rotation.z = 0;
-        leftLegRef.current.rotation.x = 0;
-        rightLegRef.current.rotation.x = 0;
-        leftArmRef.current.rotation.x = Math.sin(t * 2.5) * 0.06;
-        rightArmRef.current.rotation.x = -Math.sin(t * 2.5) * 0.06;
-      }
-    }
   });
 
   return (
     <group ref={rootRef}>
       {/* Contact Shadow */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
-        <circleGeometry args={[0.34, 20]} />
+        <circleGeometry args={[0.38, 24]} />
         <meshBasicMaterial color="#050812" transparent opacity={0.55} />
       </mesh>
 
-      <group ref={bodyRef}>
-        {/* Legs (Dark Slate Trousers) */}
-        <mesh ref={leftLegRef} position={[-0.1, 0.24, 0]} castShadow>
-          <capsuleGeometry args={[0.065, 0.28, 6, 10]} />
-          <meshStandardMaterial color="#475569" roughness={0.7} />
-        </mesh>
-        <mesh ref={rightLegRef} position={[0.1, 0.24, 0]} castShadow>
-          <capsuleGeometry args={[0.065, 0.28, 6, 10]} />
-          <meshStandardMaterial color="#475569" roughness={0.7} />
-        </mesh>
-
-        {/* Orange Jacket Torso */}
-        <mesh position={[0, 0.68, 0]} castShadow>
-          <boxGeometry args={[0.42, 0.52, 0.24]} />
-          <meshStandardMaterial color="#EA7320" roughness={0.55} metalness={0.08} />
-        </mesh>
-
-        {/* Red Scarf Collar */}
-        <mesh position={[0, 0.94, 0]} castShadow>
-          <cylinderGeometry args={[0.15, 0.17, 0.09, 14]} />
-          <meshStandardMaterial color="#DC2626" roughness={0.6} />
-        </mesh>
-
-        {/* Arms */}
-        <mesh ref={leftArmRef} position={[-0.27, 0.66, 0]} castShadow>
-          <capsuleGeometry args={[0.058, 0.3, 6, 10]} />
-          <meshStandardMaterial color="#F97316" roughness={0.55} />
-        </mesh>
-        <mesh ref={rightArmRef} position={[0.27, 0.66, 0]} castShadow>
-          <capsuleGeometry args={[0.058, 0.3, 6, 10]} />
-          <meshStandardMaterial color="#F97316" roughness={0.55} />
-        </mesh>
-
-        {/* Head */}
-        <mesh position={[0, 1.15, 0]} castShadow>
-          <sphereGeometry args={[0.17, 16, 16]} />
-          <meshStandardMaterial color="#F3C9A6" roughness={0.65} />
-        </mesh>
-        {/* Hair Cap */}
-        <mesh position={[0, 1.21, -0.02]}>
-          <sphereGeometry args={[0.165, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-          <meshStandardMaterial color="#1E293B" roughness={0.8} />
-        </mesh>
-      </group>
+      {/* Collectible 3D Chibi Runner */}
+      <CharacterModel animModeRef={animModeRef} scale={0.78} />
 
       {/* Floating "You" Tag matching reference UI */}
-      <Html position={[0.42, 0.35, 0.25]} center distanceFactor={14} style={{ pointerEvents: "none" }}>
+      <Html position={[0.45, 0.42, 0.25]} center distanceFactor={14} style={{ pointerEvents: "none" }}>
         <span className="select-none text-xs font-semibold tracking-wide text-orange-400 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
           You
         </span>

@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 import { GameCard } from "@/components/games/GameCard";
 import { LagstepGame } from "@/components/lagstep/LagstepGame";
+import { CharacterViewerClient } from "@/components/chibi/CharacterViewerClient";
 
 const game = LAGSTEP_GAME;
 
@@ -123,6 +124,21 @@ export default function LagstepPage() {
         {/* Main 3D Playable Game */}
         <section aria-label="Lagstep 3D Game" className="mb-10">
           <LagstepGame />
+        </section>
+
+        {/* Interactive 3D Collectible Chibi Runner Studio */}
+        <section aria-label="3D Chibi Runner Viewer" className="mb-10">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                Inspect Your 3D Chibi Runner
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
+                Drag to rotate, scroll to zoom, switch viewing angles, or preview poses in studio lighting.
+              </p>
+            </div>
+          </div>
+          <CharacterViewerClient />
         </section>
 
         {/* Info Grid: Overview, Controls, Tips, FAQ */}
