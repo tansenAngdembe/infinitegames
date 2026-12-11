@@ -3,9 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Map as MapIcon, Users } from "lucide-react";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
-import { LAGSTEP_CHARACTERS } from "@/lib/lagstep/characters";
 import { buildBreadcrumbJsonLd, getSiteUrl, SITE_NAME } from "@/lib/seo";
+import { GameThumbnail } from "@/components/games/GameThumbnail";
 import { LagstepMultiplayerClient } from "@/components/lagstep/multiplayer/LagstepMultiplayerClient";
+import {
+  ArenasThumbnailGrid,
+  Characters3DShowcase,
+} from "@/components/lagstep/multiplayer/LagstepShowcaseSections";
 
 export const metadata: Metadata = (() => {
   const siteUrl = getSiteUrl();
@@ -87,32 +91,39 @@ export default function LagstepMultiplayerPage() {
           <span className="font-semibold text-[var(--text-primary)]">Multiplayer</span>
         </nav>
 
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
+        <header className="mb-6 grid grid-cols-1 items-center gap-6 border-b border-[var(--border)] pb-6 md:grid-cols-[1fr_280px]">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400">
-              <Users className="h-3.5 w-3.5" /> 2–4 Players Online • Race & Co-op
+              <Users className="h-3.5 w-3.5" /> 2–4 Players Online • Last Runner Standing
             </span>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Lagstep Online Multiplayer
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
-              Create a room, invite friends with a 6-character code, or Quick Match into giant
-              42×42–48×48 obstacle vaults. Pick a unique character—no duplicates allowed!
+              Create a room, invite friends with a 6-character code, or Quick Match into Last Runner
+              Standing. 3 lives each, orb-triggered Trap Pads, and 5 unique 3D characters!
             </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+              <Link
+                href="/games/lagstep/characters"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[var(--text-primary)] hover:border-cyan-400/50"
+              >
+                5 Characters
+              </Link>
+              <Link
+                href="/games/lagstep/arenas"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[var(--text-primary)] hover:border-cyan-400/50"
+              >
+                <MapIcon className="h-3.5 w-3.5" /> Arenas
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <Link
-              href="/games/lagstep/characters"
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[var(--text-primary)] hover:border-cyan-400/50"
-            >
-              5 Characters
-            </Link>
-            <Link
-              href="/games/lagstep/arenas"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[var(--text-primary)] hover:border-cyan-400/50"
-            >
-              <MapIcon className="h-3.5 w-3.5" /> Arenas
-            </Link>
+
+          {/* Lagstep Multiplayer Hero Thumbnail */}
+          <div className="overflow-hidden rounded-2xl border border-cyan-400/25 bg-[#0B0F1A] shadow-xl">
+            <div className="aspect-[16/9] w-full">
+              <GameThumbnail slug="lagstep" />
+            </div>
           </div>
         </header>
 
@@ -120,28 +131,46 @@ export default function LagstepMultiplayerPage() {
           <LagstepMultiplayerClient />
         </section>
 
-        {/* SEO Roster Overview */}
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            5 Playable Unique Characters
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {LAGSTEP_CHARACTERS.map((c) => (
-              <div
-                key={c.id}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5"
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: c.accentColor }}
-                  />
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">{c.name}</h3>
-                </div>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">{c.personality}</p>
-              </div>
-            ))}
+        {/* 5 Playable Unique 3D Character Models */}
+        <section className="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                5 Playable Unique Characters
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Each runner features a unique 3D outfit, accent orb tint, dotted trail, and server-locked room uniqueness.
+              </p>
+            </div>
+            <Link
+              href="/games/lagstep/characters"
+              className="text-xs font-semibold text-cyan-400 hover:underline"
+            >
+              Inspect in 3D Studio →
+            </Link>
           </div>
+          <Characters3DShowcase />
+        </section>
+
+        {/* Multiplayer Arenas with Thumbnails */}
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                Last Runner Standing Arenas
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Isometric neo-noir survival rooms with symmetric spawns, pulsing & sweeping lasers, spinning blades, and Trap Pads.
+              </p>
+            </div>
+            <Link
+              href="/games/lagstep/arenas"
+              className="text-xs font-semibold text-cyan-400 hover:underline"
+            >
+              Full Arena Guide →
+            </Link>
+          </div>
+          <ArenasThumbnailGrid />
         </section>
       </div>
     </>
