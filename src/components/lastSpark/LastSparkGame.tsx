@@ -135,6 +135,14 @@ export function LastSparkGame() {
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
+  const requestFullscreenSafe = useCallback(() => {
+    const el = containerRef.current;
+    if (!el || document.fullscreenElement) return;
+    el.requestFullscreen?.().catch(() => {
+      // Gracefully ignore if browser blocks fullscreen
+    });
+  }, []);
+
   const toggleFullscreen = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -144,6 +152,7 @@ export function LastSparkGame() {
 
   const launchLevel = useCallback(
     (targetId: number) => {
+      requestFullscreenSafe();
       const target = getLastSparkLevel(targetId);
       setLevelId(target.id);
       setPuzzleState(createInitialPuzzleState(target));
@@ -161,11 +170,12 @@ export function LastSparkGame() {
       lastSparkAudio.startWorldAmbience(target.worldId);
       setScreen("playing");
     },
-    [recordPlayed]
+    [recordPlayed, requestFullscreenSafe]
   );
 
   const startNewGame = () => {
     lastSparkAudio.play("ui");
+    requestFullscreenSafe();
     const fresh = defaultLastSparkSave();
     fresh.settings = save.settings;
     writeLastSparkSave(fresh);
@@ -176,6 +186,7 @@ export function LastSparkGame() {
 
   const continueGame = () => {
     lastSparkAudio.play("ui");
+    requestFullscreenSafe();
     if (!save.introSeen && save.highestUnlockedLevel === 1 && !save.levels[1]) {
       setIntroStep(0);
       setScreen("intro");
