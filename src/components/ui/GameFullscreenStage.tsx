@@ -88,7 +88,7 @@ export function GameFullscreenStage({
       ref={stageRef}
       className={`relative transition-all ${
         isFullscreen
-          ? "fixed inset-0 z-50 flex h-screen w-screen flex-col items-center justify-center overflow-y-auto bg-[var(--bg)] p-4 sm:p-6"
+          ? "fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col items-center justify-center overflow-y-auto bg-[var(--bg)] safe-p sm:p-6"
           : "w-full"
       }`}
     >
@@ -102,7 +102,7 @@ export function GameFullscreenStage({
           type="button"
           onClick={() => void toggle()}
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/95 px-2.5 text-xs font-medium text-[var(--text-primary)] shadow-xs backdrop-blur-xs hover:bg-[var(--surface-subtle)]"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/95 px-3 text-xs font-medium text-[var(--text-primary)] shadow-xs backdrop-blur-xs hover:bg-[var(--surface-subtle)]"
         >
           {isFullscreen ? (
             <>

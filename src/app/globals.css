@@ -1,26 +1,226 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #edf2f7;
+  --text-primary: #20242c;
+  --text-secondary: #687080;
+  --text-muted: #7a8394;
+  --accent: #526b8a;
+  --accent-hover: #425874;
+  --accent-foreground: #ffffff;
+  --accent-soft: #edf2f7;
+  --border: #e5e7eb;
+  --border-strong: #cbd5e1;
+  --success: #2f7d57;
+  --warning: #c2782e;
+  --danger: #c44545;
+}
+
+.dark {
+  --bg: #0b1020;
+  --surface: #151c30;
+  --surface-subtle: #1c2640;
+  --text-primary: #f1f5f9;
+  --text-secondary: #a1aec2;
+  --text-muted: #7f8fa8;
+  --accent: #7c5cfc;
+  --accent-hover: #6b4af0;
+  --accent-foreground: #ffffff;
+  --accent-soft: #1f2947;
+  --border: #24304d;
+  --border-strong: #36456b;
+  --success: #34a36e;
+  --warning: #e09f3e;
+  --danger: #e05a5a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth 3D card flip for Memory Match */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@keyframes subtleShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: subtleShake 0.32s ease-in-out;
+}
+
+/* Shared 3D tactile arcade micro-animations (respecting reduced motion) */
+@keyframes tilePop3d {
+  0% { transform: scale(0.84) translateY(3px); }
+  55% { transform: scale(1.06) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes flipRevealX {
+  0% { transform: rotateX(0deg); }
+  49% { transform: rotateX(88deg); }
+  51% { transform: rotateX(-88deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(240px) rotate(320deg);
+  }
+}
+
+@keyframes celebrationWave {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-6px); }
+}
+
+.animate-tile-pop {
+  animation: tilePop3d 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-flip-reveal {
+  animation: flipRevealX 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-confetti-drop {
+  animation: confettiDrop 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.animate-celebration-wave {
+  animation: celebrationWave 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Physical 3D tactile tile & keycap depth styles */
+.tile-3d {
+  box-shadow:
+    0 4px 0 0 rgba(32, 36, 44, 0.14),
+    0 6px 10px -3px rgba(32, 36, 44, 0.12),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.tile-3d:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 0 rgba(32, 36, 44, 0.14),
+    0 2px 4px -2px rgba(32, 36, 44, 0.1),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+}
+
+.dark .tile-3d {
+  box-shadow:
+    0 4px 0 0 rgba(0, 0, 0, 0.45),
+    0 6px 12px -3px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.board-tray-3d {
+  box-shadow:
+    inset 0 3px 8px rgba(32, 36, 44, 0.12),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.6),
+    0 10px 24px -10px rgba(32, 36, 44, 0.16);
+}
+
+.dark .board-tray-3d {
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 26px -10px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tile-pop,
+  .animate-flip-reveal,
+  .animate-confetti-drop,
+  .animate-celebration-wave,
+  .animate-shake {
+    animation: none !important;
+  }
+}
+
+
+/* Responsive Safe-Area, Dynamic Viewport & Touch Hardening Layer */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.safe-p {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+}
+
+.game-surface-lock {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+/* Enforce ergonomic >=44px tap targets on coarse touch screens (phones & tablets) */
+@media (pointer: coarse) {
+  main button:not([data-compact-cell]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

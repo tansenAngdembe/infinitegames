@@ -91,20 +91,20 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-[var(--text-primary)] transition-opacity hover:opacity-85"
+          className="flex min-w-0 shrink items-center gap-2 text-[var(--text-primary)] transition-opacity hover:opacity-85 sm:gap-2.5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)]">
-            <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] sm:h-9 sm:w-9">
+            <Gamepad2 className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
           </span>
-          <div className="flex flex-col leading-none">
-            <span className="text-base font-semibold tracking-tight">
+          <div className="flex min-w-0 flex-col leading-none">
+            <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
               PlayGrid
             </span>
-            <span className="text-[11px] text-[var(--text-muted)]">
+            <span className="hidden text-[11px] text-[var(--text-muted)] min-[380px]:block">
               Online Arcade
             </span>
           </div>
@@ -146,7 +146,7 @@ export function Header() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* Desktop inline search */}
           <div className="relative hidden lg:block">
             <form onSubmit={handleSearchSubmit} className="relative">
