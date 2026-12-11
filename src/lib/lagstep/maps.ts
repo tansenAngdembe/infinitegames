@@ -204,8 +204,8 @@ function buildNeonVault(seed: number): LagstepArena {
       { id: "c2", x: 4.1, z: -1.8, w: 0.85, d: 0.85, kind: "crate" },
     ],
     lasers: [
-      { id: "l1", mode: "pulsing", x1: -4.8, z1: 0.2, x2: 4.8, z2: 0.2, onDuration: 2.1, offDuration: 2.4, phaseOffset: 0 },
-      { id: "l2", mode: "pulsing", x1: -4.8, z1: -3.3, x2: 1.5, z2: -3.3, onDuration: 2.0, offDuration: 2.5, phaseOffset: 1.3 },
+      { id: "l1", mode: "pulsing", x1: -5.5, z1: 0.2, x2: 5.5, z2: 0.2, onDuration: 2.1, offDuration: 2.4, phaseOffset: 0 },
+      { id: "l2", mode: "pulsing", x1: -5.5, z1: -3.3, x2: 5.5, z2: -3.3, onDuration: 2.0, offDuration: 2.5, phaseOffset: 1.3 },
     ],
     blades: [
       { id: "b1", x: -2.4, z: -1.1, patrolX: 2.4, patrolZ: -1.1, speed: 1.9, phaseOffset: 0 },
@@ -250,9 +250,9 @@ function buildTwinBlades(seed: number): LagstepArena {
       { id: "p4", x: 3.4, z: -2.2, w: 0.9, d: 0.9, kind: "pillar" },
     ],
     lasers: [
-      { id: "l1", mode: "pulsing", x1: -5.2, z1: 1.0, x2: -0.8, z2: 1.0, onDuration: 2.0, offDuration: 2.3, phaseOffset: 0.2 },
-      { id: "l2", mode: "pulsing", x1: 0.8, z1: 1.0, x2: 5.2, z2: 1.0, onDuration: 2.0, offDuration: 2.3, phaseOffset: 2.1 },
-      { id: "l3", mode: "sweeping", x1: 0.0, z1: -1.2, x2: 0.0, z2: -4.2, onDuration: 99, offDuration: 0, phaseOffset: 0, sweepAngle: 0.7, sweepSpeed: 0.85 },
+      { id: "l1", mode: "pulsing", x1: -6.0, z1: 1.0, x2: 0.0, z2: 1.0, onDuration: 2.0, offDuration: 2.3, phaseOffset: 0.2 },
+      { id: "l2", mode: "pulsing", x1: 0.0, z1: 1.0, x2: 6.0, z2: 1.0, onDuration: 2.0, offDuration: 2.3, phaseOffset: 2.1 },
+      { id: "l3", mode: "sweeping", x1: 0.0, z1: -1.2, x2: 0.0, z2: -5.8, onDuration: 99, offDuration: 0, phaseOffset: 0, sweepAngle: 0.7, sweepSpeed: 0.85 },
     ],
     blades: [
       { id: "b1", x: -4.2, z: -0.6, patrolX: -0.8, patrolZ: -0.6, speed: 2.1, phaseOffset: 0 },
@@ -301,9 +301,9 @@ function buildTrapCore(seed: number): LagstepArena {
       { id: "c1", x: 0.0, z: 2.2, w: 0.9, d: 0.9, kind: "crate" },
     ],
     lasers: [
-      { id: "l1", mode: "pulsing", x1: -5.6, z1: 1.2, x2: 5.6, z2: 1.2, onDuration: 1.8, offDuration: 2.3, phaseOffset: 0 },
-      { id: "l2", mode: "pulsing", x1: -5.6, z1: -1.0, x2: 5.6, z2: -1.0, onDuration: 1.8, offDuration: 2.3, phaseOffset: 1.2 },
-      { id: "l3", mode: "pulsing", x1: -5.6, z1: -3.6, x2: 5.6, z2: -3.6, onDuration: 1.8, offDuration: 2.3, phaseOffset: 2.4 },
+      { id: "l1", mode: "pulsing", x1: -6.5, z1: 1.2, x2: 6.5, z2: 1.2, onDuration: 1.8, offDuration: 2.3, phaseOffset: 0 },
+      { id: "l2", mode: "pulsing", x1: -6.5, z1: -1.0, x2: 6.5, z2: -1.0, onDuration: 1.8, offDuration: 2.3, phaseOffset: 1.2 },
+      { id: "l3", mode: "pulsing", x1: -6.5, z1: -3.6, x2: 6.5, z2: -3.6, onDuration: 1.8, offDuration: 2.3, phaseOffset: 2.4 },
     ],
     blades: [
       { id: "b1", x: -4.6, z: 0.0, patrolX: -1.2, patrolZ: 0.0, speed: 2.2, phaseOffset: 0.2 },

@@ -23,9 +23,9 @@ import {
 export const MP_SIM_HZ = 60;
 export const MP_SIM_DT = 1 / MP_SIM_HZ;
 export const MP_ORB_SPEED = 4.2;
-const ACTOR_RADIUS = 0.32;
-const RUNNER_HIT_RADIUS = 0.28;
-const BLADE_HIT_RADIUS = 0.56;
+const ACTOR_RADIUS = 0.34;
+const RUNNER_HIT_RADIUS = 0.38;
+const BLADE_HIT_RADIUS = 0.60;
 const GUARD_HIT_RADIUS = 0.48;
 const KEY_RADIUS = 0.72;
 export const HIT_INVULN_SEC = 2.0;

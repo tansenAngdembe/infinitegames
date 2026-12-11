@@ -142,6 +142,29 @@ async function runLrsUnitTests() {
     "Series points must be 4, 2, 1, 0"
   );
 
+  // Verify corner-hugging cannot bypass full-length laser!
+  const edgeWorld = createLrsSimWorld({
+    arena: getMultiplayerArena("neon-vault", 101),
+    lagDelay: 2.0,
+    intensity: "normal",
+    startingLives: 3,
+    startedAtMs: 1000,
+    players: [
+      { playerId: "p1", nickname: "EdgeRunner", characterId: "ember" },
+      { playerId: "p2", nickname: "Rival", characterId: "frost" },
+    ],
+  });
+  edgeWorld.players[0].invulnSec = 0;
+  // Place runner right at the extreme left wall edge on the laser line (z = 0.2, x = -5.05)
+  edgeWorld.players[0].trail = edgeWorld.players[0].trail.map(() => ({
+    x: -5.05,
+    z: 0.2,
+    yaw: Math.PI,
+    moving: true,
+  }));
+  stepLrsSimTick(edgeWorld);
+  assert.equal(edgeWorld.players[0].lives, 2, "Corner/edge runner MUST be hit by full-length laser");
+
   // Trap pad triggered by ORB
   const trapWorld = createLrsSimWorld({
     arena,
