@@ -11,7 +11,6 @@ import {
   Keyboard,
   Lightbulb,
   Shield,
-  Sparkles,
 } from "lucide-react";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { ECHO_HEIST_GAME, getRelatedGames } from "@/data/games";
@@ -267,10 +266,6 @@ export default function EchoHeistPage() {
               className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
             >
               <div className="mb-3 flex items-center gap-2">
-                <Sparkles
-                  className="h-4 w-4 text-[var(--accent)]"
-                  aria-hidden="true"
-                />
                 <h2
                   id="gadgets-heading"
                   className="text-lg font-semibold text-[var(--text-primary)]"

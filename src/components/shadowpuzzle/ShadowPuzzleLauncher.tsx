@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Flame, Play, Sparkles } from "lucide-react";
+import { Flame, Play } from "lucide-react";
 
 const ShadowPuzzleGame = dynamic(() => import("./ShadowPuzzleGame"), {
   ssr: false,
@@ -104,7 +104,6 @@ export function ShadowPuzzleLauncher() {
         </button>
 
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-purple-200/85">
-          <Sparkles className="h-3.5 w-3.5 text-cyan-300" aria-hidden="true" />
           Real-time 3D shadows · Mouse &amp; Touch Drag · LocalStorage Progress
         </p>
       </div>

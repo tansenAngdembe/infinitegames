@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type MutableRefObject } from "react";
-import { EyeOff, Sparkles } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import type { PowerUpType } from "@/lib/echoheist/core";
 import { echoHeistAudio } from "@/lib/echoheist/audio";
 import type { EchoRuntimeRef } from "./runtime";
@@ -131,7 +131,6 @@ export function MobileTouchControls({
               : "border-slate-700/70 bg-slate-950/55 text-slate-500"
           }`}
         >
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
           <span>{heldPowerUp ? heldPowerUp : "Gadget"}</span>
         </button>
       </div>

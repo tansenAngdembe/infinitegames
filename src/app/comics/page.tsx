@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Clock,
   Gamepad2,
-  Sparkles,
 } from "lucide-react";
 import { ECHO_HEIST_COMIC, GAME_COMICS } from "@/data/comics";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
@@ -73,7 +72,6 @@ export default function GameComicsHubPage() {
               className="h-full max-h-[420px] w-full object-cover"
             />
             <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-xs">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
               Season 1 Complete · 6 Chapters
             </span>
           </div>

@@ -8,7 +8,6 @@ import {
   Info,
   Keyboard,
   Lightbulb,
-  Sparkles,
 } from "lucide-react";
 import { getRelatedGames, SHADOW_PUZZLE_GAME } from "@/data/games";
 import { THEMES, THEME_ORDER } from "@/lib/shadowpuzzle/core";
@@ -239,10 +238,6 @@ export default function ShadowPuzzlePage() {
               className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
             >
               <div className="mb-3 flex items-center gap-2">
-                <Sparkles
-                  className="h-4 w-4 text-[var(--accent)]"
-                  aria-hidden="true"
-                />
                 <h2
                   id="sp-faq-heading"
                   className="text-lg font-semibold text-[var(--text-primary)]"

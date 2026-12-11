@@ -23,7 +23,6 @@ import {
   Settings,
   ShieldAlert,
   SkipForward,
-  Sparkles,
   Trophy,
   Volume2,
   VolumeX,
@@ -305,7 +304,6 @@ export function EchoHeistOverlays({
                   : "border-slate-700/70 bg-slate-950/70 text-slate-400"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{getPowerUpLabel(hud.heldPowerUp)}</span>
               {hud.heldPowerUp && (
                 <kbd className="hidden rounded bg-slate-900 px-1 text-[10px] text-slate-300 sm:inline">
@@ -440,7 +438,6 @@ export function EchoHeistOverlays({
       {(hud.smokeRemainingSec > 0 || hud.decoyRemainingSec > 0) &&
         screen === "playing" && (
           <div className="mx-auto mt-1 flex w-fit items-center gap-2 rounded-full border border-cyan-400/50 bg-slate-950/85 px-3 py-1 text-xs font-bold text-cyan-200">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {hud.smokeRemainingSec > 0 && (
               <span>Smoke Blind: {hud.smokeRemainingSec.toFixed(1)}s</span>
             )}
@@ -951,7 +948,6 @@ export function EchoHeistOverlays({
                     </span>
                   </li>
                   <li className="flex gap-2">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
                     <span>
                       <strong className="text-white">Vault Gadgets (Space/E):</strong>{" "}
                       Smoke Bomb blinds all Echoes 3s · Holo Decoy attracts cones

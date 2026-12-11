@@ -10,7 +10,6 @@ import {
   Layers,
   Maximize2,
   Rows3,
-  Sparkles,
   X,
 } from "lucide-react";
 import type { ComicChapter, GameComicSeries } from "@/data/comics";
@@ -61,7 +60,6 @@ export function ComicReader({ comic }: ComicReaderProps) {
           <div>
             {chapter.badge && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
                 {chapter.badge}
               </span>
             )}
