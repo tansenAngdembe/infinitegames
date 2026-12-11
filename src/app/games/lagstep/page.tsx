@@ -105,7 +105,7 @@ export default function LagstepPage() {
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400">
                 <Gamepad2 className="h-3.5 w-3.5" />
-                {game.category} • 3D Blender Assets
+                {game.category} • 3D Three.js
               </span>
               <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
                 8 Isometric Vaults

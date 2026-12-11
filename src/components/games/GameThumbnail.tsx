@@ -745,12 +745,45 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
 
     case "lagstep":
       return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/images/lagstep/preview_room.png"
-          alt="Lagstep 3D isometric neo-noir vault preview"
-          className={`h-full w-full object-cover ${className}`}
-        />
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Lagstep 3D isometric vault preview"
+          className={`h-full w-full ${className}`}
+        >
+          <rect width="320" height="180" fill="#0B0F1A" />
+          {/* Isometric Floor Diamond */}
+          <polygon points="160,34 268,94 160,154 52,94" fill="#141A2E" stroke="#253152" strokeWidth="1.5" />
+          {/* Back Walls */}
+          <polygon points="52,94 160,34 160,12 52,72" fill="#182038" />
+          <polygon points="160,34 268,94 268,72 160,12" fill="#1C243D" />
+          {/* Green Exit Portal on Right Wall */}
+          <polygon points="228,60 250,72 250,90 228,78" fill="#22D39A" stroke="#6EE7B7" strokeWidth="1.5" />
+          {/* Active Red Laser Beam */}
+          <line x1="108" y1="120" x2="216" y2="62" stroke="#FF3B4E" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Dashed Cyan 2.0s Trail */}
+          <polyline
+            points="154,116 178,104 166,90 192,76"
+            fill="none"
+            stroke="#32D9F5"
+            strokeWidth="2.5"
+            strokeDasharray="4 4"
+          />
+          {/* Gold Key */}
+          <circle cx="116" cy="76" r="5" fill="none" stroke="#FACC15" strokeWidth="2.5" />
+          <line x1="121" y1="76" x2="132" y2="76" stroke="#FACC15" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Spinning Blade */}
+          <ellipse cx="102" cy="104" rx="11" ry="6" fill="#CBD5E1" stroke="#475569" strokeWidth="1.5" />
+          {/* Glowing Cyan Orb */}
+          <circle cx="192" cy="72" r="14" fill="#32D9F5" opacity="0.22" />
+          <circle cx="192" cy="72" r="8" fill="#4EE8FF" stroke="#E0F2FE" strokeWidth="1.5" />
+          {/* Orange Runner ("You") */}
+          <g transform="translate(152, 108)">
+            <ellipse cx="0" cy="12" rx="8" ry="3.5" fill="#050812" opacity="0.6" />
+            <rect x="-5" y="-5" width="10" height="12" rx="3" fill="#EA7320" />
+            <circle cx="0" cy="-10" r="4.5" fill="#F3C9A6" />
+          </g>
+        </svg>
       );
   }
 }

@@ -867,7 +867,7 @@ export const LAGSTEP_GAME: GameMeta = {
   shortTitle: "Lagstep",
   tagline: "Steer the cyan Orb — your Runner follows the exact same path 2 seconds later.",
   shortDescription:
-    "3D isometric neo-noir puzzle game built with custom Blender models. Guide an immune cyan Orb through lasers and spinning blades while keeping your trailing Runner alive.",
+    "3D isometric neo-noir puzzle game built with Three.js. Guide an immune cyan Orb through lasers and spinning blades while keeping your trailing Runner alive.",
   category: "Puzzle",
   tags: ["3D", "Isometric", "Timing", "Stealth", "Puzzle", "Solo"],
   popular: true,
