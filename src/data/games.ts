@@ -929,26 +929,19 @@ export const LAGSTEP_GAME: GameMeta = {
   relatedSlugs: ["echo-heist", "halfsight", "shadow-puzzle", "hollow-orbit"],
 };
 
-const ALL_GAMES_LIST: GameMeta[] = [
-  ...GAMES,
+const TOP_SHOWCASE_GAMES: GameMeta[] = [
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
+  LAGSTEP_GAME,
   SHADOW_PUZZLE_GAME,
   HALFSIGHT_GAME,
   ...(FEATURE_FLAGS.hollowOrbit ? [HOLLOW_ORBIT_GAME] : []),
-  LAGSTEP_GAME,
 ];
 
-// Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
+const ALL_GAMES_LIST: GameMeta[] = [...TOP_SHOWCASE_GAMES, ...GAMES];
+
+// Place the 5 flagship 3D games at the top of the catalog while keeping GAMES_BY_SLUG exhaustive
 export const ALL_CATALOG_GAMES: GameMeta[] = ALL_GAMES_LIST;
-if (FEATURE_FLAGS.echoHeist) {
-  GAMES.push(ECHO_HEIST_GAME);
-}
-GAMES.push(SHADOW_PUZZLE_GAME);
-GAMES.push(HALFSIGHT_GAME);
-if (FEATURE_FLAGS.hollowOrbit) {
-  GAMES.push(HOLLOW_ORBIT_GAME);
-}
-GAMES.push(LAGSTEP_GAME);
+GAMES.unshift(...TOP_SHOWCASE_GAMES);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,
