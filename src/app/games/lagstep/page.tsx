@@ -119,6 +119,26 @@ export default function LagstepPage() {
               {game.tagline}
             </p>
           </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <Link
+              href="/games/lagstep/multiplayer"
+              className="rounded-xl bg-gradient-to-r from-[#32D9F5] to-[#7C5CFC] px-4 py-2.5 font-bold text-slate-950 shadow transition hover:brightness-110"
+            >
+              Play 2–4p Online Multiplayer
+            </Link>
+            <Link
+              href="/games/lagstep/characters"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[var(--text-primary)] hover:border-cyan-400/50"
+            >
+              5 Characters
+            </Link>
+            <Link
+              href="/games/lagstep/maps"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[var(--text-primary)] hover:border-cyan-400/50"
+            >
+              Big Maps
+            </Link>
+          </div>
         </header>
 
         {/* Main 3D Playable Game */}

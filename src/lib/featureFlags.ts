@@ -5,4 +5,5 @@
 export const FEATURE_FLAGS = {
   echoHeist: process.env.NEXT_PUBLIC_ENABLE_ECHO_HEIST !== "false",
   hollowOrbit: process.env.NEXT_PUBLIC_ENABLE_HOLLOW_ORBIT !== "false",
+  lagstepMultiplayer: process.env.NEXT_PUBLIC_ENABLE_LAGSTEP_MULTIPLAYER !== "false",
 } as const;
