@@ -1,0 +1,3701 @@
+[
+  {
+    "id": "1-1",
+    "worldIndex": 1,
+    "levelNumber": 1,
+    "world": "jungle",
+    "name": "First Flip",
+    "subtitle": "Emerald Canopy · Core gravity flips, still sun & gentle introductory arcs",
+    "isFinale": false,
+    "seed": 10752,
+    "shellRadius": 18.65,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0,
+      "baseY": 0,
+      "radius": 2,
+      "heatRadius": 3.23,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.45,
+    "requiredSeeds": 0,
+    "rocks": [],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [],
+    "seeds": [
+      {
+        "id": "sd-1-1-1",
+        "r": 17.3,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-1-1-2",
+        "r": 10.44,
+        "angle": 0.278
+      },
+      {
+        "id": "sd-1-1-3",
+        "r": 17.3,
+        "angle": 1.03
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 18
+  },
+  {
+    "id": "1-2",
+    "worldIndex": 1,
+    "levelNumber": 2,
+    "world": "jungle",
+    "name": "Sunlit Canopy",
+    "subtitle": "Emerald Canopy · Core gravity flips, still sun & gentle introductory arcs",
+    "isFinale": false,
+    "seed": 11485,
+    "shellRadius": 18.65,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.66,
+      "baseY": -0.12,
+      "radius": 2,
+      "heatRadius": 3.23,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.292,
+    "requiredSeeds": 0,
+    "rocks": [],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-1-2-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-1-2-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-1-2-1",
+        "r": 17.3,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-1-2-2",
+        "r": 10.44,
+        "angle": 0.199
+      },
+      {
+        "id": "sd-1-2-3",
+        "r": 17.3,
+        "angle": 0.872
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 18
+  },
+  {
+    "id": "1-3",
+    "worldIndex": 1,
+    "levelNumber": 3,
+    "world": "jungle",
+    "name": "Vine Crossing",
+    "subtitle": "Emerald Canopy · Core gravity flips, still sun & gentle introductory arcs",
+    "isFinale": false,
+    "seed": 12218,
+    "shellRadius": 18.65,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.47,
+      "baseY": 0.29,
+      "radius": 2,
+      "heatRadius": 3.23,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.432,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-1-3-1",
+        "orbitR": 6.11,
+        "angle": 0.162,
+        "angularSpeed": 0,
+        "radius": 1.3
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-1-3-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-1-3-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-1-3-1",
+        "r": 17.3,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-1-3-2",
+        "r": 10.44,
+        "angle": 0.274
+      },
+      {
+        "id": "sd-1-3-3",
+        "r": 17.3,
+        "angle": 1.012
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 18
+  },
+  {
+    "id": "1-4",
+    "worldIndex": 1,
+    "levelNumber": 4,
+    "world": "jungle",
+    "name": "Twin Boughs",
+    "subtitle": "Emerald Canopy · Core gravity flips, still sun & gentle introductory arcs",
+    "isFinale": false,
+    "seed": 12951,
+    "shellRadius": 18.65,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0,
+      "baseY": -0.11,
+      "radius": 2,
+      "heatRadius": 3.23,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.664,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-1-4-1",
+        "orbitR": 13.84,
+        "angle": 0.274,
+        "angularSpeed": 0,
+        "radius": 0.98
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-1-4-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-1-4-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-1-4-1",
+        "r": 17.3,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-1-4-2",
+        "r": 10.44,
+        "angle": 0.047
+      },
+      {
+        "id": "sd-1-4-3",
+        "r": 17.3,
+        "angle": 1.244
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 18
+  },
+  {
+    "id": "1-5",
+    "worldIndex": 1,
+    "levelNumber": 5,
+    "world": "jungle",
+    "name": "Heart of the Jungle",
+    "subtitle": "Emerald Canopy Finale · Core gravity flips, still sun & gentle introductory arcs",
+    "isFinale": true,
+    "seed": 13684,
+    "shellRadius": 20.15,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.39,
+      "baseY": -0.49,
+      "radius": 2.35,
+      "heatRadius": 3.58,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.814,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-1-5-1",
+        "orbitR": 10.18,
+        "angle": 0.539,
+        "angularSpeed": 0,
+        "radius": 0.88
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-1-5-1",
+        "angle": 0,
+        "halfSpan": 0.26,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-1-5-2",
+        "angle": 3.142,
+        "halfSpan": 0.26,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-1-5-1",
+        "r": 18.8,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-1-5-2",
+        "r": 11.28,
+        "angle": 0.003
+      },
+      {
+        "id": "sd-1-5-3",
+        "r": 18.8,
+        "angle": 1.394
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 23
+  },
+  {
+    "id": "2-1",
+    "worldIndex": 2,
+    "levelNumber": 1,
+    "world": "ruins",
+    "name": "Mossy Arch",
+    "subtitle": "Sunken Ruins · Moving core rocks, thorn patches & checkpoint landings",
+    "isFinale": false,
+    "seed": 20752,
+    "shellRadius": 19.3,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.39,
+      "baseY": -0.57,
+      "radius": 2,
+      "heatRadius": 3.31,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.45,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-2-1-1",
+        "orbitR": 10.77,
+        "angle": 0.499,
+        "angularSpeed": 0.38,
+        "radius": 1.02
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-2-1",
+        "angle": 1.45,
+        "halfSpan": 0.42,
+        "kind": "safe",
+        "shrinkRate": 0
+      },
+      {
+        "id": "pt-hz-2-1-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-2-1-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-2-1-1",
+        "r": 17.95,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-2-1-2",
+        "r": 10.81,
+        "angle": -0.045
+      },
+      {
+        "id": "sd-2-1-3",
+        "r": 17.95,
+        "angle": 1.03
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 19
+  },
+  {
+    "id": "2-2",
+    "worldIndex": 2,
+    "levelNumber": 2,
+    "world": "ruins",
+    "name": "Drifting Obelisk",
+    "subtitle": "Sunken Ruins · Moving core rocks, thorn patches & checkpoint landings",
+    "isFinale": false,
+    "seed": 21485,
+    "shellRadius": 19.3,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.58,
+      "baseY": 0.09,
+      "radius": 2,
+      "heatRadius": 3.31,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.291,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-2-2-1",
+        "orbitR": 7.46,
+        "angle": 0.355,
+        "angularSpeed": 0.38,
+        "radius": 1.18
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-2-2",
+        "angle": 1.291,
+        "halfSpan": 0.42,
+        "kind": "safe",
+        "shrinkRate": 0
+      },
+      {
+        "id": "pt-hz-2-2-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-2-2-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-2-2-1",
+        "r": 17.95,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-2-2-2",
+        "r": 10.81,
+        "angle": 0.356
+      },
+      {
+        "id": "sd-2-2-3",
+        "r": 17.95,
+        "angle": 0.871
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 19
+  },
+  {
+    "id": "2-3",
+    "worldIndex": 2,
+    "levelNumber": 3,
+    "world": "ruins",
+    "name": "Thorn Courtyard",
+    "subtitle": "Sunken Ruins · Moving core rocks, thorn patches & checkpoint landings",
+    "isFinale": false,
+    "seed": 22218,
+    "shellRadius": 19.3,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.08,
+      "baseY": 0.17,
+      "radius": 2,
+      "heatRadius": 3.31,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.569,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-2-3-1",
+        "orbitR": 14.13,
+        "angle": 0.31,
+        "angularSpeed": 0.38,
+        "radius": 0.9
+      },
+      {
+        "id": "rk-2-3-2",
+        "orbitR": 12.36,
+        "angle": 3.588,
+        "angularSpeed": -0.38,
+        "radius": 1.26
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-2-3",
+        "angle": 1.569,
+        "halfSpan": 0.42,
+        "kind": "safe",
+        "shrinkRate": 0
+      },
+      {
+        "id": "pt-hz-2-3-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-2-3-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-2-3-1",
+        "r": 17.95,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-2-3-2",
+        "r": 10.81,
+        "angle": 0.133
+      },
+      {
+        "id": "sd-2-3-3",
+        "r": 17.95,
+        "angle": 1.149
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 19
+  },
+  {
+    "id": "2-4",
+    "worldIndex": 2,
+    "levelNumber": 4,
+    "world": "ruins",
+    "name": "Sunken Aqueduct",
+    "subtitle": "Sunken Ruins · Moving core rocks, thorn patches & checkpoint landings",
+    "isFinale": false,
+    "seed": 22951,
+    "shellRadius": 19.3,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.34,
+      "baseY": -0.28,
+      "radius": 2,
+      "heatRadius": 3.31,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.902,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-2-4-1",
+        "orbitR": 14.74,
+        "angle": 0.409,
+        "angularSpeed": 0.38,
+        "radius": 1.04
+      },
+      {
+        "id": "rk-2-4-2",
+        "orbitR": 7.78,
+        "angle": 3.183,
+        "angularSpeed": -0.38,
+        "radius": 0.85
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-2-4",
+        "angle": 1.902,
+        "halfSpan": 0.42,
+        "kind": "safe",
+        "shrinkRate": 0
+      },
+      {
+        "id": "pt-hz-2-4-1",
+        "angle": 0,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-2-4-2",
+        "angle": 3.142,
+        "halfSpan": 0.2,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-2-4-1",
+        "r": 17.95,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-2-4-2",
+        "r": 10.81,
+        "angle": -0.011
+      },
+      {
+        "id": "sd-2-4-3",
+        "r": 17.95,
+        "angle": 1.482
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 19
+  },
+  {
+    "id": "2-5",
+    "worldIndex": 2,
+    "levelNumber": 5,
+    "world": "ruins",
+    "name": "Sanctum Finale",
+    "subtitle": "Sunken Ruins Finale · Moving core rocks, thorn patches & checkpoint landings",
+    "isFinale": true,
+    "seed": 23684,
+    "shellRadius": 20.8,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.23,
+      "baseY": -0.38,
+      "radius": 2.35,
+      "heatRadius": 3.66,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.581,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-2-5-1",
+        "orbitR": 10.33,
+        "angle": 0.527,
+        "angularSpeed": 0.38,
+        "radius": 1.17
+      },
+      {
+        "id": "rk-2-5-2",
+        "orbitR": 6.48,
+        "angle": 2.4,
+        "angularSpeed": -0.38,
+        "radius": 1.28
+      },
+      {
+        "id": "rk-2-5-3",
+        "orbitR": 16.36,
+        "angle": 4.202,
+        "angularSpeed": 0.38,
+        "radius": 1.21
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-2-5",
+        "angle": 1.581,
+        "halfSpan": 0.42,
+        "kind": "safe",
+        "shrinkRate": 0
+      },
+      {
+        "id": "pt-hz-2-5-1",
+        "angle": 0,
+        "halfSpan": 0.26,
+        "kind": "thorns"
+      },
+      {
+        "id": "pt-hz-2-5-2",
+        "angle": 3.142,
+        "halfSpan": 0.26,
+        "kind": "thorns"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-2-5-1",
+        "r": 19.45,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-2-5-2",
+        "r": 11.65,
+        "angle": 0.324
+      },
+      {
+        "id": "sd-2-5-3",
+        "r": 19.45,
+        "angle": 1.161
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 24
+  },
+  {
+    "id": "3-1",
+    "worldIndex": 3,
+    "levelNumber": 1,
+    "world": "ice",
+    "name": "Glacial Rim",
+    "subtitle": "Frost Vault · Slippery ice landings, thin-ice patches & wind streams",
+    "isFinale": false,
+    "seed": 30752,
+    "shellRadius": 19.95,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.32,
+    "sun": {
+      "baseX": 0.1,
+      "baseY": -0.03,
+      "radius": 2,
+      "heatRadius": 3.39,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.801,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-3-1-1",
+        "orbitR": 14.32,
+        "angle": 0.347,
+        "angularSpeed": 0.43,
+        "radius": 1.08
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-3-1-1",
+        "x": 8.99,
+        "y": 1.82,
+        "radius": 4.8,
+        "fx": 4.2,
+        "fy": -0.49,
+        "gustHz": 0
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-3-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-3-1-1",
+        "r": 18.6,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-3-1-2",
+        "r": 11.17,
+        "angle": 0.2
+      },
+      {
+        "id": "sd-3-1-3",
+        "r": 18.6,
+        "angle": 1.381
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 21
+  },
+  {
+    "id": "3-2",
+    "worldIndex": 3,
+    "levelNumber": 2,
+    "world": "ice",
+    "name": "Polar Drift",
+    "subtitle": "Frost Vault · Slippery ice landings, thin-ice patches & wind streams",
+    "isFinale": false,
+    "seed": 31485,
+    "shellRadius": 19.95,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.32,
+    "sun": {
+      "baseX": 0.26,
+      "baseY": -0.39,
+      "radius": 2,
+      "heatRadius": 3.39,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.237,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-3-2-1",
+        "orbitR": 14.63,
+        "angle": 0.243,
+        "angularSpeed": 0.43,
+        "radius": 0.95
+      },
+      {
+        "id": "rk-3-2-2",
+        "orbitR": 14.77,
+        "angle": 3.199,
+        "angularSpeed": -0.43,
+        "radius": 0.87
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-3-2-1",
+        "x": 8.99,
+        "y": 1.82,
+        "radius": 4.8,
+        "fx": 4.2,
+        "fy": -0.49,
+        "gustHz": 0
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-3-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-3-2-1",
+        "r": 18.6,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-3-2-2",
+        "r": 11.17,
+        "angle": 0.153
+      },
+      {
+        "id": "sd-3-2-3",
+        "r": 18.6,
+        "angle": 0.817
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 21
+  },
+  {
+    "id": "3-3",
+    "worldIndex": 3,
+    "levelNumber": 3,
+    "world": "ice",
+    "name": "Thin Ice",
+    "subtitle": "Frost Vault · Slippery ice landings, thin-ice patches & wind streams",
+    "isFinale": false,
+    "seed": 32218,
+    "shellRadius": 19.95,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.32,
+    "sun": {
+      "baseX": -0.28,
+      "baseY": 0.49,
+      "radius": 2,
+      "heatRadius": 3.39,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.5,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-3-3-1",
+        "orbitR": 8.39,
+        "angle": 0.363,
+        "angularSpeed": 0.43,
+        "radius": 1.26
+      },
+      {
+        "id": "rk-3-3-2",
+        "orbitR": 12.68,
+        "angle": 3.712,
+        "angularSpeed": -0.43,
+        "radius": 1.07
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-3-3-1",
+        "x": 8.99,
+        "y": 1.82,
+        "radius": 4.8,
+        "fx": 4.2,
+        "fy": -0.22,
+        "gustHz": 0
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-3-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-3-3-1",
+        "r": 18.6,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-3-3-2",
+        "r": 11.17,
+        "angle": 0.151
+      },
+      {
+        "id": "sd-3-3-3",
+        "r": 18.6,
+        "angle": 1.08
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 21
+  },
+  {
+    "id": "3-4",
+    "worldIndex": 3,
+    "levelNumber": 4,
+    "world": "ice",
+    "name": "Aurora Jetstream",
+    "subtitle": "Frost Vault · Slippery ice landings, thin-ice patches & wind streams",
+    "isFinale": false,
+    "seed": 32951,
+    "shellRadius": 19.95,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.32,
+    "sun": {
+      "baseX": 0.52,
+      "baseY": -0.51,
+      "radius": 2,
+      "heatRadius": 3.39,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.353,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-3-4-1",
+        "orbitR": 9.21,
+        "angle": 0.149,
+        "angularSpeed": 0.43,
+        "radius": 1.06
+      },
+      {
+        "id": "rk-3-4-2",
+        "orbitR": 14.36,
+        "angle": 2.532,
+        "angularSpeed": -0.43,
+        "radius": 1.07
+      },
+      {
+        "id": "rk-3-4-3",
+        "orbitR": 10.64,
+        "angle": 4.631,
+        "angularSpeed": 0.43,
+        "radius": 1.03
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-3-4-1",
+        "x": 8.99,
+        "y": 1.82,
+        "radius": 4.8,
+        "fx": 4.2,
+        "fy": -1.41,
+        "gustHz": 0
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-3-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "thin-ice"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-3-4-1",
+        "r": 18.6,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-3-4-2",
+        "r": 11.17,
+        "angle": 0.151
+      },
+      {
+        "id": "sd-3-4-3",
+        "r": 18.6,
+        "angle": 0.933
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 21
+  },
+  {
+    "id": "3-5",
+    "worldIndex": 3,
+    "levelNumber": 5,
+    "world": "ice",
+    "name": "Subzero Crown",
+    "subtitle": "Frost Vault Finale · Slippery ice landings, thin-ice patches & wind streams",
+    "isFinale": true,
+    "seed": 33684,
+    "shellRadius": 21.45,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.32,
+    "sun": {
+      "baseX": -0.68,
+      "baseY": -0.52,
+      "radius": 2.35,
+      "heatRadius": 3.74,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.255,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-3-5-1",
+        "orbitR": 17.1,
+        "angle": 0.6,
+        "angularSpeed": 0.43,
+        "radius": 1.04
+      },
+      {
+        "id": "rk-3-5-2",
+        "orbitR": 11.87,
+        "angle": 2.118,
+        "angularSpeed": -0.43,
+        "radius": 1.32
+      },
+      {
+        "id": "rk-3-5-3",
+        "orbitR": 13.99,
+        "angle": 4.72,
+        "angularSpeed": 0.43,
+        "radius": 0.93
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-3-5-1",
+        "x": 9.67,
+        "y": 1.96,
+        "radius": 4.8,
+        "fx": 4.2,
+        "fy": -1.56,
+        "gustHz": 0
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-3-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "thin-ice"
+      },
+      {
+        "id": "pt-hz-3-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "thin-ice"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-3-5-1",
+        "r": 20.1,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-3-5-2",
+        "r": 12.01,
+        "angle": 0.324
+      },
+      {
+        "id": "sd-3-5-3",
+        "r": 20.1,
+        "angle": 0.835
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 26
+  },
+  {
+    "id": "4-1",
+    "worldIndex": 4,
+    "levelNumber": 1,
+    "world": "desert",
+    "name": "Golden Mirage",
+    "subtitle": "Solar Dune · Moving sun heat zone & sweeping sandstorm haze",
+    "isFinale": false,
+    "seed": 40752,
+    "shellRadius": 20.6,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.78,
+    "sun": {
+      "baseX": 0.6,
+      "baseY": 0.17,
+      "radius": 2,
+      "heatRadius": 3.47,
+      "orbitAmpX": 2.35,
+      "orbitAmpY": 1.65,
+      "orbitSpeed": 0.65
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.587,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-4-1-1",
+        "orbitR": 12.13,
+        "angle": 0.198,
+        "angularSpeed": 0.48,
+        "radius": 0.87
+      },
+      {
+        "id": "rk-4-1-2",
+        "orbitR": 15.49,
+        "angle": 3.316,
+        "angularSpeed": -0.48,
+        "radius": 0.94
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-4-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-4-1-1",
+        "r": 19.25,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-4-1-2",
+        "r": 11.54,
+        "angle": 0.173
+      },
+      {
+        "id": "sd-4-1-3",
+        "r": 19.25,
+        "angle": 1.167
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 22
+  },
+  {
+    "id": "4-2",
+    "worldIndex": 4,
+    "levelNumber": 2,
+    "world": "desert",
+    "name": "Wandering Star",
+    "subtitle": "Solar Dune · Moving sun heat zone & sweeping sandstorm haze",
+    "isFinale": false,
+    "seed": 41485,
+    "shellRadius": 20.6,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.78,
+    "sun": {
+      "baseX": -0.62,
+      "baseY": -0.12,
+      "radius": 2,
+      "heatRadius": 3.47,
+      "orbitAmpX": 2.7,
+      "orbitAmpY": 1.9,
+      "orbitSpeed": 0.75
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.375,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-4-2-1",
+        "orbitR": 14.63,
+        "angle": 0.241,
+        "angularSpeed": 0.48,
+        "radius": 1.21
+      },
+      {
+        "id": "rk-4-2-2",
+        "orbitR": 6.47,
+        "angle": 3.257,
+        "angularSpeed": -0.48,
+        "radius": 1.31
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-4-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-4-2-1",
+        "r": 19.25,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-4-2-2",
+        "r": 11.54,
+        "angle": 0.381
+      },
+      {
+        "id": "sd-4-2-3",
+        "r": 19.25,
+        "angle": 0.955
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 22
+  },
+  {
+    "id": "4-3",
+    "worldIndex": 4,
+    "levelNumber": 3,
+    "world": "desert",
+    "name": "Sirocco Pass",
+    "subtitle": "Solar Dune · Moving sun heat zone & sweeping sandstorm haze",
+    "isFinale": false,
+    "seed": 42218,
+    "shellRadius": 20.6,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.78,
+    "sun": {
+      "baseX": 0.08,
+      "baseY": 0.32,
+      "radius": 2,
+      "heatRadius": 3.47,
+      "orbitAmpX": 3.05,
+      "orbitAmpY": 2.15,
+      "orbitSpeed": 0.85
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.833,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-4-3-1",
+        "orbitR": 9.64,
+        "angle": 0.122,
+        "angularSpeed": 0.48,
+        "radius": 1.07
+      },
+      {
+        "id": "rk-4-3-2",
+        "orbitR": 8.4,
+        "angle": 2.635,
+        "angularSpeed": -0.48,
+        "radius": 1.02
+      },
+      {
+        "id": "rk-4-3-3",
+        "orbitR": 8.13,
+        "angle": 4.517,
+        "angularSpeed": 0.48,
+        "radius": 1.28
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-4-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-4-3-1",
+        "r": 19.25,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-4-3-2",
+        "r": 11.54,
+        "angle": 0.138
+      },
+      {
+        "id": "sd-4-3-3",
+        "r": 19.25,
+        "angle": 1.413
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 22
+  },
+  {
+    "id": "4-4",
+    "worldIndex": 4,
+    "levelNumber": 4,
+    "world": "desert",
+    "name": "Solar Eclipse",
+    "subtitle": "Solar Dune · Moving sun heat zone & sweeping sandstorm haze",
+    "isFinale": false,
+    "seed": 42951,
+    "shellRadius": 20.6,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.78,
+    "sun": {
+      "baseX": 0.47,
+      "baseY": -0.35,
+      "radius": 2,
+      "heatRadius": 3.47,
+      "orbitAmpX": 3.4,
+      "orbitAmpY": 2.4,
+      "orbitSpeed": 0.95
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.858,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-4-4-1",
+        "orbitR": 16.12,
+        "angle": 0.52,
+        "angularSpeed": 0.48,
+        "radius": 0.87
+      },
+      {
+        "id": "rk-4-4-2",
+        "orbitR": 10.35,
+        "angle": 2.444,
+        "angularSpeed": -0.48,
+        "radius": 1.24
+      },
+      {
+        "id": "rk-4-4-3",
+        "orbitR": 14.38,
+        "angle": 4.551,
+        "angularSpeed": 0.48,
+        "radius": 0.94
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-4-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-4-4-1",
+        "r": 19.25,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-4-4-2",
+        "r": 11.54,
+        "angle": 0.197
+      },
+      {
+        "id": "sd-4-4-3",
+        "r": 19.25,
+        "angle": 1.438
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 22
+  },
+  {
+    "id": "4-5",
+    "worldIndex": 4,
+    "levelNumber": 5,
+    "world": "desert",
+    "name": "Dune Crucible",
+    "subtitle": "Solar Dune Finale · Moving sun heat zone & sweeping sandstorm haze",
+    "isFinale": true,
+    "seed": 43684,
+    "shellRadius": 22.1,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 0.78,
+    "sun": {
+      "baseX": -0.73,
+      "baseY": -0.09,
+      "radius": 2.35,
+      "heatRadius": 3.82,
+      "orbitAmpX": 3.75,
+      "orbitAmpY": 2.65,
+      "orbitSpeed": 1.05
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.592,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-4-5-1",
+        "orbitR": 7.14,
+        "angle": 0.582,
+        "angularSpeed": 0.48,
+        "radius": 1.08
+      },
+      {
+        "id": "rk-4-5-2",
+        "orbitR": 15.56,
+        "angle": 1.627,
+        "angularSpeed": -0.48,
+        "radius": 0.89
+      },
+      {
+        "id": "rk-4-5-3",
+        "orbitR": 12.92,
+        "angle": 3.394,
+        "angularSpeed": 0.48,
+        "radius": 1.02
+      },
+      {
+        "id": "rk-4-5-4",
+        "orbitR": 16.5,
+        "angle": 5.296,
+        "angularSpeed": -0.48,
+        "radius": 1.14
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-4-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-4-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-4-5-1",
+        "r": 20.75,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-4-5-2",
+        "r": 12.38,
+        "angle": 0.165
+      },
+      {
+        "id": "sd-4-5-3",
+        "r": 20.75,
+        "angle": 1.172
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 27
+  },
+  {
+    "id": "5-1",
+    "worldIndex": 5,
+    "levelNumber": 1,
+    "world": "neon-city",
+    "name": "Skyline Spin",
+    "subtitle": "Neon Ring · Rotating inner shell requiring timed anticipation flips",
+    "isFinale": false,
+    "seed": 50752,
+    "shellRadius": 21.25,
+    "shellSpinSpeed": 0.17,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.12,
+      "baseY": -0.08,
+      "radius": 2,
+      "heatRadius": 3.55,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.426,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-5-1-1",
+        "orbitR": 8.14,
+        "angle": 0.242,
+        "angularSpeed": 0.53,
+        "radius": 1
+      },
+      {
+        "id": "rk-5-1-2",
+        "orbitR": 14.31,
+        "angle": 3.614,
+        "angularSpeed": -0.53,
+        "radius": 1.18
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-5-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-5-1-1",
+        "r": 19.9,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-5-1-2",
+        "r": 11.9,
+        "angle": 0.169
+      },
+      {
+        "id": "sd-5-1-3",
+        "r": 19.9,
+        "angle": 1.006
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 24
+  },
+  {
+    "id": "5-2",
+    "worldIndex": 5,
+    "levelNumber": 2,
+    "world": "neon-city",
+    "name": "Metro Orbit",
+    "subtitle": "Neon Ring · Rotating inner shell requiring timed anticipation flips",
+    "isFinale": false,
+    "seed": 51485,
+    "shellRadius": 21.25,
+    "shellSpinSpeed": -0.2,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.7,
+      "baseY": 0.36,
+      "radius": 2,
+      "heatRadius": 3.55,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.677,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-5-2-1",
+        "orbitR": 7.2,
+        "angle": 0.454,
+        "angularSpeed": 0.53,
+        "radius": 1.07
+      },
+      {
+        "id": "rk-5-2-2",
+        "orbitR": 10.5,
+        "angle": 2.1,
+        "angularSpeed": -0.53,
+        "radius": 0.86
+      },
+      {
+        "id": "rk-5-2-3",
+        "orbitR": 8.2,
+        "angle": 4.213,
+        "angularSpeed": 0.53,
+        "radius": 1.13
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-5-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-5-2-1",
+        "r": 19.9,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-5-2-2",
+        "r": 11.9,
+        "angle": -0.048
+      },
+      {
+        "id": "sd-5-2-3",
+        "r": 19.9,
+        "angle": 1.257
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 24
+  },
+  {
+    "id": "5-3",
+    "worldIndex": 5,
+    "levelNumber": 3,
+    "world": "neon-city",
+    "name": "Hologram Drift",
+    "subtitle": "Neon Ring · Rotating inner shell requiring timed anticipation flips",
+    "isFinale": false,
+    "seed": 52218,
+    "shellRadius": 21.25,
+    "shellSpinSpeed": 0.23,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.23,
+      "baseY": 0.36,
+      "radius": 2,
+      "heatRadius": 3.55,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.347,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-5-3-1",
+        "orbitR": 14.24,
+        "angle": 0.243,
+        "angularSpeed": 0.53,
+        "radius": 0.85
+      },
+      {
+        "id": "rk-5-3-2",
+        "orbitR": 13.17,
+        "angle": 2.365,
+        "angularSpeed": -0.53,
+        "radius": 0.99
+      },
+      {
+        "id": "rk-5-3-3",
+        "orbitR": 9.95,
+        "angle": 4.602,
+        "angularSpeed": 0.53,
+        "radius": 1.34
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-5-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-5-3-1",
+        "r": 19.9,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-5-3-2",
+        "r": 11.9,
+        "angle": 0.413
+      },
+      {
+        "id": "sd-5-3-3",
+        "r": 19.9,
+        "angle": 0.927
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 24
+  },
+  {
+    "id": "5-4",
+    "worldIndex": 5,
+    "levelNumber": 4,
+    "world": "neon-city",
+    "name": "Midnight Rotor",
+    "subtitle": "Neon Ring · Rotating inner shell requiring timed anticipation flips",
+    "isFinale": false,
+    "seed": 52951,
+    "shellRadius": 21.25,
+    "shellSpinSpeed": -0.26,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.7,
+      "baseY": -0.03,
+      "radius": 2,
+      "heatRadius": 3.55,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.242,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-5-4-1",
+        "orbitR": 15.61,
+        "angle": 0.588,
+        "angularSpeed": 0.53,
+        "radius": 1.33
+      },
+      {
+        "id": "rk-5-4-2",
+        "orbitR": 12.86,
+        "angle": 1.738,
+        "angularSpeed": -0.53,
+        "radius": 0.93
+      },
+      {
+        "id": "rk-5-4-3",
+        "orbitR": 7.87,
+        "angle": 3.563,
+        "angularSpeed": 0.53,
+        "radius": 0.92
+      },
+      {
+        "id": "rk-5-4-4",
+        "orbitR": 12.71,
+        "angle": 5.059,
+        "angularSpeed": -0.53,
+        "radius": 0.95
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-5-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-5-4-1",
+        "r": 19.9,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-5-4-2",
+        "r": 11.9,
+        "angle": 0.082
+      },
+      {
+        "id": "sd-5-4-3",
+        "r": 19.9,
+        "angle": 0.822
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 24
+  },
+  {
+    "id": "5-5",
+    "worldIndex": 5,
+    "levelNumber": 5,
+    "world": "neon-city",
+    "name": "Neon Overdrive",
+    "subtitle": "Neon Ring Finale · Rotating inner shell requiring timed anticipation flips",
+    "isFinale": true,
+    "seed": 53684,
+    "shellRadius": 22.75,
+    "shellSpinSpeed": 0.29,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.26,
+      "baseY": -0.5,
+      "radius": 2.35,
+      "heatRadius": 3.9,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.792,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-5-5-1",
+        "orbitR": 8.72,
+        "angle": 0.233,
+        "angularSpeed": 0.53,
+        "radius": 0.85
+      },
+      {
+        "id": "rk-5-5-2",
+        "orbitR": 13.21,
+        "angle": 2.023,
+        "angularSpeed": -0.53,
+        "radius": 0.87
+      },
+      {
+        "id": "rk-5-5-3",
+        "orbitR": 15.81,
+        "angle": 3.212,
+        "angularSpeed": 0.53,
+        "radius": 1.1
+      },
+      {
+        "id": "rk-5-5-4",
+        "orbitR": 17.47,
+        "angle": 4.764,
+        "angularSpeed": -0.53,
+        "radius": 1.26
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-5-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-5-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-5-5-1",
+        "r": 21.4,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-5-5-2",
+        "r": 12.74,
+        "angle": 0.254
+      },
+      {
+        "id": "sd-5-5-3",
+        "r": 21.4,
+        "angle": 1.372
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 29
+  },
+  {
+    "id": "6-1",
+    "worldIndex": 6,
+    "levelNumber": 1,
+    "world": "crystal-caverns",
+    "name": "Quartz Echo",
+    "subtitle": "Prism Hollow · Low-gravity core zones & long graceful curving arcs",
+    "isFinale": false,
+    "seed": 60752,
+    "shellRadius": 21.9,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.68,
+      "baseY": 0.24,
+      "radius": 2,
+      "heatRadius": 3.63,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.873,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-6-1-1",
+        "orbitR": 7.29,
+        "angle": 0.385,
+        "angularSpeed": 0.58,
+        "radius": 0.92
+      },
+      {
+        "id": "rk-6-1-2",
+        "orbitR": 14.76,
+        "angle": 2.566,
+        "angularSpeed": -0.58,
+        "radius": 0.97
+      },
+      {
+        "id": "rk-6-1-3",
+        "orbitR": 16.73,
+        "angle": 4.354,
+        "angularSpeed": 0.58,
+        "radius": 0.93
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-6-1-1",
+        "x": 1.23,
+        "y": 5.03,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-hz-6-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-6-1-1",
+        "r": 20.55,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-6-1-2",
+        "r": 12.26,
+        "angle": 0.103
+      },
+      {
+        "id": "sd-6-1-3",
+        "r": 20.55,
+        "angle": 1.453
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 26
+  },
+  {
+    "id": "6-2",
+    "worldIndex": 6,
+    "levelNumber": 2,
+    "world": "crystal-caverns",
+    "name": "Feather Arc",
+    "subtitle": "Prism Hollow · Low-gravity core zones & long graceful curving arcs",
+    "isFinale": false,
+    "seed": 61485,
+    "shellRadius": 21.9,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.46,
+      "baseY": 0.6,
+      "radius": 2,
+      "heatRadius": 3.63,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.392,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-6-2-1",
+        "orbitR": 7.93,
+        "angle": 0.452,
+        "angularSpeed": 0.58,
+        "radius": 0.89
+      },
+      {
+        "id": "rk-6-2-2",
+        "orbitR": 15.66,
+        "angle": 2.156,
+        "angularSpeed": -0.58,
+        "radius": 1.31
+      },
+      {
+        "id": "rk-6-2-3",
+        "orbitR": 16.64,
+        "angle": 4.67,
+        "angularSpeed": 0.58,
+        "radius": 0.86
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-6-2-1",
+        "x": 1.29,
+        "y": 3.66,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-hz-6-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-6-2-1",
+        "r": 20.55,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-6-2-2",
+        "r": 12.26,
+        "angle": 0.378
+      },
+      {
+        "id": "sd-6-2-3",
+        "r": 20.55,
+        "angle": 0.972
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 26
+  },
+  {
+    "id": "6-3",
+    "worldIndex": 6,
+    "levelNumber": 3,
+    "world": "crystal-caverns",
+    "name": "Prism Drift",
+    "subtitle": "Prism Hollow · Low-gravity core zones & long graceful curving arcs",
+    "isFinale": false,
+    "seed": 62218,
+    "shellRadius": 21.9,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.03,
+      "baseY": -0.53,
+      "radius": 2,
+      "heatRadius": 3.63,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.635,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-6-3-1",
+        "orbitR": 10.96,
+        "angle": 0.384,
+        "angularSpeed": 0.58,
+        "radius": 1.17
+      },
+      {
+        "id": "rk-6-3-2",
+        "orbitR": 8.15,
+        "angle": 1.673,
+        "angularSpeed": -0.58,
+        "radius": 1.35
+      },
+      {
+        "id": "rk-6-3-3",
+        "orbitR": 10.4,
+        "angle": 3.335,
+        "angularSpeed": 0.58,
+        "radius": 1.08
+      },
+      {
+        "id": "rk-6-3-4",
+        "orbitR": 15.88,
+        "angle": 4.787,
+        "angularSpeed": -0.58,
+        "radius": 0.97
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-6-3-1",
+        "x": -2.06,
+        "y": 4.06,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-hz-6-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-6-3-1",
+        "r": 20.55,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-6-3-2",
+        "r": 12.26,
+        "angle": -0.024
+      },
+      {
+        "id": "sd-6-3-3",
+        "r": 20.55,
+        "angle": 1.215
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 26
+  },
+  {
+    "id": "6-4",
+    "worldIndex": 6,
+    "levelNumber": 4,
+    "world": "crystal-caverns",
+    "name": "Amethyst Rift",
+    "subtitle": "Prism Hollow · Low-gravity core zones & long graceful curving arcs",
+    "isFinale": false,
+    "seed": 62951,
+    "shellRadius": 21.9,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.61,
+      "baseY": -0.47,
+      "radius": 2,
+      "heatRadius": 3.63,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.45,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-6-4-1",
+        "orbitR": 16.75,
+        "angle": 0.439,
+        "angularSpeed": 0.58,
+        "radius": 1.12
+      },
+      {
+        "id": "rk-6-4-2",
+        "orbitR": 12.39,
+        "angle": 1.834,
+        "angularSpeed": -0.58,
+        "radius": 1.05
+      },
+      {
+        "id": "rk-6-4-3",
+        "orbitR": 8.29,
+        "angle": 3.704,
+        "angularSpeed": 0.58,
+        "radius": 0.99
+      },
+      {
+        "id": "rk-6-4-4",
+        "orbitR": 15.54,
+        "angle": 5.141,
+        "angularSpeed": -0.58,
+        "radius": 1.08
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-6-4-1",
+        "x": -0.71,
+        "y": 3.73,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-hz-6-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-6-4-1",
+        "r": 20.55,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-6-4-2",
+        "r": 12.26,
+        "angle": -0.039
+      },
+      {
+        "id": "sd-6-4-3",
+        "r": 20.55,
+        "angle": 1.03
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 26
+  },
+  {
+    "id": "6-5",
+    "worldIndex": 6,
+    "levelNumber": 5,
+    "world": "crystal-caverns",
+    "name": "Crystal Sovereign",
+    "subtitle": "Prism Hollow Finale · Low-gravity core zones & long graceful curving arcs",
+    "isFinale": true,
+    "seed": 63684,
+    "shellRadius": 23.4,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.77,
+      "baseY": -0.2,
+      "radius": 2.35,
+      "heatRadius": 3.98,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.493,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-6-5-1",
+        "orbitR": 18.46,
+        "angle": 0.592,
+        "angularSpeed": 0.58,
+        "radius": 0.89
+      },
+      {
+        "id": "rk-6-5-2",
+        "orbitR": 7.69,
+        "angle": 1.597,
+        "angularSpeed": -0.58,
+        "radius": 1.27
+      },
+      {
+        "id": "rk-6-5-3",
+        "orbitR": 17.86,
+        "angle": 3.708,
+        "angularSpeed": 0.58,
+        "radius": 0.98
+      },
+      {
+        "id": "rk-6-5-4",
+        "orbitR": 13.25,
+        "angle": 4.839,
+        "angularSpeed": -0.58,
+        "radius": 1.09
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-6-5-1",
+        "x": 3.17,
+        "y": 5.29,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-hz-6-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-6-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-6-5-1",
+        "r": 22.05,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-6-5-2",
+        "r": 13.1,
+        "angle": 0.248
+      },
+      {
+        "id": "sd-6-5-3",
+        "r": 22.05,
+        "angle": 1.073
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 31
+  },
+  {
+    "id": "7-1",
+    "worldIndex": 7,
+    "levelNumber": 1,
+    "world": "storm",
+    "name": "Thunder Rim",
+    "subtitle": "Tempest Sphere · Pulsing storm gusts & high-speed rock gauntlets",
+    "isFinale": false,
+    "seed": 70752,
+    "shellRadius": 22.55,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.02,
+      "baseY": 0.01,
+      "radius": 2,
+      "heatRadius": 3.71,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.861,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-7-1-1",
+        "orbitR": 9.26,
+        "angle": 0.433,
+        "angularSpeed": 0.63,
+        "radius": 0.95
+      },
+      {
+        "id": "rk-7-1-2",
+        "orbitR": 8.84,
+        "angle": 2.619,
+        "angularSpeed": -0.63,
+        "radius": 1.22
+      },
+      {
+        "id": "rk-7-1-3",
+        "orbitR": 14.81,
+        "angle": 4.294,
+        "angularSpeed": 0.63,
+        "radius": 0.91
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-7-1-1",
+        "x": 10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": 6.5,
+        "fy": 1.62,
+        "gustHz": 0.53
+      },
+      {
+        "id": "wz-7-1-2",
+        "x": -10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": -6.5,
+        "fy": 0.83,
+        "gustHz": 0.53
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-7-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-7-1-1",
+        "r": 21.2,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-7-1-2",
+        "r": 12.63,
+        "angle": 0.123
+      },
+      {
+        "id": "sd-7-1-3",
+        "r": 21.2,
+        "angle": 1.441
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 27
+  },
+  {
+    "id": "7-2",
+    "worldIndex": 7,
+    "levelNumber": 2,
+    "world": "storm",
+    "name": "Crosswind Run",
+    "subtitle": "Tempest Sphere · Pulsing storm gusts & high-speed rock gauntlets",
+    "isFinale": false,
+    "seed": 71485,
+    "shellRadius": 22.55,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.24,
+      "baseY": -0.35,
+      "radius": 2,
+      "heatRadius": 3.71,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.231,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-7-2-1",
+        "orbitR": 9.5,
+        "angle": 0.372,
+        "angularSpeed": 0.63,
+        "radius": 1.1
+      },
+      {
+        "id": "rk-7-2-2",
+        "orbitR": 15.64,
+        "angle": 1.964,
+        "angularSpeed": -0.63,
+        "radius": 1.09
+      },
+      {
+        "id": "rk-7-2-3",
+        "orbitR": 9.34,
+        "angle": 3.738,
+        "angularSpeed": 0.63,
+        "radius": 1.19
+      },
+      {
+        "id": "rk-7-2-4",
+        "orbitR": 7.19,
+        "angle": 5.176,
+        "angularSpeed": -0.63,
+        "radius": 1.04
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-7-2-1",
+        "x": 10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": 6.5,
+        "fy": -1.64,
+        "gustHz": 0.61
+      },
+      {
+        "id": "wz-7-2-2",
+        "x": -10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": -6.5,
+        "fy": 1.59,
+        "gustHz": 0.61
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-7-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-7-2-1",
+        "r": 21.2,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-7-2-2",
+        "r": 12.63,
+        "angle": 0.357
+      },
+      {
+        "id": "sd-7-2-3",
+        "r": 21.2,
+        "angle": 0.811
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 27
+  },
+  {
+    "id": "7-3",
+    "worldIndex": 7,
+    "levelNumber": 3,
+    "world": "storm",
+    "name": "Eye of the Squall",
+    "subtitle": "Tempest Sphere · Pulsing storm gusts & high-speed rock gauntlets",
+    "isFinale": false,
+    "seed": 72218,
+    "shellRadius": 22.55,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.74,
+      "baseY": -0.21,
+      "radius": 2,
+      "heatRadius": 3.71,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.589,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-7-3-1",
+        "orbitR": 9.09,
+        "angle": 0.105,
+        "angularSpeed": 0.63,
+        "radius": 0.99
+      },
+      {
+        "id": "rk-7-3-2",
+        "orbitR": 16.23,
+        "angle": 1.685,
+        "angularSpeed": -0.63,
+        "radius": 1.11
+      },
+      {
+        "id": "rk-7-3-3",
+        "orbitR": 15.99,
+        "angle": 3.31,
+        "angularSpeed": 0.63,
+        "radius": 1
+      },
+      {
+        "id": "rk-7-3-4",
+        "orbitR": 8.58,
+        "angle": 4.819,
+        "angularSpeed": -0.63,
+        "radius": 1.28
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-7-3-1",
+        "x": 10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": 6.5,
+        "fy": 1.21,
+        "gustHz": 0.69
+      },
+      {
+        "id": "wz-7-3-2",
+        "x": -10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": -6.5,
+        "fy": -1.18,
+        "gustHz": 0.69
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-7-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-7-3-1",
+        "r": 21.2,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-7-3-2",
+        "r": 12.63,
+        "angle": -0.028
+      },
+      {
+        "id": "sd-7-3-3",
+        "r": 21.2,
+        "angle": 1.169
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 27
+  },
+  {
+    "id": "7-4",
+    "worldIndex": 7,
+    "levelNumber": 4,
+    "world": "storm",
+    "name": "Lightning Alley",
+    "subtitle": "Tempest Sphere · Pulsing storm gusts & high-speed rock gauntlets",
+    "isFinale": false,
+    "seed": 72951,
+    "shellRadius": 22.55,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.17,
+      "baseY": -0.59,
+      "radius": 2,
+      "heatRadius": 3.71,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.751,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-7-4-1",
+        "orbitR": 14.21,
+        "angle": 0.103,
+        "angularSpeed": 0.63,
+        "radius": 1.24
+      },
+      {
+        "id": "rk-7-4-2",
+        "orbitR": 15.67,
+        "angle": 1.856,
+        "angularSpeed": -0.63,
+        "radius": 0.99
+      },
+      {
+        "id": "rk-7-4-3",
+        "orbitR": 18.24,
+        "angle": 3.211,
+        "angularSpeed": 0.63,
+        "radius": 1.2
+      },
+      {
+        "id": "rk-7-4-4",
+        "orbitR": 8.14,
+        "angle": 4.864,
+        "angularSpeed": -0.63,
+        "radius": 1.09
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-7-4-1",
+        "x": 10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": 6.5,
+        "fy": 0.99,
+        "gustHz": 0.77
+      },
+      {
+        "id": "wz-7-4-2",
+        "x": -10.17,
+        "y": 2.06,
+        "radius": 4.8,
+        "fx": -6.5,
+        "fy": -0.87,
+        "gustHz": 0.77
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-7-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-7-4-1",
+        "r": 21.2,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-7-4-2",
+        "r": 12.63,
+        "angle": 0.312
+      },
+      {
+        "id": "sd-7-4-3",
+        "r": 21.2,
+        "angle": 1.331
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 27
+  },
+  {
+    "id": "7-5",
+    "worldIndex": 7,
+    "levelNumber": 5,
+    "world": "storm",
+    "name": "Tempest Finale",
+    "subtitle": "Tempest Sphere Finale · Pulsing storm gusts & high-speed rock gauntlets",
+    "isFinale": true,
+    "seed": 73684,
+    "shellRadius": 24.05,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.49,
+      "baseY": 0.42,
+      "radius": 2.35,
+      "heatRadius": 4.06,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.819,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-7-5-1",
+        "orbitR": 17.66,
+        "angle": 0.46,
+        "angularSpeed": 0.63,
+        "radius": 1.12
+      },
+      {
+        "id": "rk-7-5-2",
+        "orbitR": 12.09,
+        "angle": 1.524,
+        "angularSpeed": -0.63,
+        "radius": 0.9
+      },
+      {
+        "id": "rk-7-5-3",
+        "orbitR": 19.36,
+        "angle": 2.692,
+        "angularSpeed": 0.63,
+        "radius": 0.89
+      },
+      {
+        "id": "rk-7-5-4",
+        "orbitR": 11.85,
+        "angle": 3.958,
+        "angularSpeed": -0.63,
+        "radius": 1.1
+      },
+      {
+        "id": "rk-7-5-5",
+        "orbitR": 12.08,
+        "angle": 5.061,
+        "angularSpeed": 0.63,
+        "radius": 1.01
+      }
+    ],
+    "windZones": [
+      {
+        "id": "wz-7-5-1",
+        "x": 10.84,
+        "y": 2.2,
+        "radius": 4.8,
+        "fx": 6.5,
+        "fy": -1.74,
+        "gustHz": 0.85
+      },
+      {
+        "id": "wz-7-5-2",
+        "x": -10.84,
+        "y": 2.2,
+        "radius": 4.8,
+        "fx": -6.5,
+        "fy": -0.11,
+        "gustHz": 0.85
+      }
+    ],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-hz-7-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-7-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-7-5-1",
+        "r": 22.7,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-7-5-2",
+        "r": 13.47,
+        "angle": 0.271
+      },
+      {
+        "id": "sd-7-5-3",
+        "r": 22.7,
+        "angle": 1.399
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 32
+  },
+  {
+    "id": "8-1",
+    "worldIndex": 8,
+    "levelNumber": 1,
+    "world": "core-forge",
+    "name": "Ember Ring",
+    "subtitle": "Core Forge · Shrinking safe patches, molten hazards & chained flips",
+    "isFinale": false,
+    "seed": 80752,
+    "shellRadius": 23.2,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.75,
+      "baseY": 0.27,
+      "radius": 2,
+      "heatRadius": 3.79,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.513,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-8-1-1",
+        "orbitR": 8.37,
+        "angle": 0.289,
+        "angularSpeed": 0.68,
+        "radius": 0.85
+      },
+      {
+        "id": "rk-8-1-2",
+        "orbitR": 10.77,
+        "angle": 2.021,
+        "angularSpeed": -0.68,
+        "radius": 1.2
+      },
+      {
+        "id": "rk-8-1-3",
+        "orbitR": 9.2,
+        "angle": 3.671,
+        "angularSpeed": 0.68,
+        "radius": 1.27
+      },
+      {
+        "id": "rk-8-1-4",
+        "orbitR": 9.96,
+        "angle": 5.007,
+        "angularSpeed": -0.68,
+        "radius": 1.32
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-8-1",
+        "angle": 1.513,
+        "halfSpan": 0.34,
+        "kind": "safe",
+        "shrinkRate": 0.031
+      },
+      {
+        "id": "pt-hz-8-1-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-1-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-1-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-8-1-1",
+        "r": 21.85,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-8-1-2",
+        "r": 12.99,
+        "angle": 0.075
+      },
+      {
+        "id": "sd-8-1-3",
+        "r": 21.85,
+        "angle": 1.093
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 29
+  },
+  {
+    "id": "8-2",
+    "worldIndex": 8,
+    "levelNumber": 2,
+    "world": "core-forge",
+    "name": "Molten Slag",
+    "subtitle": "Core Forge · Shrinking safe patches, molten hazards & chained flips",
+    "isFinale": false,
+    "seed": 81485,
+    "shellRadius": 23.2,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.2,
+      "baseY": 0.51,
+      "radius": 2,
+      "heatRadius": 3.79,
+      "orbitAmpX": 0,
+      "orbitAmpY": 0,
+      "orbitSpeed": 0
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.335,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-8-2-1",
+        "orbitR": 11.16,
+        "angle": 0.415,
+        "angularSpeed": 0.68,
+        "radius": 1.01
+      },
+      {
+        "id": "rk-8-2-2",
+        "orbitR": 6.71,
+        "angle": 1.688,
+        "angularSpeed": -0.68,
+        "radius": 1.18
+      },
+      {
+        "id": "rk-8-2-3",
+        "orbitR": 13.8,
+        "angle": 3.611,
+        "angularSpeed": 0.68,
+        "radius": 1.2
+      },
+      {
+        "id": "rk-8-2-4",
+        "orbitR": 10.22,
+        "angle": 4.942,
+        "angularSpeed": -0.68,
+        "radius": 1.03
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-8-2",
+        "angle": 1.335,
+        "halfSpan": 0.34,
+        "kind": "safe",
+        "shrinkRate": 0.037
+      },
+      {
+        "id": "pt-hz-8-2-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-2-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-2-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-8-2-1",
+        "r": 21.85,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-8-2-2",
+        "r": 12.99,
+        "angle": 0.14
+      },
+      {
+        "id": "sd-8-2-3",
+        "r": 21.85,
+        "angle": 0.915
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 29
+  },
+  {
+    "id": "8-3",
+    "worldIndex": 8,
+    "levelNumber": 3,
+    "world": "core-forge",
+    "name": "Closing Anvil",
+    "subtitle": "Core Forge · Shrinking safe patches, molten hazards & chained flips",
+    "isFinale": false,
+    "seed": 82218,
+    "shellRadius": 23.2,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.76,
+      "baseY": 0.56,
+      "radius": 2,
+      "heatRadius": 3.79,
+      "orbitAmpX": 3.05,
+      "orbitAmpY": 2.15,
+      "orbitSpeed": 0.85
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.301,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-8-3-1",
+        "orbitR": 8.52,
+        "angle": 0.473,
+        "angularSpeed": 0.68,
+        "radius": 0.95
+      },
+      {
+        "id": "rk-8-3-2",
+        "orbitR": 18.32,
+        "angle": 1.758,
+        "angularSpeed": -0.68,
+        "radius": 1.23
+      },
+      {
+        "id": "rk-8-3-3",
+        "orbitR": 17.63,
+        "angle": 3.471,
+        "angularSpeed": 0.68,
+        "radius": 1.28
+      },
+      {
+        "id": "rk-8-3-4",
+        "orbitR": 7.87,
+        "angle": 4.878,
+        "angularSpeed": -0.68,
+        "radius": 1.35
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-8-3",
+        "angle": 1.301,
+        "halfSpan": 0.34,
+        "kind": "safe",
+        "shrinkRate": 0.043
+      },
+      {
+        "id": "pt-hz-8-3-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-3-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-3-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-8-3-1",
+        "r": 21.85,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-8-3-2",
+        "r": 12.99,
+        "angle": 0.228
+      },
+      {
+        "id": "sd-8-3-3",
+        "r": 21.85,
+        "angle": 0.881
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 29
+  },
+  {
+    "id": "8-4",
+    "worldIndex": 8,
+    "levelNumber": 4,
+    "world": "core-forge",
+    "name": "Furnace Chain",
+    "subtitle": "Core Forge · Shrinking safe patches, molten hazards & chained flips",
+    "isFinale": false,
+    "seed": 82951,
+    "shellRadius": 23.2,
+    "shellSpinSpeed": 0,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": 0.47,
+      "baseY": 0.22,
+      "radius": 2,
+      "heatRadius": 3.79,
+      "orbitAmpX": 3.4,
+      "orbitAmpY": 2.4,
+      "orbitSpeed": 0.95
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.742,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-8-4-1",
+        "orbitR": 13.39,
+        "angle": 0.311,
+        "angularSpeed": 0.68,
+        "radius": 1.31
+      },
+      {
+        "id": "rk-8-4-2",
+        "orbitR": 15.92,
+        "angle": 1.706,
+        "angularSpeed": -0.68,
+        "radius": 1.15
+      },
+      {
+        "id": "rk-8-4-3",
+        "orbitR": 18.77,
+        "angle": 2.777,
+        "angularSpeed": 0.68,
+        "radius": 1.25
+      },
+      {
+        "id": "rk-8-4-4",
+        "orbitR": 6.92,
+        "angle": 3.868,
+        "angularSpeed": -0.68,
+        "radius": 1.31
+      },
+      {
+        "id": "rk-8-4-5",
+        "orbitR": 8.21,
+        "angle": 5.558,
+        "angularSpeed": 0.68,
+        "radius": 1.26
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [],
+    "patches": [
+      {
+        "id": "pt-safe-8-4",
+        "angle": 1.742,
+        "halfSpan": 0.34,
+        "kind": "safe",
+        "shrinkRate": 0.049
+      },
+      {
+        "id": "pt-hz-8-4-1",
+        "angle": -0.25,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-4-2",
+        "angle": 0.4,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-4-3",
+        "angle": 2.792,
+        "halfSpan": 0.2,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-8-4-1",
+        "r": 21.85,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-8-4-2",
+        "r": 12.99,
+        "angle": 0.339
+      },
+      {
+        "id": "sd-8-4-3",
+        "r": 21.85,
+        "angle": 1.322
+      }
+    ],
+    "parFlips": 3,
+    "parTimeSec": 29
+  },
+  {
+    "id": "8-5",
+    "worldIndex": 8,
+    "levelNumber": 5,
+    "world": "core-forge",
+    "name": "The Hollow Core",
+    "subtitle": "Core Forge Finale · Shrinking safe patches, molten hazards & chained flips",
+    "isFinale": true,
+    "seed": 83684,
+    "shellRadius": 24.7,
+    "shellSpinSpeed": 0.1,
+    "surfaceFriction": 1,
+    "sun": {
+      "baseX": -0.12,
+      "baseY": -0.13,
+      "radius": 2.35,
+      "heatRadius": 4.14,
+      "orbitAmpX": 3.75,
+      "orbitAmpY": 2.65,
+      "orbitSpeed": 1.05
+    },
+    "startAngle": -1.571,
+    "exitAngle": 1.256,
+    "requiredSeeds": 0,
+    "rocks": [
+      {
+        "id": "rk-8-5-1",
+        "orbitR": 13.15,
+        "angle": 0.143,
+        "angularSpeed": 0.68,
+        "radius": 0.96
+      },
+      {
+        "id": "rk-8-5-2",
+        "orbitR": 11.47,
+        "angle": 1.407,
+        "angularSpeed": -0.68,
+        "radius": 0.9
+      },
+      {
+        "id": "rk-8-5-3",
+        "orbitR": 18.91,
+        "angle": 2.751,
+        "angularSpeed": 0.68,
+        "radius": 1.31
+      },
+      {
+        "id": "rk-8-5-4",
+        "orbitR": 7.96,
+        "angle": 4.358,
+        "angularSpeed": -0.68,
+        "radius": 1.04
+      },
+      {
+        "id": "rk-8-5-5",
+        "orbitR": 19.21,
+        "angle": 5.557,
+        "angularSpeed": 0.68,
+        "radius": 1.07
+      }
+    ],
+    "windZones": [],
+    "lowGravZones": [
+      {
+        "id": "lg-8-5-1",
+        "x": -2.18,
+        "y": 4.53,
+        "radius": 6.2,
+        "gravityScale": 0.46
+      }
+    ],
+    "patches": [
+      {
+        "id": "pt-safe-8-5",
+        "angle": 1.256,
+        "halfSpan": 0.34,
+        "kind": "safe",
+        "shrinkRate": 0.055
+      },
+      {
+        "id": "pt-hz-8-5-1",
+        "angle": -0.25,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-5-2",
+        "angle": 0.4,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      },
+      {
+        "id": "pt-hz-8-5-3",
+        "angle": 2.792,
+        "halfSpan": 0.26,
+        "kind": "lava"
+      }
+    ],
+    "seeds": [
+      {
+        "id": "sd-8-5-1",
+        "r": 23.35,
+        "angle": -1.091
+      },
+      {
+        "id": "sd-8-5-2",
+        "r": 13.83,
+        "angle": 0.141
+      },
+      {
+        "id": "sd-8-5-3",
+        "r": 23.35,
+        "angle": 0.836
+      }
+    ],
+    "parFlips": 4,
+    "parTimeSec": 34
+  }
+]

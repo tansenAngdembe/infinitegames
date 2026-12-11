@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { GAMES } from "@/data/games";
+import { WORLDS } from "@/lib/hollowOrbit/core";
 import { getSiteUrl } from "@/lib/seo";
 
 const LAST_MODIFIED = "2026-04-01";
@@ -38,6 +39,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.85,
     },
+    {
+      url: `${baseUrl}/games/hollow-orbit/how-to-play`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.75,
+    },
+    {
+      url: `${baseUrl}/games/hollow-orbit/worlds`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/games/hollow-orbit/daily-orbit`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    ...WORLDS.map((w) => ({
+      url: `${baseUrl}/games/hollow-orbit/worlds/${w.id}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.72,
+    })),
     {
       url: `${baseUrl}/games/flappy-multiplayer`,
       lastModified: LAST_MODIFIED,

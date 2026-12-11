@@ -18,7 +18,8 @@ export type GameSlug =
   | "flappy-game"
   | "echo-heist"
   | "shadow-puzzle"
-  | "halfsight";
+  | "halfsight"
+  | "hollow-orbit";
 
 export interface GameControl {
   input: string;

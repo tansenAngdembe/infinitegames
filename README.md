@@ -216,3 +216,19 @@ npx tsx scripts/test-echoheist-core.ts
   - **High:** 1.5× DPR, 1024px PCF shadows, PMREM IBL, volumetric lamp cones, subtle film grain, chromatic aberration on swap/damage, 90 dust motes.
   - **Ultra:** 2× DPR, 2048px PCF shadows, full Bloom + Grain + volumetric cones, 140 dust motes.
 - See [CREDITS.md](./CREDITS.md) for asset and library licenses.
+
+
+---
+
+## Hollow Orbit (3D Inside-Out Hollow Planet Game)
+
+- **Routes:** `/games/hollow-orbit`, `/games/hollow-orbit/how-to-play`, `/games/hollow-orbit/worlds`, `/games/hollow-orbit/worlds/[world]` (8 worlds), `/games/hollow-orbit/daily-orbit`.
+- **Feature Flag:** `NEXT_PUBLIC_ENABLE_HOLLOW_ORBIT` (defaults to enabled unless set to `"false"`).
+- **Architecture:**
+  - Pure 60 Hz deterministic vector simulation, gravity flipping, landing classification, ghost RLE tape, scoring, and bot solver in `src/lib/hollowOrbit/core/`.
+  - 40 Zod-validated JSON campaign levels (8 worlds × 5 levels) in `src/lib/hollowOrbit/levels/levels.json`, regenerated & solver-verified via `npx tsx scripts/generate-hollow-orbit-levels.ts`.
+  - Blender 5.3.0 headless character pipeline in `tools/blender/build_explorer.py` exporting `public/models/hollow-orbit/explorer.glb` (`2,132 tris`, `105.6 KB`), paired with the articulated PBR Explorer rig & Verlet scarf in `src/components/hollowOrbit/ExplorerCharacter3D.tsx`.
+  - Blender-style **Inspect Mode** (`I` key) with OrbitControls, Material/Clay/Wireframe toggles, Depth-of-Field slider, and PNG screenshot download.
+- **Tests:**
+  - Core + 40-level bot solver: `npx tsx scripts/test-hollow-orbit-core.ts`
+  - Playwright E2E smoke test: `npx tsx scripts/test-hollow-orbit-smoke.ts`

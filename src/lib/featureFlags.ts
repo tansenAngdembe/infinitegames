@@ -4,4 +4,5 @@
  */
 export const FEATURE_FLAGS = {
   echoHeist: process.env.NEXT_PUBLIC_ENABLE_ECHO_HEIST !== "false",
+  hollowOrbit: process.env.NEXT_PUBLIC_ENABLE_HOLLOW_ORBIT !== "false",
 } as const;

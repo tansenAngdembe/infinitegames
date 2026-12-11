@@ -701,5 +701,46 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "hollow-orbit":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Hollow Orbit inside-out hollow planet preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <radialGradient id="hoSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFF6C4" />
+              <stop offset="55%" stopColor="#FFD166" />
+              <stop offset="100%" stopColor="#FF7B29" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="#0E2224" />
+          {/* Hollow Planet Outer Rock & Lush Inner Ring */}
+          <circle cx="160" cy="90" r="82" fill="none" stroke="#3B312B" strokeWidth="14" />
+          <circle cx="160" cy="90" r="74" fill="none" stroke="#2D7A52" strokeWidth="9" />
+          {/* Central Glowing Sun + Heat Halo */}
+          <circle cx="160" cy="90" r="32" fill="url(#hoSun)" opacity="0.55" />
+          <circle cx="160" cy="90" r="15" fill="#FFD166" />
+          {/* Dotted Gravity Flip Arc */}
+          <path
+            d="M 160 156 Q 214 90 164 24"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.5"
+            strokeDasharray="5 5"
+          />
+          {/* Glowing Cyan Exit Gate on overhead curved shell */}
+          <circle cx="164" cy="24" r="9" fill="none" stroke="#22D3EE" strokeWidth="3.5" />
+          {/* Human Explorer standing on bottom inner curve */}
+          <g transform="translate(160, 152)">
+            <circle cx="0" cy="-10" r="4.5" fill="#DDA884" />
+            <rect x="-4" y="-5" width="8" height="9" rx="2" fill="#1E535E" />
+            <path d="M 3 -4 L 11 -2" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
   }
 }

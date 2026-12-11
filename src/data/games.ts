@@ -792,11 +792,81 @@ export const HALFSIGHT_GAME: GameMeta = {
   relatedSlugs: ["shadow-puzzle", "echo-heist", "flappy-game", "sliding-puzzle"],
 };
 
+export const HOLLOW_ORBIT_GAME: GameMeta = {
+  slug: "hollow-orbit",
+  title: "Hollow Orbit",
+  shortTitle: "Hollow Orbit",
+  tagline: "Run inside a hollow planet and flip gravity across the central sun.",
+  shortDescription:
+    "3D inside-out gravity-flip adventure across 8 themed hollow worlds and 40 levels. Collect seeds, dodge the core sun, and race your own Time Trial ghost.",
+  category: "Arcade",
+  tags: ["3D", "Gravity", "Platformer", "Daily", "Endless", "Solo"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "2–8 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#22D3EE",
+  seoTitle: "Play Hollow Orbit Free Online — 3D Inside-Out Hollow Planet Game",
+  seoDescription:
+    "Play Hollow Orbit free in your browser: flip gravity inside a 3D hollow planet across 8 worlds and 40 levels, Daily Orbit, Endless Descent, Time Trial ghosts, and Blender-style Inspect Mode.",
+  keywords: [
+    "hollow orbit game",
+    "hollow planet 3d browser game",
+    "gravity flip arcade game",
+    "free 3d web game no download",
+  ],
+  overview: [
+    "Hollow Orbit places you inside a vast hollow planet where the horizon curves dramatically upward overhead, revealing forests, villages, and ruins upside-down around a glowing miniature sun.",
+    "Press Space or tap to flip gravity, launching your explorer across the open core toward the opposite shell. Lightly steer mid-air using the live trajectory arc preview to dodge the sun's heat zone, drifting rocks, wind streams, and unsafe landing patches.",
+    "Master 8 unique worlds and 40 solver-verified levels—from Emerald Canopy and Frost Vault to Neon Ring and Core Forge—plus Daily Orbit, Endless Descent, Time Trial ghosts, and a Blender-style 3D Inspect Mode.",
+  ],
+  howToPlay: [
+    "Run along the curved inner surface with A / D or Left / Right arrow keys (or hold left/right buttons on mobile).",
+    "Press Space or tap Flip Gravity to lift off and soar across the hollow core toward the opposite side of the planet.",
+    "Watch the dotted trajectory arc and pulsing landing marker (green = safe, red = hazard) while steering lightly in mid-air.",
+    "Reach the glowing Exit Gate for 1 star, collect all 3 golden seeds for 2 stars, and finish within par flips and time for 3 stars.",
+  ],
+  controls: [
+    { input: "Space / Click / Tap", action: "Flip gravity across the core" },
+    { input: "A / D or ← / →", action: "Run on shell & steer mid-air" },
+    { input: "R", action: "Instant level retry" },
+    { input: "Esc / P", action: "Pause menu" },
+    { input: "I", action: "Toggle 3D Inspect Mode" },
+    { input: "M", action: "Mute / unmute audio" },
+  ],
+  tips: [
+    "Steer wide around the central sun's heat halo—if you hear the heat sizzle, curve outward immediately.",
+    "Every safe landing automatically updates your checkpoint, so don't hesitate to chain two clean flips instead of one risky leap.",
+    "In Neon Ring (World 5), aim slightly ahead of the Exit Gate since the entire hollow shell slowly rotates while you cross the core.",
+  ],
+  faq: [
+    {
+      question: "How many worlds and levels are in Hollow Orbit?",
+      answer:
+        "Hollow Orbit features 8 themed hollow worlds with 5 levels each (40 total campaign levels), plus Daily Orbit, Endless Descent, and Time Trial ghost races.",
+    },
+    {
+      question: "Does Hollow Orbit require an account or download?",
+      answer:
+        "No. Hollow Orbit runs 100% client-side in your browser and saves your stars, best times, compressed Time Trial ghosts, and accessibility settings automatically in LocalStorage.",
+    },
+    {
+      question: "What is Inspect Mode?",
+      answer:
+        "Press I (or click the Eye icon) to freeze the scene and freely orbit around your explorer or the hollow planet, switch between Material, Clay, and Wireframe shading, adjust depth of field, and download a PNG screenshot.",
+    },
+  ],
+  relatedSlugs: ["halfsight", "shadow-puzzle", "echo-heist", "flappy-game"],
+};
+
 const ALL_GAMES_LIST: GameMeta[] = [
   ...GAMES,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   SHADOW_PUZZLE_GAME,
   HALFSIGHT_GAME,
+  ...(FEATURE_FLAGS.hollowOrbit ? [HOLLOW_ORBIT_GAME] : []),
 ];
 
 // Replace exported GAMES binding with feature-flag-aware list while keeping GAMES_BY_SLUG exhaustive
@@ -806,10 +876,14 @@ if (FEATURE_FLAGS.echoHeist) {
 }
 GAMES.push(SHADOW_PUZZLE_GAME);
 GAMES.push(HALFSIGHT_GAME);
+if (FEATURE_FLAGS.hollowOrbit) {
+  GAMES.push(HOLLOW_ORBIT_GAME);
+}
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,
   ...(FEATURE_FLAGS.echoHeist ? [] : [ECHO_HEIST_GAME]),
+  ...(FEATURE_FLAGS.hollowOrbit ? [] : [HOLLOW_ORBIT_GAME]),
 ].reduce(
   (acc, game) => {
     acc[game.slug] = game;

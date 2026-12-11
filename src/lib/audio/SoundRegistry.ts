@@ -805,6 +805,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 80,
     maxConcurrent: 2,
   },
+  "hollow-orbit:uiClick": {
+    id: "hollow-orbit:uiClick",
+    group: "hollow-orbit",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -898,6 +907,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     mood: "Atmospheric Puzzle",
     src: musicSources("word-guess"),
     volume: 0.3,
+  },
+  "hollow-orbit": {
+    id: "hollow-orbit",
+    title: "Hollow Orbit Planetary Drone (Web Audio Synth)",
+    mood: "Exploration Gravity",
+    src: musicSources("word-guess"),
+    volume: 0.32,
   },
 };
 
