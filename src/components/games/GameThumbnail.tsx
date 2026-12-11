@@ -785,5 +785,55 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "last-spark":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Last Spark 3D chibi robot adventure preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <radialGradient id="lsCore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#67E8F9" />
+              <stop offset="55%" stopColor="#22D3EE" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#080D1A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="#080D1A" />
+          {/* Background Reactor Rings */}
+          <circle cx="228" cy="72" r="52" fill="url(#lsCore)" />
+          <circle cx="228" cy="72" r="34" fill="none" stroke="#38BDF8" strokeWidth="2.5" opacity="0.7" />
+          <circle cx="228" cy="72" r="22" fill="none" stroke="#C084FC" strokeWidth="2" opacity="0.8" />
+          <circle cx="228" cy="72" r="11" fill="#67E8F9" />
+          {/* Station Floor */}
+          <rect x="0" y="132" width="320" height="48" fill="#131D34" />
+          <ellipse cx="122" cy="144" rx="36" ry="8" fill="none" stroke="#38BDF8" strokeWidth="2" opacity="0.7" />
+          {/* Cute Chibi Robot SPARK */}
+          <g transform="translate(122, 102)">
+            {/* Antenna */}
+            <line x1="0" y1="-44" x2="0" y2="-56" stroke="#94A3B8" strokeWidth="2.5" />
+            <circle cx="0" cy="-58" r="4.5" fill="#67E8F9" />
+            {/* Oversized Rounded Head */}
+            <rect x="-26" y="-44" width="52" height="36" rx="16" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+            {/* Glossy Dark Visor */}
+            <rect x="-20" y="-37" width="40" height="22" rx="10" fill="#0B1324" />
+            {/* Glowing Cyan Eyes */}
+            <ellipse cx="-8" cy="-26" rx="4.5" ry="6" fill="#67E8F9" />
+            <ellipse cx="8" cy="-26" rx="4.5" ry="6" fill="#67E8F9" />
+            <circle cx="-9.5" cy="-28" r="1.5" fill="#FFFFFF" />
+            <circle cx="6.5" cy="-28" r="1.5" fill="#FFFFFF" />
+            {/* Compact Torso + Chest Core */}
+            <rect x="-15" y="-6" width="30" height="26" rx="9" fill="#E2E8F0" />
+            <circle cx="0" cy="7" r="6" fill="#22D3EE" stroke="#334155" strokeWidth="2" />
+            {/* Arms & Feet */}
+            <rect x="-23" y="-2" width="7" height="18" rx="3.5" fill="#CBD5E1" />
+            <rect x="16" y="-2" width="7" height="18" rx="3.5" fill="#CBD5E1" />
+            <rect x="-12" y="20" width="9" height="14" rx="4.5" fill="#94A3B8" />
+            <rect x="3" y="20" width="9" height="14" rx="4.5" fill="#94A3B8" />
+          </g>
+        </svg>
+      );
   }
 }

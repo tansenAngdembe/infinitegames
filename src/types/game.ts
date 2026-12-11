@@ -20,7 +20,8 @@ export type GameSlug =
   | "shadow-puzzle"
   | "halfsight"
   | "hollow-orbit"
-  | "lagstep";
+  | "lagstep"
+  | "last-spark";
 
 export interface GameControl {
   input: string;

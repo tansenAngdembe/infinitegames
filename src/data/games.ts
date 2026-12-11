@@ -929,7 +929,77 @@ export const LAGSTEP_GAME: GameMeta = {
   relatedSlugs: ["echo-heist", "halfsight", "shadow-puzzle", "hollow-orbit"],
 };
 
+export const LAST_SPARK_GAME: GameMeta = {
+  slug: "last-spark",
+  title: "Last Spark",
+  shortTitle: "Last Spark",
+  tagline: "Guide a cute chibi robot through an abandoned space station to reignite the Central Reactor.",
+  shortDescription:
+    "3D chibi puzzle-adventure across 5 themed station worlds and 10 handcrafted levels. Solve energy routing, pressure plates, batteries, mirrors, sequences, and power balancing.",
+  category: "Puzzle",
+  tags: ["3D", "Adventure", "Robot", "Physics", "Story", "Solo"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "10–25 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#38BDF8",
+  seoTitle: "Play Last Spark Free Online — 3D Chibi Robot Space Station Puzzle Adventure",
+  seoDescription:
+    "Play Last Spark free in your browser: control SPARK, a cute chibi maintenance robot with Rapier 3D physics, across 5 worlds, 10 handcrafted levels, and 6 electrical puzzle mechanics.",
+  keywords: [
+    "last spark game",
+    "3d robot puzzle adventure browser",
+    "chibi 3d web game",
+    "free online 3d puzzle game",
+  ],
+  overview: [
+    "Last Spark is a 3D sci-fi puzzle-adventure where you play as SPARK, a tiny chibi maintenance robot who awakens inside an abandoned, powerless space station.",
+    "Explore 5 distinct worlds—The Awakening, The Maintenance Wing, The Hydroponic Garden, The Research Lab, and The Core—across 10 handcrafted levels. Manage your internal battery with energy cells and charging docks while mastering 6 unique puzzle mechanics: Energy Routing, Heavy Crates & Pressure Plates, Portable Battery Placement, Solar Light Reflection, Sequence Switches, and Power Balancing.",
+    "Collect hidden Memory Fragments, Energy Crystals, Robot Badges, and Station Logs to uncover why the crew evacuated—and reignite the Central Reactor in the emotional finale.",
+  ],
+  howToPlay: [
+    "Move SPARK with WASD or Arrow Keys, drag the mouse (or swipe on mobile) to orbit the 3D camera, press Space to jump, and hold Shift to run.",
+    "Press E (or tap Use on mobile) near electrical junctions, heavy crates, portable batteries, solar mirrors, sequence switches, or power consoles to interact.",
+    "Keep an eye on your battery percentage—collect glowing Energy Cells or stand on blue Station Charging Docks to recharge.",
+    "Solve each sector's puzzle to turn the Exit Bulkhead green, then walk through to unlock the next level.",
+  ],
+  controls: [
+    { input: "WASD / Arrows", action: "Move SPARK" },
+    { input: "Mouse Drag / Swipe", action: "Rotate 3rd-person camera" },
+    { input: "Space", action: "Jump" },
+    { input: "E / Use Button", action: "Interact / Pick Up / Rotate" },
+    { input: "Shift", action: "Run (uses battery)" },
+    { input: "ESC", action: "Pause menu" },
+  ],
+  tips: [
+    "Never worry about getting soft-locked on battery: every sector has a Station Charging Dock that freely recharges SPARK to 100%.",
+    "Explore corners and elevated platforms to find pink Memory Fragments and Station Logs that unlock entries in your Collection archive.",
+    "In Level 10, align both reactor conduits and tune both Core Power consoles to 50 MW before approaching the Central Reactor.",
+  ],
+  faq: [
+    {
+      question: "How many worlds and levels are in Last Spark?",
+      answer:
+        "Last Spark features 5 visually distinct station worlds with 2 handcrafted levels each (10 total levels), 6 puzzle mechanics, 10 story collectibles, and an opening and ending cinematic.",
+    },
+    {
+      question: "Does Last Spark save my progress?",
+      answer:
+        "Yes! Unlocked levels, 1–3 star ratings, best times, battery efficiency, discovered collectibles, and audio/quality settings are automatically saved in LocalStorage.",
+    },
+    {
+      question: "Can I play Last Spark on mobile?",
+      answer:
+        "Yes! Mobile and tablet devices automatically display a responsive touch D-pad, Jump and Use buttons, and swipe-to-rotate camera controls.",
+    },
+  ],
+  relatedSlugs: ["lagstep", "shadow-puzzle", "hollow-orbit", "echo-heist"],
+};
+
 const TOP_SHOWCASE_GAMES: GameMeta[] = [
+  LAST_SPARK_GAME,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   LAGSTEP_GAME,
   SHADOW_PUZZLE_GAME,

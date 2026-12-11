@@ -868,6 +868,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 300,
     maxConcurrent: 1,
   },
+  "last-spark:uiClick": {
+    id: "last-spark:uiClick",
+    group: "last-spark",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -973,6 +982,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     id: "lagstep",
     title: "Lagstep Neo-Noir Vault",
     mood: "Neo-Noir Puzzle",
+    src: musicSources("word-guess"),
+    volume: 0.3,
+  },
+  "last-spark": {
+    id: "last-spark",
+    title: "Last Spark Station Ambience (Web Audio Synth)",
+    mood: "Atmospheric Sci-Fi",
     src: musicSources("word-guess"),
     volume: 0.3,
   },
