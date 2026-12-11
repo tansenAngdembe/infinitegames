@@ -8,6 +8,7 @@ import { useHollowOrbitStore } from "@/lib/hollowOrbit/store";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { CountdownOverlay } from "@/components/ui/GameFullscreenStage";
+import { WebGLGuard } from "@/components/ui/WebGLGuard";
 import {
   HollowOrbitScene,
   type HollowOrbitInputRef,
@@ -192,13 +193,17 @@ export default function HollowOrbitGame({
   }, [openModal, retryLevel, setScreen, updateSettings]);
 
   return (
+    <WebGLGuard gameTitle="Hollow Orbit">
     <div
       ref={containerRef}
+      onContextMenu={screen === "playing" ? (e) => e.preventDefault() : undefined}
       style={{ touchAction: "none" }}
       className={`relative w-full overflow-hidden rounded-xl border border-cyan-500/35 bg-[#070D1D] shadow-2xl ${
+        screen === "playing" ? "game-surface-lock" : ""
+      } ${
         isFullscreen
-          ? "fixed inset-0 z-50 h-screen w-screen rounded-none border-none"
-          : "aspect-[16/10] min-h-[480px] max-h-[80vh] sm:aspect-[16/9]"
+          ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none border-none"
+          : "aspect-[16/10] min-h-[min(420px,72dvh)] max-h-[82dvh] sm:aspect-[16/9]"
       }`}
     >
       <HollowOrbitScene
@@ -227,5 +232,6 @@ export default function HollowOrbitGame({
         />
       )}
     </div>
+    </WebGLGuard>
   );
 }

@@ -17,6 +17,8 @@ import { useHalfsightStore } from "@/lib/halfsight/store";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { CountdownOverlay } from "@/components/ui/GameFullscreenStage";
+import { TouchControlsLayer } from "@/components/ui/TouchControlsLayer";
+import { WebGLGuard } from "@/components/ui/WebGLGuard";
 import { HalfsightScene, type HalfsightInputRef } from "./HalfsightScene";
 import { HalfsightHUD } from "./HalfsightHUD";
 import { HalfsightLobby } from "./HalfsightLobby";
@@ -412,8 +414,10 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
     save.nickname.trim().length >= 2 ? save.nickname.trim() : "Explorer";
 
   return (
+    <WebGLGuard gameTitle="Halfsight">
     <div
       ref={containerRef}
+      onContextMenu={screen === "playing" ? (e) => e.preventDefault() : undefined}
       onPointerDown={(e) => {
         if (screen !== "playing") return;
         halfsightAudio.unlock();
@@ -440,9 +444,11 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
         draggingLookRef.current = false;
       }}
       className={`relative w-full overflow-hidden rounded-xl border border-sky-500/30 bg-[#080D1C] shadow-2xl ${
+        screen === "playing" ? "game-surface-lock" : ""
+      } ${
         isFullscreen
-          ? "fixed inset-0 z-50 h-screen w-screen rounded-none border-none"
-          : "aspect-[16/10] min-h-[480px] max-h-[80vh] sm:aspect-[16/9]"
+          ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none border-none"
+          : "aspect-[16/10] min-h-[min(420px,72dvh)] max-h-[82dvh] sm:aspect-[16/9]"
       }`}
     >
       <HalfsightScene
@@ -531,9 +537,51 @@ export default function HalfsightGame({ initialRoomCode = "" }: HalfsightGamePro
         />
       )}
 
+      {screen === "playing" && startCountdown === null && (
+        <TouchControlsLayer
+          onJoystickMove={({ x, y }) => {
+            inputRef.current.left = x < -0.25;
+            inputRef.current.right = x > 0.25;
+            inputRef.current.forward = y > 0.25;
+            inputRef.current.back = y < -0.25;
+            inputRef.current.sprint = Math.hypot(x, y) > 0.85;
+          }}
+          actions={[
+            ...(mode !== "coop" && mode !== "versus" && !level.lockedLens
+              ? [
+                  {
+                    id: "swap",
+                    label: "Lens",
+                    ariaLabel: "Swap Architect and Oracle lens",
+                    tone: "accent" as const,
+                    onPress: handleSwapLens,
+                  },
+                ]
+              : []),
+            {
+              id: "jump",
+              label: "Jump",
+              ariaLabel: "Jump",
+              tone: "primary",
+              onPress: () => {
+                inputRef.current.jumpQueued = true;
+              },
+            },
+            {
+              id: "ping",
+              label: "Ping",
+              ariaLabel: "Open Ping Wheel",
+              tone: "neutral",
+              onPress: () => setPingWheelOpen(true),
+            },
+          ]}
+        />
+      )}
+
       {startCountdown !== null && startCountdown > 0 && (
         <CountdownOverlay count={startCountdown} title={level.name} />
       )}
     </div>
+    </WebGLGuard>
   );
 }

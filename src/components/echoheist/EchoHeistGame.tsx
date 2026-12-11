@@ -15,6 +15,7 @@ import { useEchoHeistStore } from "@/lib/echoheist/store";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { CountdownOverlay } from "@/components/ui/GameFullscreenStage";
+import { WebGLGuard } from "@/components/ui/WebGLGuard";
 import { EchoHeistCanvas } from "./EchoHeistCanvas";
 import { EchoHeistOverlays } from "./EchoHeistOverlays";
 import { MobileTouchControls } from "./MobileTouchControls";
@@ -300,12 +301,16 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
   }, [handleRestartRun, setScreen, updateSettings]);
 
   return (
+    <WebGLGuard gameTitle="Echo Heist">
     <div
       ref={containerRef}
+      onContextMenu={screen === "playing" ? (e) => e.preventDefault() : undefined}
       className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-[#060B18] shadow-xl ${
+        screen === "playing" ? "game-surface-lock" : ""
+      } ${
         isFullscreen
-          ? "fixed inset-0 z-50 h-screen w-screen rounded-none border-none"
-          : "aspect-[16/10] min-h-[440px] max-h-[76vh] sm:aspect-[16/9]"
+          ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none border-none"
+          : "aspect-[16/10] min-h-[min(420px,72dvh)] max-h-[82dvh] sm:aspect-[16/9]"
       }`}
       style={{ touchAction: "none" }}
     >
@@ -342,5 +347,6 @@ export default function EchoHeistGame({ initialMode }: EchoHeistGameProps) {
         />
       )}
     </div>
+    </WebGLGuard>
   );
 }
