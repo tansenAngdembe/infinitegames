@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, Map as MapIcon, Users } from "lucide-react";
-import { MAP_METADATA } from "@/lib/lagstep/maps";
+import { ARENA_METADATA } from "@/lib/lagstep/maps";
 import { buildBreadcrumbJsonLd, getSiteUrl, SITE_NAME } from "@/lib/seo";
 
 const siteUrl = getSiteUrl();
@@ -61,7 +61,7 @@ export default function LagstepMapsPage() {
         </header>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {MAP_METADATA.map((map) => (
+          {ARENA_METADATA.map((map) => (
             <article
               key={map.id}
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"

@@ -23,19 +23,19 @@ export interface MultiplayerGameEntry {
 export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "lagstep-multiplayer",
-    title: "Lagstep Online (Race & Co-op)",
-    subtitle: "3D 2-Second Delay Vaults • 5 Unique Characters",
+    title: "Lagstep: Last Runner Standing",
+    subtitle: "2–4p Survival Competition • 3 Lives • 5 Unique Characters",
     description:
-      "Steer your glowing Orb while your Chibi Runner follows 2 seconds behind. Pick a unique character (Ember, Frost, Moss, Volt, or Shade) and compete in Race or team up in Co-op across 42×42–48×48 obstacle vaults.",
+      "Compete with 2–4 players in Last Runner Standing. Steer your glowing Orb while your Chibi Runner follows 2 seconds later—survive lasers, blades, and orb-triggered Trap Pads to escape first or be the last runner standing!",
     href: "/games/lagstep/multiplayer",
     thumbnailSlug: "lagstep",
     playersLabel: "2–4 Players Online",
-    modeTag: "Race · Co-op · Unique Characters",
+    modeTag: "Last Runner Standing · 3 Lives",
     status: "live-online",
     highlights: [
-      "Server-authoritative unique character locking (5 3D characters)",
-      "42×42–48×48 maps: lasers, blades, conveyors, plates & guard bots",
-      "Private 6-char rooms, Quick Match, 30 s reconnect & 3D podium",
+      "3 lives each, 2 s invulnerability, Sudden Death at 3:30 & Spectator mode",
+      "Server-authoritative unique character locking (Ember, Frost, Moss, Volt, Shade)",
+      "Single-mode-style isometric arenas with Trap Pads & Best of 1/3/5 series",
     ],
   },
   {

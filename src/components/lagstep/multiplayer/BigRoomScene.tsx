@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { getCharacterDefinition } from "@/lib/lagstep/characters";
-import type { LagstepBigMap } from "@/lib/lagstep/maps";
+import type { LagstepArena } from "@/lib/lagstep/maps";
 import {
   computeBladePosition,
   computeGuardPose,
@@ -20,19 +20,11 @@ import type {
 import { CharacterModel } from "@/components/chibi/CharacterModel";
 import type { ChibiAnimMode } from "@/components/chibi/types";
 
-export interface MapPingVisual {
-  id: string;
-  x: number;
-  z: number;
-  label: string;
-  color: string;
-  expiresAt: number;
-}
-
 interface BigRoomSceneProps {
-  map: LagstepBigMap;
+  arena: LagstepArena;
   intensity: HazardIntensity;
   myPlayerId: string;
+  spectatePlayerId: string | null;
   playersMeta: LagstepPublicPlayer[];
   snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
   clockOffsetMsRef: React.MutableRefObject<number>;
@@ -40,27 +32,47 @@ interface BigRoomSceneProps {
   zoomOutMap: boolean;
   colorblindMode: boolean;
   reducedMotion: boolean;
-  pings: MapPingVisual[];
 }
 
-function InstancedStaticVault({ map }: { map: LagstepBigMap }) {
-  const wallMeshRef = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  const halfW = map.width / 2;
-  const halfH = map.height / 2;
+/**
+ * Matches the exact single-player Lagstep room look:
+ * - Dark navy floor with glowing blue grid lines & slim raised rim
+ * - Two tall back walls (North & West) with lighter top trim; open front sides
+ * - Bevelled navy pillars & crates, trap pads, checkpoints, conveyors
+ */
+function SingleModeStyleArenaShell({
+  arena,
+  myPlayerId,
+  snapshotRef,
+}: {
+  arena: LagstepArena;
+  myPlayerId: string;
+  snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
+}) {
+  const halfW = arena.width / 2;
+  const halfH = arena.height / 2;
+  const wallHeight = 2.15;
+  const wallThick = 0.24;
+
+  const doorMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const doorLightRef = useRef<THREE.PointLight>(null);
+  const keyGroupRef = useRef<THREE.Group>(null);
+  const trapMatRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
 
   const gridLines = useMemo(() => {
     const pts: number[] = [];
-    for (let x = -halfW; x <= halfW; x += 2) {
-      pts.push(x, 0.015, -halfH, x, 0.015, halfH);
+    for (let x = 0; x <= arena.width; x++) {
+      const wx = x - halfW;
+      pts.push(wx, 0.015, -halfH, wx, 0.015, halfH);
     }
-    for (let z = -halfH; z <= halfH; z += 2) {
-      pts.push(-halfW, 0.015, z, halfW, 0.015, z);
+    for (let z = 0; z <= arena.height; z++) {
+      const wz = z - halfH;
+      pts.push(-halfW, 0.015, wz, halfW, 0.015, wz);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     return geo;
-  }, [halfW, halfH]);
+  }, [arena.width, arena.height, halfW, halfH]);
 
   useEffect(() => {
     return () => {
@@ -68,240 +80,341 @@ function InstancedStaticVault({ map }: { map: LagstepBigMap }) {
     };
   }, [gridLines]);
 
-  useEffect(() => {
-    const mesh = wallMeshRef.current;
-    if (!mesh) return;
-    map.walls.forEach((w, i) => {
-      const h = w.kind === "crate" ? 0.95 : w.kind === "pillar" ? 2.2 : 1.75;
-      dummy.position.set(w.x, h / 2, w.z);
-      dummy.scale.set(w.w, h, w.d);
-      dummy.rotation.set(0, 0, 0);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const snap = snapshotRef.current;
+    const me = snap?.players.find((p) => p.id === myPlayerId);
+    const hasKey = Boolean(me?.hasKey);
+
+    // Door glows GREEN for a player holding their key, RED otherwise!
+    if (doorMatRef.current) {
+      doorMatRef.current.color.set(hasKey ? "#22D39A" : "#EF4444");
+      doorMatRef.current.emissive.set(hasKey ? "#22D39A" : "#EF4444");
+      doorMatRef.current.emissiveIntensity = hasKey ? 1.9 : 1.3;
+    }
+    if (doorLightRef.current) {
+      doorLightRef.current.color.set(hasKey ? "#22D39A" : "#EF4444");
+    }
+
+    // Per-player floating gold key (only visible while YOU haven't picked it up)
+    if (keyGroupRef.current) {
+      keyGroupRef.current.visible = !hasKey;
+      keyGroupRef.current.position.y = 0.45 + Math.sin(t * 3.2) * 0.09;
+      keyGroupRef.current.rotation.y = t * 2.2;
+    }
+
+    // Trap pad emissive feedback
+    arena.trapPads.forEach((tp, idx) => {
+      const mat = trapMatRefs.current[idx];
+      const rt = snap?.trapPads.find((item) => item.id === tp.id);
+      if (!mat) return;
+      if (rt && rt.activeSec > 0) {
+        mat.color.set("#F43F5E");
+        mat.emissive.set("#F43F5E");
+        mat.emissiveIntensity = 2.6;
+      } else if (rt && rt.cooldownSec > 0) {
+        mat.color.set("#475569");
+        mat.emissive.set("#334155");
+        mat.emissiveIntensity = 0.25;
+      } else {
+        const col = tp.boostKind === "laser" ? "#FB7185" : "#F59E0B";
+        mat.color.set(col);
+        mat.emissive.set(col);
+        mat.emissiveIntensity = 1.0 + Math.sin(t * 4 + idx) * 0.25;
+      }
     });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [map.walls, dummy]);
+  });
 
   return (
     <group>
-      {/* Main Floor */}
-      <mesh position={[0, -0.2, 0]} receiveShadow>
-        <boxGeometry args={[map.width, 0.4, map.height]} />
-        <meshStandardMaterial color="#11172A" roughness={0.85} metalness={0.15} />
+      {/* Main Dark Navy Floor Slab */}
+      <mesh position={[0, -0.18, 0]} receiveShadow>
+        <boxGeometry args={[arena.width + 0.08, 0.36, arena.height + 0.08]} />
+        <meshStandardMaterial color="#141A2E" roughness={0.82} metalness={0.18} />
       </mesh>
 
+      {/* Thin Glowing Blue Grid Lines */}
       <lineSegments geometry={gridLines}>
-        <lineBasicMaterial color="#1F2B4A" transparent opacity={0.75} />
+        <lineBasicMaterial color="#253152" transparent opacity={0.9} />
       </lineSegments>
 
-      {/* Perimeter Borders */}
-      <mesh position={[0, 1.0, -halfH - 0.3]}>
-        <boxGeometry args={[map.width + 0.6, 2.0, 0.6]} />
-        <meshStandardMaterial color="#1B243D" roughness={0.78} />
+      {/* Two Tall Back Walls (North & West) with Lighter Top Edges — Front Open */}
+      <mesh position={[0, wallHeight / 2 - 0.04, -halfH - wallThick / 2]} receiveShadow>
+        <boxGeometry args={[arena.width + wallThick * 2, wallHeight, wallThick]} />
+        <meshStandardMaterial color="#1C243D" roughness={0.75} metalness={0.22} />
       </mesh>
-      <mesh position={[0, 1.0, halfH + 0.3]}>
-        <boxGeometry args={[map.width + 0.6, 2.0, 0.6]} />
-        <meshStandardMaterial color="#1B243D" roughness={0.78} />
-      </mesh>
-      <mesh position={[-halfW - 0.3, 1.0, 0]}>
-        <boxGeometry args={[0.6, 2.0, map.height]} />
-        <meshStandardMaterial color="#182038" roughness={0.78} />
-      </mesh>
-      <mesh position={[halfW + 0.3, 1.0, 0]}>
-        <boxGeometry args={[0.6, 2.0, map.height]} />
-        <meshStandardMaterial color="#182038" roughness={0.78} />
+      <mesh position={[0, wallHeight - 0.02, -halfH - wallThick / 2]}>
+        <boxGeometry args={[arena.width + wallThick * 2 + 0.02, 0.06, wallThick + 0.04]} />
+        <meshStandardMaterial color="#2E3B61" roughness={0.5} metalness={0.4} />
       </mesh>
 
-      {/* Instanced Walls, Pillars & Crates (1 draw call!) */}
-      {map.walls.length > 0 && (
-        <instancedMesh ref={wallMeshRef} args={[undefined, undefined, map.walls.length]}>
-          <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color="#232E4D" roughness={0.7} metalness={0.25} />
-        </instancedMesh>
+      <mesh position={[-halfW - wallThick / 2, wallHeight / 2 - 0.04, 0]} receiveShadow>
+        <boxGeometry args={[wallThick, wallHeight, arena.height]} />
+        <meshStandardMaterial color="#182038" roughness={0.78} metalness={0.2} />
+      </mesh>
+      <mesh position={[-halfW - wallThick / 2, wallHeight - 0.02, 0]}>
+        <boxGeometry args={[wallThick + 0.04, 0.06, arena.height + 0.02]} />
+        <meshStandardMaterial color="#29365A" roughness={0.5} metalness={0.4} />
+      </mesh>
+
+      {/* Soft Blue Glow on Left Wall (matching single-player room) */}
+      <pointLight position={[-halfW + 0.6, 1.4, 0]} color="#38BDF8" intensity={1.6} distance={7} decay={2} />
+
+      {/* Bevelled Navy Pillars & Crates */}
+      {arena.walls.map((w) =>
+        w.kind === "crate" ? (
+          <group key={w.id} position={[w.x, 0, w.z]}>
+            <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+              <boxGeometry args={[w.w, 0.84, w.d]} />
+              <meshStandardMaterial color="#232E4D" roughness={0.7} metalness={0.28} />
+            </mesh>
+            <mesh position={[0, 0.68, 0]}>
+              <boxGeometry args={[w.w + 0.04, 0.09, w.d + 0.04]} />
+              <meshStandardMaterial color="#33426B" roughness={0.5} metalness={0.45} />
+            </mesh>
+          </group>
+        ) : (
+          <group key={w.id} position={[w.x, 0, w.z]}>
+            <mesh position={[0, 0.95, 0]} castShadow receiveShadow>
+              <boxGeometry args={[w.w * 0.82, 1.9, w.d * 0.82]} />
+              <meshStandardMaterial color="#1E2845" roughness={0.72} metalness={0.25} />
+            </mesh>
+            <mesh position={[0, 1.92, 0]}>
+              <boxGeometry args={[w.w, 0.14, w.d]} />
+              <meshStandardMaterial color="#32416B" roughness={0.5} metalness={0.4} />
+            </mesh>
+          </group>
+        )
       )}
 
-      {/* Conveyors */}
-      {map.conveyors.map((cv) => (
-        <mesh key={cv.id} position={[cv.x, 0.03, cv.z]}>
-          <boxGeometry args={[cv.w, 0.05, cv.d]} />
-          <meshStandardMaterial color="#1E3A5F" emissive="#0284C7" emissiveIntensity={0.25} roughness={0.5} />
+      {/* 4 Symmetric Spawn Pads */}
+      {arena.spawns.map((sp, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[sp.x, 0.02, sp.z]}>
+          <ringGeometry args={[0.38, 0.5, 20]} />
+          <meshBasicMaterial color="#38BDF8" transparent opacity={0.35} />
         </mesh>
-      ))}
-
-      {/* Floor Patches (Slow / Slippery) */}
-      {map.floorPatches.map((fp) => (
-        <mesh key={fp.id} position={[fp.x, 0.025, fp.z]}>
-          <boxGeometry args={[fp.w, 0.03, fp.d]} />
-          <meshStandardMaterial
-            color={fp.kind === "slippery" ? "#38BDF8" : "#A855F7"}
-            transparent
-            opacity={0.24}
-            roughness={fp.kind === "slippery" ? 0.1 : 0.9}
-          />
-        </mesh>
-      ))}
-
-      {/* Teleporter Pairs */}
-      {map.teleporters.map((tp) => (
-        <group key={tp.id}>
-          {[
-            [tp.ax, tp.az],
-            [tp.bx, tp.bz],
-          ].map(([tx, tz], idx) => (
-            <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[tx, 0.04, tz]}>
-              <ringGeometry args={[0.55, 0.88, 24]} />
-              <meshBasicMaterial color={tp.color} transparent opacity={0.85} />
-            </mesh>
-          ))}
-        </group>
       ))}
 
       {/* Checkpoints */}
-      {map.checkpoints.map((cp) => (
-        <mesh key={cp.id} rotation={[-Math.PI / 2, 0, 0]} position={[cp.x, 0.03, cp.z]}>
-          <ringGeometry args={[cp.radius - 0.14, cp.radius, 28]} />
-          <meshBasicMaterial color="#10B981" transparent opacity={0.35} />
+      {arena.checkpoints.map((cp) => (
+        <mesh key={cp.id} rotation={[-Math.PI / 2, 0, 0]} position={[cp.x, 0.022, cp.z]}>
+          <ringGeometry args={[cp.radius - 0.1, cp.radius, 24]} />
+          <meshBasicMaterial color="#10B981" transparent opacity={0.4} />
         </mesh>
       ))}
 
-      {/* Exit Portal */}
-      <group position={[map.exit.x, 0.95, map.exit.z]}>
+      {/* Conveyors */}
+      {arena.conveyors.map((cv) => (
+        <mesh key={cv.id} position={[cv.x, 0.025, cv.z]}>
+          <boxGeometry args={[cv.w, 0.04, cv.d]} />
+          <meshStandardMaterial color="#1E3A5F" emissive="#0284C7" emissiveIntensity={0.3} roughness={0.5} />
+        </mesh>
+      ))}
+
+      {/* Orb-Triggered Trap Pads */}
+      {arena.trapPads.map((tp, idx) => (
+        <group key={tp.id} position={[tp.x, 0.03, tp.z]}>
+          <mesh>
+            <cylinderGeometry args={[tp.radius, tp.radius * 1.08, 0.06, 20]} />
+            <meshStandardMaterial
+              ref={(el) => {
+                trapMatRefs.current[idx] = el;
+              }}
+              color="#FB7185"
+              emissive="#FB7185"
+              emissiveIntensity={1.1}
+              toneMapped={false}
+            />
+          </mesh>
+          <Html position={[0, 0.35, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
+            <span className="whitespace-nowrap rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
+              TRAP
+            </span>
+          </Html>
+        </group>
+      ))}
+
+      {/* Shared Exit Door on North/Right Wall (Red when locked for you, Green when you hold Key!) */}
+      <group position={[arena.exit.x, 0.92, -halfH + 0.03]}>
         <mesh>
-          <boxGeometry args={[2.6, 1.9, 0.25]} />
+          <boxGeometry args={[1.35, 1.55, 0.14]} />
+          <meshStandardMaterial color="#2B3D5E" roughness={0.45} metalness={0.5} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]}>
+          <boxGeometry args={[1.1, 1.3, 0.08]} />
           <meshStandardMaterial
-            color="#22D39A"
-            emissive="#22D39A"
-            emissiveIntensity={1.6}
+            ref={doorMatRef}
+            color="#EF4444"
+            emissive="#EF4444"
+            emissiveIntensity={1.4}
             toneMapped={false}
           />
         </mesh>
-        <Html position={[0, 1.45, 0]} center distanceFactor={24} style={{ pointerEvents: "none" }}>
-          <span className="rounded bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-950">
-            Exit
-          </span>
-        </Html>
+        <pointLight ref={doorLightRef} position={[0, 0, 0.65]} intensity={2.2} distance={4.8} decay={2} />
+      </group>
+
+      {/* Per-Player Floating Gold Key Ring */}
+      <group ref={keyGroupRef} position={[arena.keyPos.x, 0.45, arena.keyPos.z]}>
+        <mesh position={[-0.14, 0, 0]}>
+          <torusGeometry args={[0.14, 0.045, 10, 20]} />
+          <meshStandardMaterial color="#FACC15" emissive="#EAB308" emissiveIntensity={1.2} metalness={0.8} roughness={0.2} />
+        </mesh>
+        <mesh position={[0.1, 0, 0]}>
+          <boxGeometry args={[0.3, 0.065, 0.05]} />
+          <meshStandardMaterial color="#FACC15" emissive="#EAB308" emissiveIntensity={1.2} metalness={0.8} roughness={0.2} />
+        </mesh>
+        <pointLight color="#FACC15" intensity={2.0} distance={3.8} decay={2} />
       </group>
     </group>
   );
 }
 
-function DynamicHazardsLayer({
-  map,
+function ArenaHazardsLayer({
+  arena,
   intensity,
   snapshotRef,
   clockOffsetMsRef,
   matchStartedAtMs,
 }: {
-  map: LagstepBigMap;
+  arena: LagstepArena;
   intensity: HazardIntensity;
   snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
   clockOffsetMsRef: React.MutableRefObject<number>;
   matchStartedAtMs: number | null;
 }) {
-  const laserRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const activeBeamRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const offDashRefs = useRef<Array<THREE.Group | null>>([]);
   const bladeRefs = useRef<Array<THREE.Group | null>>([]);
   const movingWallRefs = useRef<Array<THREE.Mesh | null>>([]);
   const guardRefs = useRef<Array<THREE.Group | null>>([]);
-  const doorRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const plateRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
-  const keyRefs = useRef<Array<THREE.Group | null>>([]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const snap = snapshotRef.current;
-    // Synchronized deterministic match clock!
     const t =
       snap?.matchElapsedSec ??
       (matchStartedAtMs
         ? Math.max(0, (Date.now() + clockOffsetMsRef.current - matchStartedAtMs) / 1000)
         : 0);
+    const suddenDeath = Boolean(snap?.suddenDeath);
+    const laserBoost = Boolean(
+      snap?.trapPads.some((tp) => {
+        const def = arena.trapPads.find((d) => d.id === tp.id);
+        return def?.boostKind === "laser" && tp.activeSec > 0;
+      })
+    );
+    const bladeBoost = Boolean(
+      snap?.trapPads.some((tp) => {
+        const def = arena.trapPads.find((d) => d.id === tp.id);
+        return def?.boostKind === "blade" && tp.activeSec > 0;
+      })
+    );
 
-    // 1. Lasers
-    map.lasers.forEach((l, i) => {
-      const m = laserRefs.current[i];
-      if (!m) return;
-      const seg = computeLaserSegment(l, t, intensity);
-      m.visible = seg.active;
-      const mx = (seg.x1 + seg.x2) / 2;
-      const mz = (seg.z1 + seg.z2) / 2;
-      const len = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
-      const angle = Math.atan2(seg.x2 - seg.x1, seg.z2 - seg.z1);
-      m.position.set(mx, 0.52, mz);
-      m.rotation.set(Math.PI / 2, 0, -angle);
-      m.scale.set(1, Math.max(0.1, len), 1);
-    });
-
-    // 2. Blades
-    map.blades.forEach((b, i) => {
-      const g = bladeRefs.current[i];
-      if (!g) return;
-      const pos = computeBladePosition(b, t, intensity);
-      g.position.set(pos.x, 0.08, pos.z);
-      g.rotation.y += Math.min(delta, 0.05) * 7.5;
-    });
-
-    // 3. Moving Walls
-    map.movingWalls.forEach((mw, i) => {
-      const m = movingWallRefs.current[i];
-      if (!m) return;
-      const pos = computeMovingWallPosition(mw, t, intensity);
-      m.position.set(pos.x, 0.85, pos.z);
-    });
-
-    // 4. Patrol Guard Robots
-    map.guards.forEach((g, i) => {
-      const grp = guardRefs.current[i];
-      if (!grp) return;
-      const pose = computeGuardPose(g, t, intensity);
-      grp.position.set(pose.x, 0.05, pose.z);
-      grp.rotation.y = pose.yaw;
-    });
-
-    // 5. Pressure Plates & Linked Doors
-    const pressed = new Set(snap?.platesPressed ?? []);
-    map.plates.forEach((pl, i) => {
-      const mat = plateRefs.current[i];
-      if (mat) {
-        mat.emissiveIntensity = pressed.has(pl.id) ? 2.2 : 0.35;
+    arena.lasers.forEach((l, i) => {
+      const seg = computeLaserSegment(l, t, intensity, suddenDeath, laserBoost);
+      const beam = activeBeamRefs.current[i];
+      const dash = offDashRefs.current[i];
+      if (beam) {
+        beam.visible = seg.active;
+        const mx = (seg.x1 + seg.x2) / 2;
+        const mz = (seg.z1 + seg.z2) / 2;
+        const len = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
+        const angle = Math.atan2(seg.x2 - seg.x1, seg.z2 - seg.z1);
+        beam.position.set(mx, 0.48, mz);
+        beam.rotation.set(Math.PI / 2, 0, -angle);
+        beam.scale.set(1, Math.max(0.1, len), 1);
+      }
+      if (dash) {
+        dash.visible = !seg.active;
       }
     });
-    map.linkedDoors.forEach((door, i) => {
-      const m = doorRefs.current[i];
-      if (!m) return;
-      const isOpen = door.requiredPlateIds.some((pid) => pressed.has(pid));
-      m.position.y = isOpen ? -0.9 : 0.9;
+
+    arena.blades.forEach((b, i) => {
+      const g = bladeRefs.current[i];
+      if (!g) return;
+      const pos = computeBladePosition(b, t, intensity, suddenDeath, bladeBoost);
+      g.position.set(pos.x, 0.06, pos.z);
+      g.rotation.y += Math.min(delta, 0.05) * (bladeBoost ? 13 : 7.5);
     });
 
-    // 6. Keys
-    const sharedKeys = new Set(snap?.sharedKeys ?? []);
-    map.keys.forEach((k, i) => {
-      const g = keyRefs.current[i];
-      if (!g) return;
-      g.visible = !sharedKeys.has(k.id);
-      g.position.y = 0.5 + Math.sin(state.clock.elapsedTime * 3 + i) * 0.1;
-      g.rotation.y = state.clock.elapsedTime * 2.0;
+    arena.movingWalls.forEach((mw, i) => {
+      const m = movingWallRefs.current[i];
+      if (!m) return;
+      const pos = computeMovingWallPosition(mw, t, intensity, suddenDeath);
+      m.position.set(pos.x, 0.72, pos.z);
+    });
+
+    arena.guards.forEach((g, i) => {
+      const grp = guardRefs.current[i];
+      if (!grp) return;
+      const pose = computeGuardPose(g, t, intensity, suddenDeath);
+      grp.position.set(pose.x, 0.05, pose.z);
+      grp.rotation.y = pose.yaw;
     });
   });
 
   return (
     <>
-      {map.lasers.map((l, i) => (
-        <mesh
-          key={l.id}
-          ref={(el) => {
-            laserRefs.current[i] = el;
-          }}
-        >
-          <cylinderGeometry args={[0.055, 0.055, 1, 8]} />
-          <meshStandardMaterial
-            color="#FF3B4E"
-            emissive="#FF2E44"
-            emissiveIntensity={3.5}
-            toneMapped={false}
-          />
-        </mesh>
-      ))}
+      {arena.lasers.map((l, i) => {
+        const mx = (l.x1 + l.x2) / 2;
+        const mz = (l.z1 + l.z2) / 2;
+        const len = Math.hypot(l.x2 - l.x1, l.z2 - l.z1);
+        const angle = Math.atan2(l.x2 - l.x1, l.z2 - l.z1);
+        const dashCount = Math.max(5, Math.floor(len * 2.2));
+        return (
+          <group key={l.id}>
+            {/* Dark Emitter Posts with Glowing Pink Tips */}
+            {[
+              [l.x1, l.z1],
+              [l.x2, l.z2],
+            ].map(([px, pz], idx) => (
+              <group key={idx} position={[px, 0, pz]}>
+                <mesh position={[0, 0.28, 0]}>
+                  <cylinderGeometry args={[0.065, 0.08, 0.56, 12]} />
+                  <meshStandardMaterial color="#3B4763" roughness={0.5} metalness={0.5} />
+                </mesh>
+                <mesh position={[0, 0.58, 0]}>
+                  <sphereGeometry args={[0.075, 12, 12]} />
+                  <meshStandardMaterial color="#FB7185" emissive="#FF3B6B" emissiveIntensity={2.5} toneMapped={false} />
+                </mesh>
+              </group>
+            ))}
 
-      {map.blades.map((b, i) => (
+            {/* Active Red Beam */}
+            <mesh
+              ref={(el) => {
+                activeBeamRefs.current[i] = el;
+              }}
+            >
+              <cylinderGeometry args={[0.042, 0.042, 1, 10]} />
+              <meshStandardMaterial color="#FF4D5E" emissive="#FF2E44" emissiveIntensity={3.6} toneMapped={false} />
+            </mesh>
+
+            {/* Dim Dashed Line When Off */}
+            <group
+              ref={(el) => {
+                offDashRefs.current[i] = el;
+              }}
+              position={[mx, 0.34, mz]}
+              rotation={[0, angle, 0]}
+            >
+              {Array.from({ length: dashCount }).map((_, dIdx) => {
+                const frac = (dIdx + 0.5) / dashCount - 0.5;
+                return (
+                  <mesh key={dIdx} position={[0, 0, frac * len]}>
+                    <boxGeometry args={[0.032, 0.02, (len / dashCount) * 0.45]} />
+                    <meshBasicMaterial color="#FB7185" transparent opacity={0.35} />
+                  </mesh>
+                );
+              })}
+            </group>
+
+            <pointLight position={[mx, 0.65, mz]} color="#FF3B4E" intensity={1.8} distance={4.5} decay={2} />
+          </group>
+        );
+      })}
+
+      {/* Pale Metal Gear-Like Spinning Blades */}
+      {arena.blades.map((b, i) => (
         <group
           key={b.id}
           ref={(el) => {
@@ -309,93 +422,57 @@ function DynamicHazardsLayer({
           }}
         >
           <mesh>
-            <cylinderGeometry args={[0.56, 0.56, 0.08, 18]} />
-            <meshStandardMaterial color="#CBD5E1" metalness={0.8} roughness={0.25} />
+            <cylinderGeometry args={[0.45, 0.45, 0.06, 22]} />
+            <meshStandardMaterial color="#CBD5E1" metalness={0.82} roughness={0.26} />
           </mesh>
-          <mesh position={[0, 0.05, 0]}>
-            <cylinderGeometry args={[0.16, 0.16, 0.1, 12]} />
+          {[0, 1, 2, 3, 4, 5].map((tIdx) => {
+            const a = (tIdx * Math.PI) / 3;
+            return (
+              <mesh
+                key={tIdx}
+                position={[Math.cos(a) * 0.46, 0, Math.sin(a) * 0.46]}
+                rotation={[0, -a + 0.35, 0]}
+              >
+                <boxGeometry args={[0.2, 0.05, 0.09]} />
+                <meshStandardMaterial color="#94A3B8" metalness={0.85} roughness={0.28} />
+              </mesh>
+            );
+          })}
+          <mesh position={[0, 0.04, 0]}>
+            <cylinderGeometry args={[0.14, 0.14, 0.08, 14]} />
             <meshStandardMaterial color="#1E293B" />
           </mesh>
         </group>
       ))}
 
-      {map.movingWalls.map((mw, i) => (
+      {/* Moving Sliding Walls */}
+      {arena.movingWalls.map((mw, i) => (
         <mesh
           key={mw.id}
           ref={(el) => {
             movingWallRefs.current[i] = el;
           }}
         >
-          <boxGeometry args={[mw.w, 1.7, mw.d]} />
-          <meshStandardMaterial color="#334155" emissive="#F97316" emissiveIntensity={0.22} roughness={0.55} />
+          <boxGeometry args={[mw.w, 1.44, mw.d]} />
+          <meshStandardMaterial color="#334155" emissive="#F97316" emissiveIntensity={0.28} roughness={0.5} />
         </mesh>
       ))}
 
-      {map.guards.map((g, i) => (
+      {/* Patrol Guard Robots */}
+      {arena.guards.map((g, i) => (
         <group
           key={g.id}
           ref={(el) => {
             guardRefs.current[i] = el;
           }}
         >
-          {/* Robot Chassis */}
-          <mesh position={[0, 0.55, 0]}>
-            <cylinderGeometry args={[0.32, 0.38, 0.95, 12]} />
-            <meshStandardMaterial color="#334155" metalness={0.6} roughness={0.35} />
+          <mesh position={[0, 0.45, 0]}>
+            <cylinderGeometry args={[0.28, 0.34, 0.85, 14]} />
+            <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.35} />
           </mesh>
-          <mesh position={[0, 0.88, 0.25]}>
-            <boxGeometry args={[0.32, 0.12, 0.12]} />
-            <meshStandardMaterial color="#EF4444" emissive="#EF4444" emissiveIntensity={2.6} toneMapped={false} />
-          </mesh>
-          {/* Vision Cone */}
-          <mesh
-            position={[0, 0.06, g.visionRange * 0.5]}
-            rotation={[-Math.PI / 2, 0, 0]}
-          >
-            <coneGeometry args={[Math.tan(g.visionHalfAngle) * g.visionRange, g.visionRange, 16, 1, true]} />
-            <meshBasicMaterial color="#EF4444" transparent opacity={0.18} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
-
-      {map.plates.map((pl, i) => (
-        <mesh key={pl.id} position={[pl.x, 0.04, pl.z]}>
-          <cylinderGeometry args={[pl.radius, pl.radius, 0.06, 20]} />
-          <meshStandardMaterial
-            ref={(el) => {
-              plateRefs.current[i] = el;
-            }}
-            color={pl.color}
-            emissive={pl.color}
-            emissiveIntensity={0.4}
-          />
-        </mesh>
-      ))}
-
-      {map.linkedDoors.map((d, i) => (
-        <mesh
-          key={d.id}
-          ref={(el) => {
-            doorRefs.current[i] = el;
-          }}
-          position={[d.x, 0.9, d.z]}
-        >
-          <boxGeometry args={[d.w, 1.8, d.d]} />
-          <meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={0.55} transparent opacity={0.82} />
-        </mesh>
-      ))}
-
-      {map.keys.map((k, i) => (
-        <group
-          key={k.id}
-          ref={(el) => {
-            keyRefs.current[i] = el;
-          }}
-          position={[k.x, 0.5, k.z]}
-        >
-          <mesh>
-            <torusGeometry args={[0.22, 0.07, 10, 18]} />
-            <meshStandardMaterial color={k.color} emissive={k.color} emissiveIntensity={1.4} toneMapped={false} />
+          <mesh position={[0, 0.72, 0.22]}>
+            <boxGeometry args={[0.28, 0.1, 0.1]} />
+            <meshStandardMaterial color="#EF4444" emissive="#EF4444" emissiveIntensity={2.8} toneMapped={false} />
           </mesh>
         </group>
       ))}
@@ -403,29 +480,46 @@ function DynamicHazardsLayer({
   );
 }
 
-function RemoteOrLocalPlayerActor({
+function ArenaPlayerActor({
   playerMeta,
+  isLocal,
   snapshotRef,
   colorblindMode,
 }: {
   playerMeta: LagstepPublicPlayer;
+  isLocal: boolean;
   snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
   colorblindMode: boolean;
 }) {
   const charDef = getCharacterDefinition(playerMeta.characterId);
   const accent = colorblindMode ? charDef.colorblindAccent : charDef.accentColor;
 
+  const rootRef = useRef<THREE.Group>(null);
   const orbRef = useRef<THREE.Group>(null);
   const runnerRef = useRef<THREE.Group>(null);
-  const linkLineRef = useRef<THREE.Mesh>(null);
-  const animModeRef = useRef<ChibiAnimMode>("Idle");
+  const linkRef = useRef<THREE.Mesh>(null);
+  const animModeRef = useRef<ChibiAnimMode>("ShyIdle");
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const snap = snapshotRef.current;
     const p = snap?.players.find((sp) => sp.id === playerMeta.playerId);
-    if (!p) return;
+    if (!p || !rootRef.current) return;
 
-    const lerp = Math.min(1, delta * 14);
+    // Fade out completely once eliminated (after brief fall)
+    if (p.status === "eliminated") {
+      animModeRef.current = "Hit_Blade";
+      rootRef.current.visible = false;
+      return;
+    }
+    rootRef.current.visible = true;
+
+    // Blinking invulnerability feedback
+    const blinkHide = p.invulnSec > 0 && Math.floor(state.clock.elapsedTime * 14) % 2 === 0;
+    if (runnerRef.current) {
+      runnerRef.current.visible = !blinkHide;
+    }
+
+    const lerp = Math.min(1, delta * 15);
     animModeRef.current = p.anim === "Idle" ? "ShyIdle" : p.anim;
 
     if (orbRef.current) {
@@ -437,16 +531,16 @@ function RemoteOrLocalPlayerActor({
       runnerRef.current.position.z = THREE.MathUtils.lerp(runnerRef.current.position.z, p.rz, lerp);
       runnerRef.current.rotation.y = p.ryaw;
     }
-    if (linkLineRef.current && orbRef.current && runnerRef.current) {
+    if (linkRef.current && orbRef.current && runnerRef.current) {
       const ox = orbRef.current.position.x;
       const oz = orbRef.current.position.z;
       const rx = runnerRef.current.position.x;
       const rz = runnerRef.current.position.z;
       const dist = Math.hypot(ox - rx, oz - rz);
-      linkLineRef.current.visible = dist > 0.15;
-      linkLineRef.current.position.set((ox + rx) / 2, 0.12, (oz + rz) / 2);
-      linkLineRef.current.rotation.set(0, Math.atan2(ox - rx, oz - rz), 0);
-      linkLineRef.current.scale.set(0.08, 0.03, Math.max(0.1, dist));
+      linkRef.current.visible = dist > 0.12;
+      linkRef.current.position.set((ox + rx) / 2, 0.08, (oz + rz) / 2);
+      linkRef.current.rotation.set(0, Math.atan2(ox - rx, oz - rz), 0);
+      linkRef.current.scale.set(0.065, 0.025, Math.max(0.08, dist));
     }
   });
 
@@ -462,40 +556,38 @@ function RemoteOrLocalPlayerActor({
             : "☾";
 
   return (
-    <group>
-      {/* Glowing Lag-Gap Link Line between Orb and Runner */}
-      <mesh ref={linkLineRef}>
+    <group ref={rootRef}>
+      <mesh ref={linkRef}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.55} />
+        <meshBasicMaterial color={accent} transparent opacity={0.6} />
       </mesh>
 
-      {/* Player's Accent-Colored Glowing Orb */}
-      <group ref={orbRef} position={[0, 0.85, 0]}>
+      {/* Player's Accent-Colored Orb */}
+      <group ref={orbRef} position={[0, 0.72, 0]}>
         <mesh>
-          <sphereGeometry args={[0.28, 18, 18]} />
-          <meshStandardMaterial
-            color={accent}
-            emissive={accent}
-            emissiveIntensity={2.2}
-            toneMapped={false}
-          />
+          <sphereGeometry args={[0.24, 18, 18]} />
+          <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={2.1} toneMapped={false} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.78, 0]}>
-          <ringGeometry args={[0.42, 0.52, 24]} />
-          <meshBasicMaterial color={accent} transparent opacity={0.7} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.68, 0]}>
+          <ringGeometry args={[0.36, 0.44, 24]} />
+          <meshBasicMaterial color={accent} transparent opacity={0.65} />
         </mesh>
       </group>
 
-      {/* Player's Collectible 3D Chibi Runner */}
+      {/* Player's Chibi Runner standing on glowing ring */}
       <group ref={runnerRef} position={[0, 0.02, 0]}>
-        <CharacterModel characterDef={charDef} animModeRef={animModeRef} scale={0.78} />
-        <Html position={[0, 1.55, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+          <ringGeometry args={[0.34, 0.44, 24]} />
+          <meshBasicMaterial color={isLocal ? "#32D9F5" : accent} transparent opacity={0.85} />
+        </mesh>
+        <CharacterModel characterDef={charDef} animModeRef={animModeRef} scale={0.74} />
+        <Html position={[0, 1.48, 0]} center distanceFactor={16} style={{ pointerEvents: "none" }}>
           <div
-            className="flex items-center gap-1 whitespace-nowrap rounded-full border bg-[#0B0F1A]/85 px-2 py-0.5 text-[10px] font-bold text-white shadow"
-            style={{ borderColor: accent }}
+            className="flex items-center gap-1 whitespace-nowrap rounded-full border bg-[#0B0F1A]/85 px-2 py-0.5 text-[10px] font-bold shadow"
+            style={{ borderColor: isLocal ? "#F97316" : accent, color: isLocal ? "#FB923C" : "#FFFFFF" }}
           >
             <span style={{ color: accent }}>{shapeSymbol}</span>
-            <span>{playerMeta.nickname}</span>
+            <span>{isLocal ? "You" : playerMeta.nickname}</span>
           </div>
         </Html>
       </group>
@@ -503,39 +595,44 @@ function RemoteOrLocalPlayerActor({
   );
 }
 
-function FollowOrOverviewCamera({
-  myPlayerId,
+function ArenaIsometricCamera({
+  arena,
+  spectatePlayerId,
   snapshotRef,
   zoomOutMap,
   reducedMotion,
-  map,
 }: {
-  myPlayerId: string;
+  arena: LagstepArena;
+  spectatePlayerId: string | null;
   snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
   zoomOutMap: boolean;
   reducedMotion: boolean;
-  map: LagstepBigMap;
 }) {
-  const { camera } = useThree();
-  const focusRef = useRef(new THREE.Vector3(0, 0, 15));
+  const { camera, size } = useThree();
+  const focusRef = useRef(new THREE.Vector3(0, 0.25, 0));
 
   useFrame((_, delta) => {
-    const snap = snapshotRef.current;
-    const me = snap?.players.find((p) => p.id === myPlayerId);
-    const lerp = reducedMotion ? 1 : Math.min(1, delta * 6.5);
+    const aspect = size.width / Math.max(1, size.height);
+    const portraitBoost = aspect < 1 ? 1 / Math.max(0.58, aspect) : 1;
+    const span = Math.max(arena.width, arena.height);
+    const lerp = reducedMotion ? 1 : Math.min(1, delta * 6);
 
-    if (zoomOutMap) {
-      const span = Math.max(map.width, map.height);
-      camera.position.lerp(new THREE.Vector3(0, span * 1.18, span * 0.48), lerp);
-      focusRef.current.lerp(new THREE.Vector3(0, 0, 0), lerp);
+    const spec = spectatePlayerId
+      ? snapshotRef.current?.players.find((p) => p.id === spectatePlayerId && p.status === "alive")
+      : null;
+
+    if (spec && !zoomOutMap) {
+      focusRef.current.lerp(new THREE.Vector3(spec.rx, 0.3, spec.rz), lerp);
+      camera.position.lerp(new THREE.Vector3(spec.rx + 8.5, 9.5, spec.rz + 8.5), lerp);
       camera.lookAt(focusRef.current);
       return;
     }
 
-    const tx = me ? (me.ox * 0.65 + me.rx * 0.35) : 0;
-    const tz = me ? (me.oz * 0.65 + me.rz * 0.35) : 15;
-    focusRef.current.lerp(new THREE.Vector3(tx, 0.3, tz), lerp);
-    camera.position.lerp(new THREE.Vector3(tx + 10.5, 13.5, tz + 10.5), lerp);
+    // Frame the ENTIRE single-mode-style arena cleanly in one isometric shot!
+    const zoomMult = zoomOutMap ? 1.25 : 1.0;
+    const dist = (span * 1.15 + 1.8) * Math.min(1.48, portraitBoost) * zoomMult;
+    focusRef.current.lerp(new THREE.Vector3(0, 0.25, 0), lerp);
+    camera.position.lerp(new THREE.Vector3(dist, dist * 1.02, dist), lerp);
     camera.lookAt(focusRef.current);
   });
 
@@ -547,27 +644,31 @@ export function BigRoomScene(props: BigRoomSceneProps) {
     <Canvas
       dpr={[1, 1.75]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ position: [10, 14, 26], fov: 38, near: 0.1, far: 140 }}
+      camera={{ position: [14, 14.5, 14], fov: 33, near: 0.1, far: 120 }}
       className="h-full w-full touch-none select-none"
     >
-      <color attach="background" args={["#080C17"]} />
-      <fog attach="fog" args={["#080C17", 36, 95]} />
+      <color attach="background" args={["#0B0F1A"]} />
+      <fog attach="fog" args={["#0B0F1A", 26, 65]} />
 
-      <ambientLight intensity={0.68} color="#94B2E6" />
-      <directionalLight position={[14, 24, 14]} intensity={1.45} color="#E2EFFF" />
-      <directionalLight position={[-12, 10, -14]} intensity={0.55} color="#A78BFA" />
+      <ambientLight intensity={0.64} color="#8BA6D9" />
+      <directionalLight position={[8, 15, 7]} intensity={1.55} color="#DCEBFF" />
+      <directionalLight position={[-7, 6, -7]} intensity={0.55} color="#94A3B8" />
 
-      <FollowOrOverviewCamera
-        myPlayerId={props.myPlayerId}
+      <ArenaIsometricCamera
+        arena={props.arena}
+        spectatePlayerId={props.spectatePlayerId}
         snapshotRef={props.snapshotRef}
         zoomOutMap={props.zoomOutMap}
         reducedMotion={props.reducedMotion}
-        map={props.map}
       />
 
-      <InstancedStaticVault map={props.map} />
-      <DynamicHazardsLayer
-        map={props.map}
+      <SingleModeStyleArenaShell
+        arena={props.arena}
+        myPlayerId={props.myPlayerId}
+        snapshotRef={props.snapshotRef}
+      />
+      <ArenaHazardsLayer
+        arena={props.arena}
         intensity={props.intensity}
         snapshotRef={props.snapshotRef}
         clockOffsetMsRef={props.clockOffsetMsRef}
@@ -575,30 +676,13 @@ export function BigRoomScene(props: BigRoomSceneProps) {
       />
 
       {props.playersMeta.map((pm) => (
-        <RemoteOrLocalPlayerActor
+        <ArenaPlayerActor
           key={pm.playerId}
           playerMeta={pm}
+          isLocal={pm.playerId === props.myPlayerId}
           snapshotRef={props.snapshotRef}
           colorblindMode={props.colorblindMode}
         />
-      ))}
-
-      {/* Team Map Pings */}
-      {props.pings.map((ping) => (
-        <group key={ping.id} position={[ping.x, 0.15, ping.z]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.5, 0.85, 24]} />
-            <meshBasicMaterial color={ping.color} transparent opacity={0.9} />
-          </mesh>
-          <Html position={[0, 1.1, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
-            <span
-              className="rounded px-2 py-0.5 text-[10px] font-bold text-slate-950 shadow"
-              style={{ backgroundColor: ping.color }}
-            >
-              {ping.label}
-            </span>
-          </Html>
-        </group>
       ))}
     </Canvas>
   );

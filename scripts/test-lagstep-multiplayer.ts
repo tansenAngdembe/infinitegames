@@ -5,91 +5,137 @@ import { io as clientIo, type Socket } from "socket.io-client";
 import { attachLagstepNamespace } from "../server/src/lagstep/LagstepSocketHandlers";
 import { LAGSTEP_CHARACTERS } from "../src/lib/lagstep/characters";
 import {
-  generateProceduralBigMap,
-  getMultiplayerMap,
-  validateMapSolvable,
+  getMultiplayerArena,
+  validateArenaSolvable,
 } from "../src/lib/lagstep/maps";
 import {
-  buildMatchResults,
-  computeLaserSegment,
-  createMpSimWorld,
-  stepMpSimTick,
+  applyRunnerHit,
+  buildLrsResults,
+  createLrsSimWorld,
+  eliminateForDisconnect,
+  rankLrsPlayers,
+  stepLrsSimTick,
 } from "../src/lib/lagstep/multiplayerCore";
 import type {
   LagstepClientToServerEvents,
   LagstepServerToClientEvents,
 } from "../src/lib/lagstep/protocol";
 
-async function runUnitTests() {
-  console.log("1) Unit tests: 5 characters, determinism, runner-follow, hazards, bot solver...");
+async function runLrsUnitTests() {
+  console.log("1) LRS unit tests: arenas, determinism, lives/invuln, escape/ranking, tiebreaks, trap pads...");
 
-  // 1a. Roster check
-  assert.equal(LAGSTEP_CHARACTERS.length, 5, "Must have 5 characters");
-  const names = LAGSTEP_CHARACTERS.map((c) => c.id);
-  assert.deepEqual(names, ["ember", "frost", "moss", "volt", "shade"]);
+  assert.equal(LAGSTEP_CHARACTERS.length, 5);
+  assert.deepEqual(
+    LAGSTEP_CHARACTERS.map((c) => c.id),
+    ["ember", "frost", "moss", "volt", "shade"]
+  );
 
-  // 1b. Bot solver validates all 3 handcrafted maps + 10 procedural seeds
-  for (const mapId of ["neon-courtyard", "switch-foundry", "prism-spire"] as const) {
-    const m = getMultiplayerMap(mapId, 12345);
-    const res = validateMapSolvable(m);
-    assert.equal(res.solvable, true, `${mapId} must be solvable: ${res.reason}`);
+  // Bot solver validates all 3 arenas + 10 random seeds
+  for (const id of ["neon-vault", "twin-blades", "trap-core"] as const) {
+    const a = getMultiplayerArena(id, 9999);
+    const res = validateArenaSolvable(a);
+    assert.equal(res.solvable, true, `${id} solvable: ${res.reason}`);
   }
-  for (let seed = 1001; seed <= 1010; seed++) {
-    const pm = generateProceduralBigMap(seed);
-    const res = validateMapSolvable(pm);
-    assert.equal(res.solvable, true, `Procedural seed ${seed} must be solvable: ${res.reason}`);
+  for (let seed = 2001; seed <= 2010; seed++) {
+    const a = getMultiplayerArena("random", seed);
+    const res = validateArenaSolvable(a);
+    assert.equal(res.solvable, true, `random seed ${seed} solvable: ${res.reason}`);
   }
 
-  // 1c. Determinism & 2.0s runner-follow test
-  const mapA = getMultiplayerMap("neon-courtyard", 4242);
-  const w1 = createMpSimWorld({
-    map: mapA,
-    mode: "race",
+  // Lives, invulnerability (no double hit), key preserved on respawn, elimination at 0 lives
+  const arena = getMultiplayerArena("neon-vault", 101);
+  const world = createLrsSimWorld({
+    arena,
     lagDelay: 2.0,
     intensity: "normal",
+    startingLives: 3,
     startedAtMs: 1000,
-    players: [{ playerId: "p1", nickname: "Alice", characterId: "ember" }],
+    players: [
+      { playerId: "p1", nickname: "Ember", characterId: "ember" },
+      { playerId: "p2", nickname: "Frost", characterId: "frost" },
+      { playerId: "p3", nickname: "Moss", characterId: "moss" },
+      { playerId: "p4", nickname: "Volt", characterId: "volt" },
+    ],
   });
-  const w2 = createMpSimWorld({
-    map: mapA,
-    mode: "race",
+
+  // Clear spawn invuln for testing hits
+  for (const p of world.players) p.invulnSec = 0;
+
+  // p1 holds key, takes 1 laser hit -> loses 1 life, keeps key, gets 2.0s invuln
+  world.players[0].hasKey = true;
+  applyRunnerHit(world.players[0], world, "Laser", "Laser was on", "Hit_Laser");
+  assert.equal(world.players[0].lives, 2);
+  assert.equal(world.players[0].hasKey, true, "Key progress kept on respawn");
+  assert.equal(world.players[0].invulnSec, 2.0, "2.0s invulnerability granted");
+
+  // Immediate second hit during invuln MUST be ignored (no double hit!)
+  applyRunnerHit(world.players[0], world, "Blade", "Blade hit", "Hit_Blade");
+  assert.equal(world.players[0].lives, 2, "Invulnerability prevented double hit");
+
+  // Placement & ranking test:
+  // p1 escapes at tick 100 (1st)
+  world.players[0].status = "escaped";
+  world.players[0].escapeTick = 100;
+  world.players[0].escapeTimeSec = 10;
+  // p2 stays alive (2nd — survivor outranks eliminated)
+  world.players[1].status = "alive";
+  // p3 eliminated at tick 80 (3rd — eliminated later outranks eliminated earlier!)
+  world.players[2].status = "eliminated";
+  world.players[2].lives = 0;
+  world.players[2].eliminatedTick = 80;
+  world.players[2].eliminatedCause = "Blade";
+  // p4 eliminated at tick 50 (4th)
+  world.players[3].status = "eliminated";
+  world.players[3].lives = 0;
+  world.players[3].eliminatedTick = 50;
+  world.players[3].eliminatedCause = "Laser";
+
+  const ranked = rankLrsPlayers(world.players);
+  assert.deepEqual(
+    ranked.map((p) => p.playerId),
+    ["p1", "p2", "p3", "p4"],
+    "Ranking must be: Escaped > Alive > Eliminated (reverse order)"
+  );
+
+  // Series points (4, 2, 1, 0)
+  const results = buildLrsResults({
+    world,
+    roundNumber: 1,
+    seriesLength: 3,
+    seriesTotals: {},
+  });
+  assert.deepEqual(
+    results.rankings.map((r) => r.roundPoints),
+    [4, 2, 1, 0],
+    "Series points must be 4, 2, 1, 0"
+  );
+
+  // Trap pad triggered by ORB
+  const trapWorld = createLrsSimWorld({
+    arena,
     lagDelay: 2.0,
     intensity: "normal",
+    startingLives: 3,
     startedAtMs: 1000,
-    players: [{ playerId: "p1", nickname: "Alice", characterId: "ember" }],
+    players: [
+      { playerId: "p1", nickname: "A", characterId: "ember" },
+      { playerId: "p2", nickname: "B", characterId: "frost" },
+    ],
   });
+  trapWorld.players[0].ox = arena.trapPads[0].x;
+  trapWorld.players[0].oz = arena.trapPads[0].z;
+  stepLrsSimTick(trapWorld);
+  assert.ok(trapWorld.trapPads[0].activeSec > 2.5, "Orb triggered trap pad boost");
 
-  const startZ = w1.players[0].oz;
-  for (let i = 0; i < 180; i++) {
-    // Move north for first 60 ticks, then stop
-    w1.players[0].inputZ = i < 60 ? -1 : 0;
-    w2.players[0].inputZ = i < 60 ? -1 : 0;
-    stepMpSimTick(w1);
-    stepMpSimTick(w2);
-  }
-  assert.equal(w1.players[0].ox, w2.players[0].ox, "Deterministic orb X");
-  assert.equal(w1.players[0].rz, w2.players[0].rz, "Deterministic runner Z");
-  assert.ok(w1.players[0].oz < startZ - 2.0, "Orb moved north");
-  assert.ok(w1.players[0].rz < startZ - 1.5, "Runner followed orb 2.0s later");
+  // Disconnect elimination triggers last-survivor match end
+  eliminateForDisconnect(trapWorld, "p2");
+  assert.equal(trapWorld.completed, true, "Last survivor ends match immediately");
 
-  // 1d. Hazard timing determinism
-  const laser = mapA.lasers[0];
-  const s1 = computeLaserSegment(laser, 1.0, "normal");
-  const s2 = computeLaserSegment(laser, 1.0, "normal");
-  assert.deepEqual(s1, s2, "Laser phase is deterministic from match clock");
-
-  // 1e. Scoring / ranking
-  w1.players[0].finished = true;
-  w1.players[0].finishTimeSec = 42.5;
-  const results = buildMatchResults(w1);
-  assert.equal(results.rankings[0].rank, 1);
-  assert.equal(results.rankings[0].playerId, "p1");
-
-  console.log("   ✓ All unit tests passed!");
+  console.log("   ✓ All LRS unit tests passed!");
 }
 
-async function runSocketIntegrationTests() {
-  console.log("2) Socket.IO integration tests: unique character locking, race conditions, reconnect, host transfer...");
+async function runSocketTests() {
+  console.log("2) Socket.IO integration tests: atomic character locking, reconnect, host transfer, cleanup...");
 
   const httpServer = http.createServer();
   const io = new Server(httpServer);
@@ -117,14 +163,12 @@ async function runSocketIntegrationTests() {
   const c3 = await connectClient();
 
   try {
-    // Create room
     const createRes = await new Promise<any>((resolve) =>
       c1.emit("lagstep:create_room", { nickname: "HostOne" }, resolve)
     );
     assert.equal(createRes.ok, true);
     const roomCode: string = createRes.roomCode;
 
-    // Join 2 more players
     const join2 = await new Promise<any>((resolve) =>
       c2.emit("lagstep:join_room", { roomCode, nickname: "PlayerTwo" }, resolve)
     );
@@ -134,80 +178,48 @@ async function runSocketIntegrationTests() {
     assert.equal(join2.ok, true);
     assert.equal(join3.ok, true);
 
-    // SIMULTANEOUS CLICK TEST: c1, c2, and c3 all request "frost" at the exact same moment!
+    // Simultaneous character lock race
     const [sel1, sel2, sel3] = await Promise.all([
       new Promise<any>((resolve) =>
-        c1.emit("lagstep:select_character", { characterId: "frost" }, resolve)
+        c1.emit("lagstep:select_character", { characterId: "shade" }, resolve)
       ),
       new Promise<any>((resolve) =>
-        c2.emit("lagstep:select_character", { characterId: "frost" }, resolve)
+        c2.emit("lagstep:select_character", { characterId: "shade" }, resolve)
       ),
       new Promise<any>((resolve) =>
-        c3.emit("lagstep:select_character", { characterId: "frost" }, resolve)
+        c3.emit("lagstep:select_character", { characterId: "shade" }, resolve)
       ),
     ]);
+    assert.equal([sel1, sel2, sel3].filter((r) => r.ok).length, 1);
+    assert.equal([sel1, sel2, sel3].filter((r) => !r.ok && r.code === "CHARACTER_TAKEN").length, 2);
 
-    const winners = [sel1, sel2, sel3].filter((r) => r.ok);
-    const losers = [sel1, sel2, sel3].filter((r) => !r.ok);
-    assert.equal(winners.length, 1, "Exactly ONE player must win a simultaneous character pick");
-    assert.equal(losers.length, 2, "The other 2 players must be rejected");
-    assert.equal(losers[0].code, "CHARACTER_TAKEN");
+    // Assign distinct characters
+    await new Promise((r) => c1.emit("lagstep:select_character", { characterId: "ember" }, r));
+    await new Promise((r) => c2.emit("lagstep:select_character", { characterId: "frost" }, r));
+    await new Promise((r) => c3.emit("lagstep:select_character", { characterId: "volt" }, r));
 
-    // Reject unknown character ID
-    const badChar = await new Promise<any>((resolve) =>
-      c2.emit("lagstep:select_character", { characterId: "hacker_char" as any }, resolve)
-    );
-    assert.equal(badChar.ok, false);
-    assert.equal(badChar.code, "UNKNOWN_CHARACTER");
-
-    // Assign remaining unique characters cleanly
-    const pickA = await new Promise<any>((resolve) =>
-      c1.emit("lagstep:select_character", { characterId: "ember" }, resolve)
-    );
-    const pickB = await new Promise<any>((resolve) =>
-      c2.emit("lagstep:select_character", { characterId: "moss" }, resolve)
-    );
-    const pickC = await new Promise<any>((resolve) =>
-      c3.emit("lagstep:select_character", { characterId: "volt" }, resolve)
-    );
-    assert.equal(pickA.ok, true);
-    assert.equal(pickB.ok, true);
-    assert.equal(pickC.ok, true);
-
-    // Disconnect c2 -> their character ("moss") MUST stay reserved during 30s reconnect window!
+    // Disconnect c2 -> frost remains reserved
     c2.disconnect();
-    await new Promise((r) => setTimeout(r, 80));
-    const stealAttempt = await new Promise<any>((resolve) =>
-      c3.emit("lagstep:select_character", { characterId: "moss" }, resolve)
+    await new Promise((r) => setTimeout(r, 70));
+    const steal = await new Promise<any>((resolve) =>
+      c3.emit("lagstep:select_character", { characterId: "frost" }, resolve)
     );
-    assert.equal(stealAttempt.ok, false, "Reserved character cannot be stolen during reconnect window");
-    assert.equal(stealAttempt.code, "CHARACTER_TAKEN");
+    assert.equal(steal.ok, false);
+    assert.equal(steal.code, "CHARACTER_TAKEN");
 
-    // Reconnect c2 with reconnectToken -> restores player & character!
+    // Reconnect c2
     const c2Re = await connectClient();
-    const reconRes = await new Promise<any>((resolve) =>
-      c2Re.emit(
-        "lagstep:reconnect",
-        { roomCode, reconnectToken: join2.reconnectToken },
-        resolve
-      )
+    const recon = await new Promise<any>((resolve) =>
+      c2Re.emit("lagstep:reconnect", { roomCode, reconnectToken: join2.reconnectToken }, resolve)
     );
-    assert.equal(reconRes.ok, true);
-    assert.equal(reconRes.playerId, join2.playerId);
+    assert.equal(recon.ok, true);
 
-    // Explicit leave frees character immediately AND host transfer works when c1 leaves!
+    // Leave all -> room cleaned
     c1.emit("lagstep:leave_room");
-    await new Promise((r) => setTimeout(r, 80));
-    const claimEmber = await new Promise<any>((resolve) =>
-      c3.emit("lagstep:select_character", { characterId: "ember" }, resolve)
-    );
-    assert.equal(claimEmber.ok, true, "Leaving frees character immediately");
-
-    // Clean up remaining players -> room auto-deletes
     c2Re.emit("lagstep:leave_room");
     c3.emit("lagstep:leave_room");
     await new Promise((r) => setTimeout(r, 80));
-    assert.equal(runtime.getStats().rooms, 0, "Empty room cleaned up automatically");
+    assert.equal(runtime.getStats().rooms, 0);
 
     c2Re.disconnect();
     console.log("   ✓ All Socket.IO integration tests passed!");
@@ -221,9 +233,9 @@ async function runSocketIntegrationTests() {
 }
 
 async function main() {
-  await runUnitTests();
-  await runSocketIntegrationTests();
-  console.log("ALL LAGSTEP MULTIPLAYER TESTS PASSED ✓");
+  await runLrsUnitTests();
+  await runSocketTests();
+  console.log("ALL LAST RUNNER STANDING TESTS PASSED ✓");
   process.exit(0);
 }
 

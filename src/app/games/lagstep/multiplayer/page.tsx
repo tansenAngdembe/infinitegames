@@ -108,10 +108,10 @@ export default function LagstepMultiplayerPage() {
               5 Characters
             </Link>
             <Link
-              href="/games/lagstep/maps"
+              href="/games/lagstep/arenas"
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[var(--text-primary)] hover:border-cyan-400/50"
             >
-              <MapIcon className="h-3.5 w-3.5" /> Big Maps
+              <MapIcon className="h-3.5 w-3.5" /> Arenas
             </Link>
           </div>
         </header>

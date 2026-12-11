@@ -867,7 +867,7 @@ export const LAGSTEP_GAME: GameMeta = {
   shortTitle: "Lagstep",
   tagline: "Steer the cyan Orb — your Runner follows the exact same path 2 seconds later.",
   shortDescription:
-    "Solo and 2–4 player online 3D isometric puzzle game. Guide an immune cyan Orb through lasers, blades, and guard bots while your Runner follows 2 seconds later.",
+    "Solo and 2–4 player online competition. Steer an immune cyan Orb while your Runner follows 2 seconds later—survive lasers & blades in Last Runner Standing.",
   category: "Puzzle",
   tags: ["3D", "Multiplayer", "Co-op", "Isometric", "Timing", "Solo"],
   popular: true,

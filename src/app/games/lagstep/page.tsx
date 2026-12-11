@@ -133,10 +133,10 @@ export default function LagstepPage() {
               5 Characters
             </Link>
             <Link
-              href="/games/lagstep/maps"
+              href="/games/lagstep/arenas"
               className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[var(--text-primary)] hover:border-cyan-400/50"
             >
-              Big Maps
+              Arenas
             </Link>
           </div>
         </header>

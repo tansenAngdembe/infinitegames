@@ -5,7 +5,8 @@ export type { LagstepCharacterId } from "./characters";
 export const LAGSTEP_MAX_PLAYERS = 4;
 export const LAGSTEP_MIN_PLAYERS = 2;
 export const LAGSTEP_RECONNECT_WINDOW_MS = 30_000;
-export const LAGSTEP_MAX_MATCH_SECONDS = 300; // 5 min cap
+export const LAGSTEP_MAX_MATCH_SECONDS = 300; // 5:00 time limit
+export const LAGSTEP_SUDDEN_DEATH_SECONDS = 210; // 3:30 sudden death
 
 export const lagDelaySchema = z.union([
   z.literal(1.5),
@@ -18,14 +19,18 @@ export type LagDelaySeconds = z.infer<typeof lagDelaySchema>;
 export const hazardIntensitySchema = z.enum(["chill", "normal", "hard"]);
 export type HazardIntensity = z.infer<typeof hazardIntensitySchema>;
 
-export const multiplayerModeSchema = z.enum(["race", "coop"]);
+export const multiplayerModeSchema = z.enum(["last-runner-standing"]);
 export type LagstepMultiplayerMode = z.infer<typeof multiplayerModeSchema>;
 
+export const startingLivesSchema = z.number().int().min(1).max(5);
+export const seriesLengthSchema = z.union([z.literal(1), z.literal(3), z.literal(5)]);
+export type SeriesLength = z.infer<typeof seriesLengthSchema>;
+
 export const mapIdSchema = z.enum([
-  "neon-courtyard",
-  "switch-foundry",
-  "prism-spire",
-  "procedural",
+  "neon-vault",
+  "twin-blades",
+  "trap-core",
+  "random",
 ]);
 export type LagstepMapId = z.infer<typeof mapIdSchema>;
 
@@ -49,10 +54,10 @@ export const roomCodeSchema = z
 
 export const quickEmoteSchema = z.enum([
   "Nice!",
+  "Watch out!",
   "Wait!",
   "Go!",
-  "Watch laser!",
-  "Hold plate!",
+  "Clutch!",
   "GG!",
 ]);
 export type QuickEmote = z.infer<typeof quickEmoteSchema>;
@@ -62,6 +67,8 @@ export const roomSettingsSchema = z.object({
   mapId: mapIdSchema,
   lagDelay: lagDelaySchema,
   intensity: hazardIntensitySchema,
+  startingLives: startingLivesSchema,
+  seriesLength: seriesLengthSchema,
   isPublic: z.boolean(),
   seed: z.number().int().min(1).max(999_999).optional(),
 });
@@ -79,7 +86,6 @@ export const joinRoomPayloadSchema = z.object({
 
 export const quickMatchPayloadSchema = z.object({
   nickname: nicknameSchema,
-  mode: multiplayerModeSchema.optional(),
 });
 
 export const reconnectPayloadSchema = z.object({
@@ -104,12 +110,6 @@ export const inputPayloadSchema = z.object({
   clientTimeMs: z.number().optional(),
 });
 
-export const pingMapPayloadSchema = z.object({
-  x: z.number().min(-40).max(40),
-  z: z.number().min(-40).max(40),
-  label: z.enum(["Go here", "Wait", "Plate", "Key"]).optional(),
-});
-
 export const emotePayloadSchema = z.object({
   emote: quickEmoteSchema,
 });
@@ -126,6 +126,9 @@ export interface LagstepPublicPlayer {
   isHost: boolean;
   connected: boolean;
   pingMs: number;
+  seriesPoints: number;
+  seriesFirsts: number;
+  seriesLivesLost: number;
 }
 
 export type LagstepRoomPhase = "lobby" | "countdown" | "playing" | "results";
@@ -133,7 +136,8 @@ export type LagstepRoomPhase = "lobby" | "countdown" | "playing" | "results";
 export interface LagstepRoomState {
   roomCode: string;
   phase: LagstepRoomPhase;
-  settings: LagstepRoomSettings & { seed: number };
+  settings: LagstepRoomSettings & { seed: number; resolvedMapId: Exclude<LagstepMapId, "random"> };
+  roundNumber: number;
   players: LagstepPublicPlayer[];
   /** Authoritative map of characterId -> playerId (including 30s disconnected reservations) */
   characterLocks: Partial<Record<LagstepCharacterId, string>>;
@@ -141,35 +145,50 @@ export interface LagstepRoomState {
   matchStartedAtMs: number | null;
 }
 
+export type PlayerMatchStatus = "alive" | "escaped" | "eliminated";
+
 export interface CompactPlayerSnapshot {
   id: string;
-  /** Quantized orb position (0.01m precision) */
   ox: number;
   oz: number;
   oyaw: number;
-  /** Authoritative runner state */
   rx: number;
   rz: number;
   ryaw: number;
   anim: "Idle" | "Run" | "Hit_Laser" | "Hit_Blade" | "PickUp_Key" | "Victory";
-  keys: string[];
-  checkpointIdx: number;
-  penalties: number;
-  penaltyTimeSec: number;
-  finished: boolean;
-  finishTimeSec: number | null;
+  lives: number;
+  maxLives: number;
+  status: PlayerMatchStatus;
+  hasKey: boolean;
+  invulnSec: number;
+  ghosted: boolean;
+  escapePlace: number | null;
+  escapeTimeSec: number | null;
+  eliminatedCause: string | null;
   lastAckSeq: number;
   hitReason: string | null;
+}
+
+export interface KillFeedEvent {
+  id: string;
+  timeSec: number;
+  text: string;
+  kind: "hit" | "eliminated" | "escaped" | "trap" | "sudden_death";
+}
+
+export interface TrapPadState {
+  id: string;
+  activeSec: number;
+  cooldownSec: number;
 }
 
 export interface LagstepMatchSnapshot {
   tick: number;
   serverTimeMs: number;
   matchElapsedSec: number;
-  platesPressed: string[];
-  sharedKeys: string[];
-  doorUnlocked: boolean;
-  teamPenaltySec: number;
+  suddenDeath: boolean;
+  trapPads: TrapPadState[];
+  events: KillFeedEvent[];
   players: CompactPlayerSnapshot[];
 }
 
@@ -178,18 +197,23 @@ export interface LagstepMatchResultRow {
   playerId: string;
   nickname: string;
   characterId: LagstepCharacterId;
-  finished: boolean;
-  finishTimeSec: number | null;
-  penalties: number;
-  effectiveTimeSec: number;
+  status: PlayerMatchStatus;
+  livesRemaining: number;
+  livesLost: number;
+  hasKey: boolean;
+  escapeTimeSec: number | null;
+  eliminatedCause: string | null;
+  roundPoints: number;
+  seriesPoints: number;
 }
 
 export interface LagstepMatchResults {
-  mode: LagstepMultiplayerMode;
   mapId: LagstepMapId;
   seed: number;
-  teamTimeSec: number | null;
-  teamWon: boolean;
+  roundNumber: number;
+  seriesLength: SeriesLength;
+  seriesComplete: boolean;
+  seriesWinnerName: string | null;
   rankings: LagstepMatchResultRow[];
 }
 
@@ -220,7 +244,6 @@ export interface LagstepClientToServerEvents {
   "lagstep:rematch": () => void;
   "lagstep:leave_room": () => void;
   "lagstep:input": (payload: z.input<typeof inputPayloadSchema>) => void;
-  "lagstep:ping_map": (payload: z.input<typeof pingMapPayloadSchema>) => void;
   "lagstep:emote": (payload: z.input<typeof emotePayloadSchema>) => void;
   "lagstep:clock_ping": (
     payload: z.input<typeof clockPingSchema>,
@@ -235,7 +258,6 @@ export interface LagstepServerToClientEvents {
   "lagstep:match_started": (payload: { startedAtMs: number; snapshot: LagstepMatchSnapshot }) => void;
   "lagstep:snapshot": (snapshot: LagstepMatchSnapshot) => void;
   "lagstep:results": (results: LagstepMatchResults) => void;
-  "lagstep:map_ping": (payload: { playerId: string; nickname: string; x: number; z: number; label: string; color: string }) => void;
   "lagstep:emote_broadcast": (payload: { playerId: string; nickname: string; emote: QuickEmote }) => void;
   "lagstep:error": (payload: { code: string; message: string }) => void;
 }

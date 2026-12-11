@@ -4,13 +4,17 @@ import {
   getCharacterDefinition,
   type LagstepCharacterId,
 } from "../../../src/lib/lagstep/characters";
-import { getMultiplayerMap } from "../../../src/lib/lagstep/maps";
 import {
-  buildMatchResults,
-  createMpSimWorld,
-  type MpSimWorld,
-  serializeSnapshot,
-  stepMpSimTick,
+  getMultiplayerArena,
+  resolveArenaId,
+} from "../../../src/lib/lagstep/maps";
+import {
+  buildLrsResults,
+  createLrsSimWorld,
+  eliminateForDisconnect,
+  type LrsSimWorld,
+  serializeLrsSnapshot,
+  stepLrsSimTick,
 } from "../../../src/lib/lagstep/multiplayerCore";
 import {
   clockPingSchema,
@@ -23,11 +27,11 @@ import {
   LAGSTEP_MIN_PLAYERS,
   LAGSTEP_RECONNECT_WINDOW_MS,
   type LagstepClientToServerEvents,
+  type LagstepMapId,
   type LagstepRoomPhase,
   type LagstepRoomSettings,
   type LagstepRoomState,
   type LagstepServerToClientEvents,
-  pingMapPayloadSchema,
   quickMatchPayloadSchema,
   reconnectPayloadSchema,
   selectCharacterPayloadSchema,
@@ -46,22 +50,28 @@ interface ServerPlayer {
   isHost: boolean;
   connected: boolean;
   pingMs: number;
+  seriesPoints: number;
+  seriesFirsts: number;
+  seriesLivesLost: number;
   disconnectTimer: NodeJS.Timeout | null;
   lastEmoteAt: number;
-  lastPingAt: number;
 }
 
 interface ServerRoom {
   roomCode: string;
   creatorIp: string;
   phase: LagstepRoomPhase;
-  settings: LagstepRoomSettings & { seed: number };
+  settings: LagstepRoomSettings & {
+    seed: number;
+    resolvedMapId: Exclude<LagstepMapId, "random">;
+  };
+  roundNumber: number;
   players: Map<string, ServerPlayer>;
   characterLocks: Map<LagstepCharacterId, string>;
   countdownSeconds: number;
   countdownTimer: NodeJS.Timeout | null;
   simInterval: NodeJS.Timeout | null;
-  world: MpSimWorld | null;
+  world: LrsSimWorld | null;
   matchStartedAtMs: number | null;
   createdAtMs: number;
 }
@@ -101,6 +111,7 @@ function toPublicRoom(room: ServerRoom): LagstepRoomState {
     roomCode: room.roomCode,
     phase: room.phase,
     settings: { ...room.settings },
+    roundNumber: room.roundNumber,
     players: Array.from(room.players.values()).map((p) => ({
       playerId: p.playerId,
       nickname: p.nickname,
@@ -109,6 +120,9 @@ function toPublicRoom(room: ServerRoom): LagstepRoomState {
       isHost: p.isHost,
       connected: p.connected,
       pingMs: p.pingMs,
+      seriesPoints: p.seriesPoints,
+      seriesFirsts: p.seriesFirsts,
+      seriesLivesLost: p.seriesLivesLost,
     })),
     characterLocks: toLocksRecord(room.characterLocks),
     countdownSeconds: room.countdownSeconds,
@@ -163,7 +177,11 @@ export function attachLagstepNamespace(io: Server) {
     if (nextHost) nextHost.isHost = true;
   }
 
-  function removePlayerFromRoom(room: ServerRoom, playerId: string) {
+  function removePlayerFromRoom(
+    room: ServerRoom,
+    playerId: string,
+    wasDisconnectTimeout = false
+  ) {
     const player = room.players.get(playerId);
     if (!player) return;
     if (player.disconnectTimer) {
@@ -177,16 +195,19 @@ export function attachLagstepNamespace(io: Server) {
       room.characterLocks.delete(player.characterId);
     }
     room.players.delete(playerId);
-    if (room.world) {
-      const simP = room.world.players.find((sp) => sp.playerId === playerId);
-      if (simP) simP.connected = false;
+
+    if (room.world && room.phase === "playing") {
+      eliminateForDisconnect(room.world, playerId);
+      if (room.world.completed) {
+        finishMatch(room);
+      }
     }
+
     ensureHost(room);
     if (room.players.size === 0) {
       cleanupRoomIfEmpty(room);
       return;
     }
-    // Cancel countdown if players drop below minimum
     if (room.phase === "countdown" && room.players.size < LAGSTEP_MIN_PLAYERS) {
       stopRoomTimers(room);
       room.phase = "lobby";
@@ -198,6 +219,12 @@ export function attachLagstepNamespace(io: Server) {
     nsp.to(room.roomCode).emit("lagstep:room_updated", {
       room: toPublicRoom(room),
     });
+    if (wasDisconnectTimeout) {
+      logger.info("lagstep.player.timeout_eliminated", {
+        roomCode: room.roomCode,
+        playerId,
+      });
+    }
   }
 
   function beginCountdown(room: ServerRoom) {
@@ -206,7 +233,6 @@ export function attachLagstepNamespace(io: Server) {
     if (activePlayers.length < LAGSTEP_MIN_PLAYERS) return;
     if (activePlayers.some((p) => !p.characterId || !p.ready)) return;
 
-    // Verify uniqueness invariant before starting
     const seenChars = new Set<LagstepCharacterId>();
     for (const p of activePlayers) {
       if (!p.characterId || seenChars.has(p.characterId)) return;
@@ -236,7 +262,9 @@ export function attachLagstepNamespace(io: Server) {
   }
 
   function startMatch(room: ServerRoom) {
-    const map = getMultiplayerMap(room.settings.mapId, room.settings.seed);
+    const arena = getMultiplayerArena(room.settings.mapId, room.settings.seed);
+    room.settings.resolvedMapId = arena.id;
+
     const participants = Array.from(room.players.values())
       .filter((p) => p.characterId !== null)
       .map((p) => ({
@@ -252,11 +280,11 @@ export function attachLagstepNamespace(io: Server) {
     }
 
     const startedAtMs = Date.now();
-    const world = createMpSimWorld({
-      map,
-      mode: room.settings.mode,
+    const world = createLrsSimWorld({
+      arena,
       lagDelay: room.settings.lagDelay,
       intensity: room.settings.intensity,
+      startingLives: room.settings.startingLives,
       startedAtMs,
       players: participants,
     });
@@ -265,7 +293,7 @@ export function attachLagstepNamespace(io: Server) {
     room.phase = "playing";
     room.matchStartedAtMs = startedAtMs;
 
-    const initSnap = serializeSnapshot(world, startedAtMs);
+    const initSnap = serializeLrsSnapshot(world, startedAtMs);
     nsp.to(room.roomCode).emit("lagstep:room_updated", { room: toPublicRoom(room) });
     nsp.to(room.roomCode).emit("lagstep:match_started", {
       startedAtMs,
@@ -275,11 +303,11 @@ export function attachLagstepNamespace(io: Server) {
     // 30 Hz authoritative broadcast (2 x 60 Hz deterministic steps per broadcast)
     room.simInterval = setInterval(() => {
       if (!room.world || room.phase !== "playing") return;
-      stepMpSimTick(room.world);
-      stepMpSimTick(room.world);
+      stepLrsSimTick(room.world);
+      stepLrsSimTick(room.world);
 
       const now = Date.now();
-      const snap = serializeSnapshot(room.world, now);
+      const snap = serializeLrsSnapshot(room.world, now);
       nsp.to(room.roomCode).emit("lagstep:snapshot", snap);
 
       if (
@@ -295,10 +323,37 @@ export function attachLagstepNamespace(io: Server) {
     stopRoomTimers(room);
     if (!room.world) return;
     room.phase = "results";
-    const results = buildMatchResults(room.world);
+
+    const seriesTotals: Record<
+      string,
+      { points: number; firsts: number; livesLost: number }
+    > = {};
     for (const p of room.players.values()) {
-      p.ready = false;
+      seriesTotals[p.playerId] = {
+        points: p.seriesPoints,
+        firsts: p.seriesFirsts,
+        livesLost: p.seriesLivesLost,
+      };
     }
+
+    const results = buildLrsResults({
+      world: room.world,
+      roundNumber: room.roundNumber,
+      seriesLength: room.settings.seriesLength,
+      seriesTotals,
+    });
+
+    // Commit round points to players
+    for (const row of results.rankings) {
+      const p = room.players.get(row.playerId);
+      if (p) {
+        p.seriesPoints += row.roundPoints;
+        if (row.rank === 1) p.seriesFirsts += 1;
+        p.seriesLivesLost += row.livesLost;
+        p.ready = false;
+      }
+    }
+
     nsp.to(room.roomCode).emit("lagstep:results", results);
     nsp.to(room.roomCode).emit("lagstep:room_updated", { room: toPublicRoom(room) });
   }
@@ -329,9 +384,11 @@ export function attachLagstepNamespace(io: Server) {
       isHost,
       connected: true,
       pingMs: 0,
+      seriesPoints: 0,
+      seriesFirsts: 0,
+      seriesLivesLost: 0,
       disconnectTimer: null,
       lastEmoteAt: 0,
-      lastPingAt: 0,
     };
     room.players.set(playerId, player);
     socketToSession.set(socket.id, { roomCode: room.roomCode, playerId });
@@ -351,11 +408,11 @@ export function attachLagstepNamespace(io: Server) {
         return;
       }
       if (rooms.size >= MAX_TOTAL_ROOMS) {
-        ack?.({ ok: false, code: "SERVER_BUSY", message: "Server is at room capacity. Try again shortly." });
+        ack?.({ ok: false, code: "SERVER_BUSY", message: "Server is at capacity. Try again shortly." });
         return;
       }
       if (countRoomsForIp(clientIp) >= MAX_ROOMS_PER_IP) {
-        ack?.({ ok: false, code: "TOO_MANY_ROOMS", message: "Active room limit reached for your connection." });
+        ack?.({ ok: false, code: "TOO_MANY_ROOMS", message: "Active room limit reached for your IP." });
         return;
       }
       const parsed = createRoomPayloadSchema.safeParse(raw);
@@ -364,7 +421,6 @@ export function attachLagstepNamespace(io: Server) {
         return;
       }
 
-      // Leave previous room if any
       const existing = socketToSession.get(socket.id);
       if (existing) {
         const prevRoom = rooms.get(existing.roomCode);
@@ -373,18 +429,24 @@ export function attachLagstepNamespace(io: Server) {
 
       const roomCode = generateRoomCode(rooms);
       const s = parsed.data.settings;
+      const seed = s?.seed ?? randomSeed();
+      const mapId = s?.mapId ?? "neon-vault";
       const room: ServerRoom = {
         roomCode,
         creatorIp: clientIp,
         phase: "lobby",
         settings: {
-          mode: s?.mode ?? "race",
-          mapId: s?.mapId ?? "neon-courtyard",
+          mode: "last-runner-standing",
+          mapId,
+          resolvedMapId: resolveArenaId(mapId, seed),
           lagDelay: s?.lagDelay ?? 2.0,
           intensity: s?.intensity ?? "normal",
+          startingLives: s?.startingLives ?? 3,
+          seriesLength: s?.seriesLength ?? 1,
           isPublic: s?.isPublic ?? true,
-          seed: s?.seed ?? randomSeed(),
+          seed,
         },
+        roundNumber: 1,
         players: new Map(),
         characterLocks: new Map(),
         countdownSeconds: 0,
@@ -418,10 +480,9 @@ export function attachLagstepNamespace(io: Server) {
         ack?.({ ok: false, code: "INVALID_PAYLOAD", message: parsed.error.issues[0]?.message ?? "Invalid room code" });
         return;
       }
-
       const room = rooms.get(parsed.data.roomCode);
       if (!room) {
-        ack?.({ ok: false, code: "ROOM_NOT_FOUND", message: "Room not found. Check the code and try again." });
+        ack?.({ ok: false, code: "ROOM_NOT_FOUND", message: "Room not found." });
         return;
       }
       if (room.phase !== "lobby") {
@@ -468,15 +529,9 @@ export function attachLagstepNamespace(io: Server) {
         if (prevRoom) removePlayerFromRoom(prevRoom, existing.playerId);
       }
 
-      // Find an open public lobby with free slots
       let targetRoom: ServerRoom | undefined;
       for (const r of rooms.values()) {
-        if (
-          r.phase === "lobby" &&
-          r.settings.isPublic &&
-          r.players.size < LAGSTEP_MAX_PLAYERS &&
-          (!parsed.data.mode || r.settings.mode === parsed.data.mode)
-        ) {
+        if (r.phase === "lobby" && r.settings.isPublic && r.players.size < LAGSTEP_MAX_PLAYERS) {
           targetRoom = r;
           break;
         }
@@ -484,22 +539,27 @@ export function attachLagstepNamespace(io: Server) {
 
       if (!targetRoom) {
         if (rooms.size >= MAX_TOTAL_ROOMS) {
-          ack?.({ ok: false, code: "SERVER_BUSY", message: "Server is busy. Try again shortly." });
+          ack?.({ ok: false, code: "SERVER_BUSY", message: "Server busy. Try again shortly." });
           return;
         }
         const roomCode = generateRoomCode(rooms);
+        const seed = randomSeed();
         targetRoom = {
           roomCode,
           creatorIp: clientIp,
           phase: "lobby",
           settings: {
-            mode: parsed.data.mode ?? "race",
-            mapId: "neon-courtyard",
+            mode: "last-runner-standing",
+            mapId: "neon-vault",
+            resolvedMapId: "neon-vault",
             lagDelay: 2.0,
             intensity: "normal",
+            startingLives: 3,
+            seriesLength: 1,
             isPublic: true,
-            seed: randomSeed(),
+            seed,
           },
+          roundNumber: 1,
           players: new Map(),
           characterLocks: new Map(),
           countdownSeconds: 0,
@@ -533,7 +593,7 @@ export function attachLagstepNamespace(io: Server) {
       }
       const room = rooms.get(parsed.data.roomCode);
       if (!room) {
-        ack?.({ ok: false, code: "ROOM_NOT_FOUND", message: "Room has expired." });
+        ack?.({ ok: false, code: "ROOM_NOT_FOUND", message: "Room expired." });
         return;
       }
       const player = Array.from(room.players.values()).find(
@@ -558,16 +618,18 @@ export function attachLagstepNamespace(io: Server) {
 
       if (room.world) {
         const simP = room.world.players.find((sp) => sp.playerId === player.playerId);
-        if (simP) simP.connected = true;
+        if (simP && simP.status === "alive") {
+          simP.connected = true;
+        }
       }
 
       const pub = toPublicRoom(room);
-      const snapshot = room.world ? serializeSnapshot(room.world, Date.now()) : undefined;
+      const snapshot = room.world ? serializeLrsSnapshot(room.world, Date.now()) : undefined;
       ack?.({ ok: true, playerId: player.playerId, room: pub, snapshot });
       nsp.to(room.roomCode).emit("lagstep:room_updated", { room: pub });
     });
 
-    // ATOMIC SERVER-AUTHORITATIVE CHARACTER SELECTION
+    // ATOMIC SERVER-AUTHORITATIVE CHARACTER LOCKING
     socket.on("lagstep:select_character", (raw, ack) => {
       if (!allowEvent(socket.id, 20)) {
         ack?.({ ok: false, code: "RATE_LIMITED", message: "Too fast!", characterLocks: {} });
@@ -588,7 +650,7 @@ export function attachLagstepNamespace(io: Server) {
         ack?.({
           ok: false,
           code: "LOCKED_PHASE",
-          message: "Cannot change character after match starts.",
+          message: "Cannot change character during a match.",
           characterLocks: toLocksRecord(room.characterLocks),
         });
         return;
@@ -608,7 +670,7 @@ export function attachLagstepNamespace(io: Server) {
         ack?.({
           ok: false,
           code: "UNKNOWN_CHARACTER",
-          message: "Invalid character selection.",
+          message: "Unknown character.",
           characterLocks: toLocksRecord(room.characterLocks),
         });
         return;
@@ -627,12 +689,10 @@ export function attachLagstepNamespace(io: Server) {
         return;
       }
 
-      // Release previous character if switching
       if (player.characterId && room.characterLocks.get(player.characterId) === player.playerId) {
         room.characterLocks.delete(player.characterId);
       }
 
-      // Atomically assign new character
       room.characterLocks.set(requestedId, player.playerId);
       player.characterId = requestedId;
 
@@ -649,14 +709,13 @@ export function attachLagstepNamespace(io: Server) {
       const room = rooms.get(session.roomCode);
       const player = room?.players.get(session.playerId);
       if (!room || !player || room.phase !== "lobby") return;
-
       const parsed = setReadyPayloadSchema.safeParse(raw);
       if (!parsed.success) return;
 
       if (parsed.data.ready && !player.characterId) {
         socket.emit("lagstep:error", {
           code: "CHARACTER_REQUIRED",
-          message: "Pick a unique character before readying up.",
+          message: "Select a unique character before readying up.",
         });
         return;
       }
@@ -664,7 +723,6 @@ export function attachLagstepNamespace(io: Server) {
       player.ready = parsed.data.ready;
       nsp.to(room.roomCode).emit("lagstep:room_updated", { room: toPublicRoom(room) });
 
-      // Auto-start if all connected players (>= 2) are ready
       const connected = Array.from(room.players.values()).filter((p) => p.connected);
       if (
         connected.length >= LAGSTEP_MIN_PLAYERS &&
@@ -680,14 +738,18 @@ export function attachLagstepNamespace(io: Server) {
       const room = rooms.get(session.roomCode);
       const player = room?.players.get(session.playerId);
       if (!room || !player || !player.isHost || room.phase !== "lobby") return;
-
       const parsed = updateSettingsPayloadSchema.safeParse(raw);
       if (!parsed.success) return;
 
+      const nextSeed = parsed.data.seed ?? (parsed.data.mapId === "random" ? randomSeed() : room.settings.seed);
+      const nextMapId = parsed.data.mapId ?? room.settings.mapId;
       room.settings = {
         ...room.settings,
         ...parsed.data,
-        seed: parsed.data.seed ?? (parsed.data.mapId === "procedural" ? randomSeed() : room.settings.seed),
+        mode: "last-runner-standing",
+        mapId: nextMapId,
+        resolvedMapId: resolveArenaId(nextMapId, nextSeed),
+        seed: nextSeed,
       };
       nsp.to(room.roomCode).emit("lagstep:room_updated", { room: toPublicRoom(room) });
     });
@@ -707,13 +769,26 @@ export function attachLagstepNamespace(io: Server) {
       const room = rooms.get(session.roomCode);
       if (!room || room.phase !== "results") return;
 
-      // Return to lobby with character assignments preserved!
       stopRoomTimers(room);
       room.phase = "lobby";
       room.world = null;
       room.matchStartedAtMs = null;
-      if (room.settings.mapId === "procedural") {
+
+      // Advance series round or reset series if completed — always preserve character assignments!
+      if (room.roundNumber >= room.settings.seriesLength) {
+        room.roundNumber = 1;
+        for (const p of room.players.values()) {
+          p.seriesPoints = 0;
+          p.seriesFirsts = 0;
+          p.seriesLivesLost = 0;
+        }
+      } else {
+        room.roundNumber += 1;
+      }
+
+      if (room.settings.mapId === "random") {
         room.settings.seed = randomSeed();
+        room.settings.resolvedMapId = resolveArenaId("random", room.settings.seed);
       }
       for (const p of room.players.values()) {
         p.ready = false;
@@ -737,39 +812,16 @@ export function attachLagstepNamespace(io: Server) {
       if (!session) return;
       const room = rooms.get(session.roomCode);
       if (!room || room.phase !== "playing" || !room.world) return;
-
       const parsed = inputPayloadSchema.safeParse(raw);
       if (!parsed.success) return;
 
       const simP = room.world.players.find((p) => p.playerId === session.playerId);
-      if (!simP || !simP.connected) return;
+      if (!simP || !simP.connected || simP.status !== "alive") return;
       if (parsed.data.seq <= simP.lastAckSeq) return;
 
       simP.lastAckSeq = parsed.data.seq;
       simP.inputX = Math.max(-1, Math.min(1, parsed.data.ix));
       simP.inputZ = Math.max(-1, Math.min(1, parsed.data.iz));
-    });
-
-    socket.on("lagstep:ping_map", (raw) => {
-      const session = socketToSession.get(socket.id);
-      if (!session) return;
-      const room = rooms.get(session.roomCode);
-      const player = room?.players.get(session.playerId);
-      if (!room || !player) return;
-      const now = Date.now();
-      if (now - player.lastPingAt < 1200) return;
-      const parsed = pingMapPayloadSchema.safeParse(raw);
-      if (!parsed.success) return;
-      player.lastPingAt = now;
-      const charDef = getCharacterDefinition(player.characterId);
-      nsp.to(room.roomCode).emit("lagstep:map_ping", {
-        playerId: player.playerId,
-        nickname: player.nickname,
-        x: parsed.data.x,
-        z: parsed.data.z,
-        label: parsed.data.label ?? "Go here",
-        color: charDef.accentColor,
-      });
     });
 
     socket.on("lagstep:emote", (raw) => {
@@ -799,8 +851,7 @@ export function attachLagstepNamespace(io: Server) {
         const room = rooms.get(session.roomCode);
         const player = room?.players.get(session.playerId);
         if (player) {
-          const rtt = Math.max(0, Math.min(999, serverReceivedMs - parsed.data.clientSentMs));
-          player.pingMs = rtt;
+          player.pingMs = Math.max(0, Math.min(999, serverReceivedMs - parsed.data.clientSentMs));
         }
       }
       ack?.({ clientSentMs: parsed.data.clientSentMs, serverReceivedMs });
@@ -824,18 +875,20 @@ export function attachLagstepNamespace(io: Server) {
       ensureHost(room);
       nsp.to(room.roomCode).emit("lagstep:room_updated", { room: toPublicRoom(room) });
 
-      // Reserve slot & character for 30 seconds for reconnect
+      // Reserve slot & character for 30s; if expired, eliminate (cause "disconnected") & free character
       player.disconnectTimer = setTimeout(() => {
-        removePlayerFromRoom(room, player.playerId);
+        removePlayerFromRoom(room, player.playerId, true);
       }, LAGSTEP_RECONNECT_WINDOW_MS);
     });
   });
 
-  // Periodic stale lobby cleanup
   const sweepTimer = setInterval(() => {
     const now = Date.now();
     for (const room of rooms.values()) {
-      if (room.players.size === 0 || (room.phase === "lobby" && now - room.createdAtMs > 60 * 60 * 1000)) {
+      if (
+        room.players.size === 0 ||
+        (room.phase === "lobby" && now - room.createdAtMs > 60 * 60 * 1000)
+      ) {
         stopRoomTimers(room);
         rooms.delete(room.roomCode);
       }
@@ -851,11 +904,7 @@ export function attachLagstepNamespace(io: Server) {
         if (r.phase === "playing") activeMatches += 1;
         totalPlayers += r.players.size;
       }
-      return {
-        rooms: rooms.size,
-        activeMatches,
-        players: totalPlayers,
-      };
+      return { rooms: rooms.size, activeMatches, players: totalPlayers };
     },
   };
 }
