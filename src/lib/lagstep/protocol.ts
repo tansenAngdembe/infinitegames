@@ -161,6 +161,7 @@ export interface CompactPlayerSnapshot {
   status: PlayerMatchStatus;
   hasKey: boolean;
   invulnSec: number;
+  respawnEpoch: number;
   ghosted: boolean;
   escapePlace: number | null;
   escapeTimeSec: number | null;

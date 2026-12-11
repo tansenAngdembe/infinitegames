@@ -12,6 +12,7 @@ import {
   computeLaserSegment,
   computeMovingWallPosition,
 } from "@/lib/lagstep/multiplayerCore";
+import { sampleArcLengthDots } from "@/lib/lagstep/dottedPath";
 import type {
   HazardIntensity,
   LagstepMatchSnapshot,
@@ -480,16 +481,21 @@ function ArenaHazardsLayer({
   );
 }
 
+const MAX_GUIDE_DOTS = 48;
+const DISSOLVE_PARTICLES = 12;
+
 function ArenaPlayerActor({
   playerMeta,
   isLocal,
   snapshotRef,
   colorblindMode,
+  reducedMotion,
 }: {
   playerMeta: LagstepPublicPlayer;
   isLocal: boolean;
   snapshotRef: React.MutableRefObject<LagstepMatchSnapshot | null>;
   colorblindMode: boolean;
+  reducedMotion: boolean;
 }) {
   const charDef = getCharacterDefinition(playerMeta.characterId);
   const accent = colorblindMode ? charDef.colorblindAccent : charDef.accentColor;
@@ -497,50 +503,203 @@ function ArenaPlayerActor({
   const rootRef = useRef<THREE.Group>(null);
   const orbRef = useRef<THREE.Group>(null);
   const runnerRef = useRef<THREE.Group>(null);
-  const linkRef = useRef<THREE.Mesh>(null);
+  const dotsMeshRef = useRef<THREE.InstancedMesh>(null);
+  const particlesMeshRef = useRef<THREE.InstancedMesh>(null);
+  const spawnPulseRef = useRef<THREE.Mesh>(null);
   const animModeRef = useRef<ChibiAnimMode>("ShyIdle");
 
+  // Client-side orb path history for evenly spaced arc-length dotted guide line
+  const orbHistoryRef = useRef<Array<{ x: number; z: number }>>([]);
+  const lastEpochRef = useRef<number | null>(null);
+  const lastStatusRef = useRef<string>("alive");
+  const respawnAnimRef = useRef<{
+    active: boolean;
+    elapsed: number;
+    duration: number;
+    hitX: number;
+    hitZ: number;
+    eliminated: boolean;
+  }>({ active: false, elapsed: 0, duration: 0.72, hitX: 0, hitZ: 0, eliminated: false });
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const particleDirs = useMemo(
+    () =>
+      Array.from({ length: DISSOLVE_PARTICLES }, (_, i) => {
+        const a = (i / DISSOLVE_PARTICLES) * Math.PI * 2;
+        return { dx: Math.cos(a), dy: 0.6 + (i % 3) * 0.35, dz: Math.sin(a) };
+      }),
+    []
+  );
+
   useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
     const snap = snapshotRef.current;
     const p = snap?.players.find((sp) => sp.id === playerMeta.playerId);
     if (!p || !rootRef.current) return;
 
-    // Fade out completely once eliminated (after brief fall)
-    if (p.status === "eliminated") {
-      animModeRef.current = "Hit_Blade";
+    const anim = respawnAnimRef.current;
+
+    // Detect initial spawn or respawnEpoch bump (NEVER interpolate across a respawn!)
+    if (lastEpochRef.current === null) {
+      lastEpochRef.current = p.respawnEpoch;
+      orbRef.current?.position.set(p.ox, 0.72, p.oz);
+      runnerRef.current?.position.set(p.rx, 0.02, p.rz);
+      orbHistoryRef.current = [{ x: p.ox, z: p.oz }];
+    } else if (p.respawnEpoch !== lastEpochRef.current) {
+      const oldRx = runnerRef.current?.position.x ?? p.rx;
+      const oldRz = runnerRef.current?.position.z ?? p.rz;
+      lastEpochRef.current = p.respawnEpoch;
+      // Clear orb history immediately so dotted guide line NEVER streaks across map!
+      orbHistoryRef.current = [];
+      // Snap hidden actor directly to spawn pad (zero sliding glitch)
+      orbRef.current?.position.set(p.ox, 0.72, p.oz);
+      runnerRef.current?.position.set(p.rx, 0.02, p.rz);
+      anim.active = true;
+      anim.elapsed = 0;
+      anim.duration = reducedMotion ? 0.25 : 0.78;
+      anim.hitX = oldRx;
+      anim.hitZ = oldRz;
+      anim.eliminated = false;
+    } else if (lastStatusRef.current === "alive" && p.status === "eliminated") {
+      const oldRx = runnerRef.current?.position.x ?? p.rx;
+      const oldRz = runnerRef.current?.position.z ?? p.rz;
+      orbHistoryRef.current = [];
+      anim.active = true;
+      anim.elapsed = 0;
+      anim.duration = reducedMotion ? 0.25 : 0.65;
+      anim.hitX = oldRx;
+      anim.hitZ = oldRz;
+      anim.eliminated = true;
+    }
+    lastStatusRef.current = p.status;
+
+    // Step dissolve particles & spawn ring pulse if respawn/elimination transition active
+    let hideDuringFade = false;
+    if (anim.active) {
+      anim.elapsed += dt;
+      const u = Math.min(1, anim.elapsed / anim.duration);
+      hideDuringFade = u < 0.55 || anim.eliminated;
+
+      // Burst dissolve particles at old hit position during first 55%
+      if (particlesMeshRef.current) {
+        const showParticles = u < 0.6;
+        particlesMeshRef.current.visible = showParticles;
+        if (showParticles) {
+          const pu = u / 0.6;
+          for (let i = 0; i < DISSOLVE_PARTICLES; i++) {
+            const dir = particleDirs[i];
+            const spread = pu * 1.15;
+            const s = (1 - pu) * 0.11;
+            dummy.position.set(
+              anim.hitX + dir.dx * spread,
+              0.35 + dir.dy * spread - pu * pu * 0.4,
+              anim.hitZ + dir.dz * spread
+            );
+            dummy.scale.setScalar(Math.max(0.001, s));
+            dummy.updateMatrix();
+            particlesMeshRef.current.setMatrixAt(i, dummy.matrix);
+          }
+          particlesMeshRef.current.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      // Expanding ring pulse on spawn pad during re-materialization (55%..100%)
+      if (spawnPulseRef.current) {
+        const showPulse = !anim.eliminated && u >= 0.52;
+        spawnPulseRef.current.visible = showPulse;
+        if (showPulse) {
+          const ru = (u - 0.52) / 0.48;
+          spawnPulseRef.current.position.set(p.rx, 0.04, p.rz);
+          const scale = 0.4 + ru * 1.35;
+          spawnPulseRef.current.scale.set(scale, scale, 1);
+        }
+      }
+
+      if (u >= 1) {
+        anim.active = false;
+        if (particlesMeshRef.current) particlesMeshRef.current.visible = false;
+        if (spawnPulseRef.current) spawnPulseRef.current.visible = false;
+      }
+    } else {
+      if (particlesMeshRef.current) particlesMeshRef.current.visible = false;
+      if (spawnPulseRef.current) spawnPulseRef.current.visible = false;
+    }
+
+    if (p.status === "eliminated" && !anim.active) {
       rootRef.current.visible = false;
       return;
     }
     rootRef.current.visible = true;
 
-    // Blinking invulnerability feedback
-    const blinkHide = p.invulnSec > 0 && Math.floor(state.clock.elapsedTime * 14) % 2 === 0;
-    if (runnerRef.current) {
-      runnerRef.current.visible = !blinkHide;
-    }
-
-    const lerp = Math.min(1, delta * 15);
+    // Smooth interpolation (only when NOT hidden in respawn fade)
+    const lerp = Math.min(1, dt * 15);
     animModeRef.current = p.anim === "Idle" ? "ShyIdle" : p.anim;
 
-    if (orbRef.current) {
-      orbRef.current.position.x = THREE.MathUtils.lerp(orbRef.current.position.x, p.ox, lerp);
-      orbRef.current.position.z = THREE.MathUtils.lerp(orbRef.current.position.z, p.oz, lerp);
+    if (!hideDuringFade) {
+      if (orbRef.current) {
+        orbRef.current.position.x = THREE.MathUtils.lerp(orbRef.current.position.x, p.ox, lerp);
+        orbRef.current.position.z = THREE.MathUtils.lerp(orbRef.current.position.z, p.oz, lerp);
+      }
+      if (runnerRef.current) {
+        runnerRef.current.position.x = THREE.MathUtils.lerp(runnerRef.current.position.x, p.rx, lerp);
+        runnerRef.current.position.z = THREE.MathUtils.lerp(runnerRef.current.position.z, p.rz, lerp);
+        runnerRef.current.rotation.y = p.ryaw;
+      }
+
+      // Record orb point if moved >= 0.08m
+      const hist = orbHistoryRef.current;
+      const lastPt = hist[hist.length - 1];
+      if (!lastPt || Math.hypot(p.ox - lastPt.x, p.oz - lastPt.z) >= 0.08) {
+        hist.push({ x: p.ox, z: p.oz });
+        if (hist.length > 90) hist.shift();
+      }
     }
+
+    // Invulnerability blink (eases out smoothly)
+    const blinkFreq = p.invulnSec > 0.6 ? 14 : 8;
+    const blinkHide =
+      p.invulnSec > 0 && Math.floor(state.clock.elapsedTime * blinkFreq) % 2 === 0;
+
+    if (orbRef.current) orbRef.current.visible = !hideDuringFade && p.status !== "eliminated";
     if (runnerRef.current) {
-      runnerRef.current.position.x = THREE.MathUtils.lerp(runnerRef.current.position.x, p.rx, lerp);
-      runnerRef.current.position.z = THREE.MathUtils.lerp(runnerRef.current.position.z, p.rz, lerp);
-      runnerRef.current.rotation.y = p.ryaw;
+      runnerRef.current.visible = !hideDuringFade && !blinkHide && p.status !== "eliminated";
     }
-    if (linkRef.current && orbRef.current && runnerRef.current) {
-      const ox = orbRef.current.position.x;
-      const oz = orbRef.current.position.z;
-      const rx = runnerRef.current.position.x;
-      const rz = runnerRef.current.position.z;
-      const dist = Math.hypot(ox - rx, oz - rz);
-      linkRef.current.visible = dist > 0.12;
-      linkRef.current.position.set((ox + rx) / 2, 0.08, (oz + rz) / 2);
-      linkRef.current.rotation.set(0, Math.atan2(ox - rx, oz - rz), 0);
-      linkRef.current.scale.set(0.065, 0.025, Math.max(0.08, dist));
+
+    // ALWAYS-DOTTED ARC-LENGTH GUIDE LINE (single InstancedMesh, never solid!)
+    if (dotsMeshRef.current) {
+      if (hideDuringFade || p.status === "eliminated") {
+        dotsMeshRef.current.count = 0;
+      } else {
+        const ox = orbRef.current?.position.x ?? p.ox;
+        const oz = orbRef.current?.position.z ?? p.oz;
+        const rx = runnerRef.current?.position.x ?? p.rx;
+        const rz = runnerRef.current?.position.z ?? p.rz;
+
+        // Build polyline from Orb -> recorded history -> Runner
+        const poly: Array<{ x: number; z: number }> = [{ x: ox, z: oz }];
+        const hist = orbHistoryRef.current;
+        for (let i = hist.length - 1; i >= 0; i--) {
+          const pt = hist[i];
+          if (Math.hypot(pt.x - rx, pt.z - rz) < 0.28) break;
+          poly.push(pt);
+        }
+        poly.push({ x: rx, z: rz });
+
+        const flowOffset = reducedMotion ? 0 : state.clock.elapsedTime * 0.75;
+        const dots = sampleArcLengthDots(poly, 0.36, flowOffset, MAX_GUIDE_DOTS);
+        dotsMeshRef.current.count = dots.length;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          // Gently taper dot size toward the runner
+          const radius = 0.072 * (1 - d.progress * 0.45);
+          dummy.position.set(d.x, 0.1 + (1 - d.progress) * 0.14, d.z);
+          dummy.scale.set(radius, radius * 0.6, radius);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          dotsMeshRef.current.setMatrixAt(i, dummy.matrix);
+        }
+        dotsMeshRef.current.instanceMatrix.needsUpdate = true;
+      }
     }
   });
 
@@ -557,9 +716,22 @@ function ArenaPlayerActor({
 
   return (
     <group ref={rootRef}>
-      <mesh ref={linkRef}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.6} />
+      {/* Always-Dotted Arc-Length Guide Line (1 InstancedMesh per player) */}
+      <instancedMesh ref={dotsMeshRef} args={[undefined, undefined, MAX_GUIDE_DOTS]}>
+        <sphereGeometry args={[1, 8, 8]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.88} />
+      </instancedMesh>
+
+      {/* Dissolve Burst Particles on Hit / Elimination */}
+      <instancedMesh ref={particlesMeshRef} args={[undefined, undefined, DISSOLVE_PARTICLES]} visible={false}>
+        <octahedronGeometry args={[1, 0]} />
+        <meshBasicMaterial color="#FB7185" />
+      </instancedMesh>
+
+      {/* Spawn Pad Re-Materialization Ring Pulse */}
+      <mesh ref={spawnPulseRef} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[0.45, 0.58, 28]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.85} />
       </mesh>
 
       {/* Player's Accent-Colored Orb */}
@@ -682,6 +854,7 @@ export function BigRoomScene(props: BigRoomSceneProps) {
           isLocal={pm.playerId === props.myPlayerId}
           snapshotRef={props.snapshotRef}
           colorblindMode={props.colorblindMode}
+          reducedMotion={props.reducedMotion}
         />
       ))}
     </Canvas>

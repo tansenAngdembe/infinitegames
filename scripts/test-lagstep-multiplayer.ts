@@ -16,6 +16,7 @@ import {
   rankLrsPlayers,
   stepLrsSimTick,
 } from "../src/lib/lagstep/multiplayerCore";
+import { sampleArcLengthDots } from "../src/lib/lagstep/dottedPath";
 import type {
   LagstepClientToServerEvents,
   LagstepServerToClientEvents,
@@ -61,12 +62,43 @@ async function runLrsUnitTests() {
   // Clear spawn invuln for testing hits
   for (const p of world.players) p.invulnSec = 0;
 
-  // p1 holds key, takes 1 laser hit -> loses 1 life, keeps key, gets 2.0s invuln
+  // p1 moves away from spawn, holds key, takes 1 laser hit -> respawnEpoch increments & trail clears cleanly
+  world.players[0].ox = 3.5;
+  world.players[0].oz = -2.0;
+  world.players[0].rx = 3.2;
+  world.players[0].rz = -1.5;
   world.players[0].hasKey = true;
+  assert.equal(world.players[0].respawnEpoch, 0);
   applyRunnerHit(world.players[0], world, "Laser", "Laser was on", "Hit_Laser");
   assert.equal(world.players[0].lives, 2);
+  assert.equal(world.players[0].respawnEpoch, 1, "respawnEpoch must increment on respawn");
   assert.equal(world.players[0].hasKey, true, "Key progress kept on respawn");
   assert.equal(world.players[0].invulnSec, 2.0, "2.0s invulnerability granted");
+  // Verify NO trail point crosses from old hit position to spawn pad
+  const cp = world.players[0].checkpointPos;
+  for (const pt of world.players[0].trail) {
+    assert.equal(pt.x, cp.x, "Trail X reset cleanly to spawn pad");
+    assert.equal(pt.z, cp.z, "Trail Z reset cleanly to spawn pad");
+  }
+
+  // Always-dotted arc-length spacing test on a perfectly straight 3.6m line
+  const straightDots = sampleArcLengthDots(
+    [
+      { x: 0, z: 0 },
+      { x: 3.6, z: 0 },
+    ],
+    0.36,
+    0.05,
+    48
+  );
+  assert.ok(straightDots.length >= 9, "Straight path produces evenly spaced dots");
+  for (let i = 1; i < straightDots.length; i++) {
+    const gap = Math.hypot(
+      straightDots[i].x - straightDots[i - 1].x,
+      straightDots[i].z - straightDots[i - 1].z
+    );
+    assert.ok(Math.abs(gap - 0.36) < 1e-4, `Dot spacing must be uniform 0.36m, got ${gap}`);
+  }
 
   // Immediate second hit during invuln MUST be ignored (no double hit!)
   applyRunnerHit(world.players[0], world, "Blade", "Blade hit", "Hit_Blade");

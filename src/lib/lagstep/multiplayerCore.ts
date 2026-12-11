@@ -60,6 +60,7 @@ export interface LrsPlayerSim {
   hasKey: boolean;
   checkpointPos: { x: number; z: number };
   invulnSec: number;
+  respawnEpoch: number;
   pickupTimer: number;
   escapePlace: number | null;
   escapeTimeSec: number | null;
@@ -265,6 +266,7 @@ export function createLrsSimWorld(params: {
       hasKey: false,
       checkpointPos: { x: spawn.x, z: spawn.z },
       invulnSec: SPAWN_SAFE_SEC, // 3 seconds spawn safety
+      respawnEpoch: 0,
       pickupTimer: 0,
       escapePlace: null,
       escapeTimeSec: null,
@@ -397,6 +399,7 @@ export function applyRunnerHit(
   }
 
   // Respawn orb + runner together at spawn/checkpoint with key kept & 2.0s invulnerability
+  p.respawnEpoch += 1;
   p.invulnSec = HIT_INVULN_SEC;
   p.ox = p.checkpointPos.x;
   p.oz = p.checkpointPos.z;
@@ -680,6 +683,7 @@ export function serializeLrsSnapshot(world: LrsSimWorld, nowMs: number): Lagstep
     status: p.status,
     hasKey: p.hasKey,
     invulnSec: q(p.invulnSec),
+    respawnEpoch: p.respawnEpoch,
     ghosted: !p.connected && p.status === "alive",
     escapePlace: p.escapePlace,
     escapeTimeSec: p.escapeTimeSec !== null ? q(p.escapeTimeSec) : null,

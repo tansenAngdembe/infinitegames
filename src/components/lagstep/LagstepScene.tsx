@@ -10,6 +10,7 @@ import {
   SIM_DT,
   stepLagstepSim,
 } from "@/lib/lagstep/core";
+import { sampleArcLengthDots } from "@/lib/lagstep/dottedPath";
 import { CharacterModel } from "@/components/chibi/CharacterModel";
 import type { ChibiAnimMode } from "@/components/chibi/types";
 
@@ -301,33 +302,33 @@ function ProceduralOrb({ simRef }: { simRef: React.MutableRefObject<LagstepSimSt
 }
 
 function DashedLagTrail({ simRef }: { simRef: React.MutableRefObject<LagstepSimState> }) {
-  const COUNT = 28;
+  const MAX_DOTS = 44;
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  useFrame(() => {
+  useFrame((state) => {
     const mesh = meshRef.current;
     if (!mesh) return;
     const trail = simRef.current.trail;
-    const step = Math.max(1, Math.floor((trail.length - 1) / COUNT));
-    for (let i = 0; i < COUNT; i++) {
-      const idxA = Math.min(trail.length - 1, i * step);
-      const idxB = Math.min(trail.length - 1, idxA + Math.max(1, Math.floor(step * 0.55)));
-      const a = trail[idxA];
-      const b = trail[idxB];
-      const dx = b.x - a.x;
-      const dz = b.z - a.z;
-      const dist = Math.hypot(dx, dz);
+    if (trail.length < 2) {
+      mesh.count = 0;
+      return;
+    }
+    // Build polyline from Orb (end of trail) -> Runner (index 0)
+    const poly: Array<{ x: number; z: number }> = [];
+    for (let i = trail.length - 1; i >= 0; i -= 3) {
+      poly.push({ x: trail[i].x, z: trail[i].z });
+    }
+    poly.push({ x: trail[0].x, z: trail[0].z });
 
-      if (dist < 0.01) {
-        dummy.position.set(a.x, 0.05, a.z);
-        dummy.scale.set(0.055, 0.02, 0.055);
-        dummy.rotation.set(0, 0, 0);
-      } else {
-        dummy.position.set((a.x + b.x) / 2, 0.055, (a.z + b.z) / 2);
-        dummy.rotation.set(0, Math.atan2(dx, dz), 0);
-        dummy.scale.set(0.06, 0.02, Math.min(0.22, dist * 0.72));
-      }
+    const dots = sampleArcLengthDots(poly, 0.34, state.clock.elapsedTime * 0.72, MAX_DOTS);
+    mesh.count = dots.length;
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      const r = 0.068 * (1 - d.progress * 0.42);
+      dummy.position.set(d.x, 0.09 + (1 - d.progress) * 0.14, d.z);
+      dummy.scale.set(r, r * 0.6, r);
+      dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
@@ -335,9 +336,9 @@ function DashedLagTrail({ simRef }: { simRef: React.MutableRefObject<LagstepSimS
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, COUNT]}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshBasicMaterial color="#32D9F5" transparent opacity={0.85} />
+    <instancedMesh ref={meshRef} args={[undefined, undefined, MAX_DOTS]}>
+      <sphereGeometry args={[1, 8, 8]} />
+      <meshBasicMaterial color="#32D9F5" transparent opacity={0.88} />
     </instancedMesh>
   );
 }
