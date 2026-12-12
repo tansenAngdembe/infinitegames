@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Crease — 3D Paper Folding Puzzle Game & 2-Player Fold War";
+export const alt = "Crease — 3D Paper Folding Puzzle Game";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -66,7 +66,7 @@ export default function CreaseOpenGraphImage() {
               color: "#FEF3C7",
             }}
           >
-            Daily Crease · 2-Player Fold War
+            Daily Crease · Endless · Practice
           </span>
         </div>
       </div>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Calendar, Layers, Play, Users } from "lucide-react";
+import { Calendar, Layers, Play } from "lucide-react";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
 
 const CreaseGame = dynamic(
@@ -52,7 +52,7 @@ export function CreaseLauncher({
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white">
           <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-extrabold tracking-wider text-amber-200 uppercase backdrop-blur-xs">
             <Layers className="h-3.5 w-3.5" />
-            <span>8 Paper Worlds · 48 Solver-Verified Levels · 2P Fold War</span>
+            <span>8 Paper Worlds · 48 Solver-Verified Levels · Daily Crease</span>
           </span>
 
           <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
@@ -60,7 +60,7 @@ export function CreaseLauncher({
           </h2>
           <p className="mt-2 max-w-xl text-sm text-amber-100/90 sm:text-base">
             Fold a 3D sheet of paper on your desk to bridge impossible gaps, cover spikes,
-            and guide your cardboard explorer to the exit flag.
+            and guide your handheld-console explorer to the exit flag.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -74,14 +74,6 @@ export function CreaseLauncher({
                 {initialMode === "daily" ? "Play Daily Crease" : "Play Crease 3D"}
               </span>
             </button>
-
-            <Link
-              href="/games/crease/fold-war"
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-slate-950/60 px-5 py-3.5 text-sm font-bold text-amber-100 backdrop-blur-xs transition hover:bg-slate-900/80"
-            >
-              <Users className="h-4 w-4 text-amber-400" />
-              <span>2-Player Fold War</span>
-            </Link>
 
             {initialMode !== "daily" && (
               <Link

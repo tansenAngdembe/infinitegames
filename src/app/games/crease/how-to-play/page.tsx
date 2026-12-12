@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ChevronRight, Layers, Users } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Layers } from "lucide-react";
 import { CREASE_GAME } from "@/data/games";
 import { buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "How to Play Crease – Paper Folding Rules, Controls & Tips",
   description:
-    "Learn how to fold paper sheets, hide spikes, flip switches, beat par for 3 stars, and win 2-player online Fold War in Crease.",
+    "Learn how to fold paper sheets, hide spikes, flip switches, and beat par for 3 stars across all 48 levels in Crease.",
   alternates: { canonical: `${getSiteUrl()}/games/crease/how-to-play` },
 };
 
@@ -42,7 +42,7 @@ export default function CreaseHowToPlayPage() {
             How to Play Crease
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            Master the deterministic 3D paper-folding rules, special paper tiles, and 2-player Fold War strategy.
+            Master the deterministic 3D paper-folding rules, special paper tiles, and par-fold strategy.
           </p>
         </header>
 
@@ -84,16 +84,6 @@ export default function CreaseHowToPlayPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">2-Player Fold War Rules</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              In Fold War, two players share one sheet of paper with opposite exit flags. Each turn lasts
-              10 seconds: fold the sheet along any legal crease to bring your own flag closer—or disrupt
-              your rival&apos;s bridge. Our server checks every fold with a built-in anti-trap solver so
-              neither player can ever be permanently stranded.
-            </p>
-          </section>
-
           <div className="flex flex-wrap gap-3">
             <Link
               href="/games/crease"
@@ -108,13 +98,6 @@ export default function CreaseHowToPlayPage() {
             >
               <Layers className="h-4 w-4 text-amber-500" />
               <span>Browse 8 Worlds</span>
-            </Link>
-            <Link
-              href="/games/crease/fold-war"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-sm font-bold text-[var(--text-primary)]"
-            >
-              <Users className="h-4 w-4 text-amber-500" />
-              <span>Open Fold War</span>
             </Link>
           </div>
         </div>

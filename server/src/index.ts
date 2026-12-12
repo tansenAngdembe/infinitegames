@@ -25,7 +25,6 @@ import { attachRpsNamespace } from "./rps/RpsSocketHandlers";
 import { attachTttNamespace } from "./ttt/TttSocketHandlers";
 import { attachHalfsightNamespace } from "./halfsight/HalfsightSocketHandlers";
 import { attachLagstepNamespace } from "./lagstep/LagstepSocketHandlers";
-import { attachCreaseNamespace } from "./crease/CreaseSocketHandlers";
 
 const config = loadServerConfig();
 const sessions = new PlayerSessionManager();
@@ -78,7 +77,6 @@ const httpServer = http.createServer((req, res) => {
       ttt: tttRuntime.getStats(),
       halfsight: halfsightRuntime.getStats(),
       lagstep: lagstepRuntime.getStats(),
-      crease: creaseRuntime.getStats(),
     });
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(body);
@@ -115,7 +113,6 @@ const rpsRuntime = attachRpsNamespace(io, config);
 const tttRuntime = attachTttNamespace(io, config);
 const halfsightRuntime = attachHalfsightNamespace(io);
 const lagstepRuntime = attachLagstepNamespace(io);
-const creaseRuntime = attachCreaseNamespace(io);
 
 const gameEngine = new FlappyGameEngine(config, {
   onCountdown: (roomCode, matchId, secondsLeft) => {

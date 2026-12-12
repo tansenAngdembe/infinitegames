@@ -10,7 +10,6 @@ import {
   Keyboard,
   Layers,
   Lightbulb,
-  Users,
 } from "lucide-react";
 import { FEATURE_FLAGS } from "@/lib/featureFlags";
 import { CREASE_GAME, getRelatedGames } from "@/data/games";
@@ -40,7 +39,7 @@ function buildCreaseJsonLd() {
     url: pageUrl,
     genre: ["Puzzle", "Platformer", "3D", "Origami"],
     gamePlatform: "Web browser",
-    playMode: ["SinglePlayer", "MultiPlayer"],
+    playMode: "SinglePlayer",
     applicationCategory: "Game",
     operatingSystem: "Any",
     offers: {
@@ -124,17 +123,10 @@ export default function CreasePage() {
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
               {game.tagline} Master 48 handcrafted levels across 8 paper worlds, play Daily Crease,
-              or challenge a friend in 2-player online Fold War with no download.
+              or test your skills in Endless and Practice modes with no download.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-xs font-bold">
-            <Link
-              href="/games/crease/fold-war"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[var(--text-primary)] hover:bg-amber-500/20"
-            >
-              <Users className="h-3.5 w-3.5 text-amber-500" />
-              <span>2P Fold War</span>
-            </Link>
             <Link
               href="/games/crease/worlds"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[var(--text-primary)] hover:bg-[var(--border)]"

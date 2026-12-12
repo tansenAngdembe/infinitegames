@@ -1,11 +1,8 @@
 /**
- * Automated unit + Socket.IO integration tests for CREASE.
+ * Automated unit tests for CREASE (Solo 3D paper-folding puzzle-platformer).
  * Run with: npx tsx scripts/test-crease.ts
  */
 import assert from "node:assert/strict";
-import http from "node:http";
-import { Server } from "socket.io";
-import { io as ioc, type Socket } from "socket.io-client";
 
 import {
   applyFold,
@@ -21,24 +18,6 @@ import {
   generateDailyCrease,
   generateEndlessCrease,
 } from "../src/lib/crease/levels";
-import { attachCreaseNamespace } from "../server/src/crease/CreaseSocketHandlers";
-import type {
-  CreaseClientToServerEvents,
-  CreaseServerToClientEvents,
-  FoldWarRoomState,
-} from "../src/lib/crease/protocol";
-
-function waitForEvent<T>(socket: Socket, event: string, timeoutMs = 4000): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error(`Timeout waiting for event "${event}"`));
-    }, timeoutMs);
-    socket.once(event, (data: T) => {
-      clearTimeout(timer);
-      resolve(data);
-    });
-  });
-}
 
 async function runCoreTests() {
   console.log("=== 1. Campaign Levels (48 levels across 8 worlds) ===");
@@ -166,125 +145,8 @@ async function runCoreTests() {
   console.log(`  ✓ sampleCreaseDots emitted ${dotsStraight.length} uniform dots (0.25 spacing)!`);
 }
 
-async function runFoldWarSocketTests() {
-  console.log("=== 5. Live Socket.IO Fold War Integration Tests ===");
-  const httpServer = http.createServer();
-  const io = new Server(httpServer, { cors: { origin: "*" } });
-  const creaseHandle = attachCreaseNamespace(io);
-
-  await new Promise<void>((resolve) => httpServer.listen(0, "127.0.0.1", resolve));
-  const address = httpServer.address();
-  const port = typeof address === "object" && address ? address.port : 0;
-  const url = `http://127.0.0.1:${port}/crease`;
-
-  type TypedSocket = Socket<CreaseServerToClientEvents, CreaseClientToServerEvents>;
-  const c1: TypedSocket = ioc(url, { transports: ["websocket"], forceNew: true });
-  const c2: TypedSocket = ioc(url, { transports: ["websocket"], forceNew: true });
-
-  try {
-    await Promise.all([waitForEvent(c1, "connect"), waitForEvent(c2, "connect")]);
-
-    const createAck = await new Promise<{
-      ok: boolean;
-      roomCode?: string;
-      playerId?: string;
-      reconnectToken?: string;
-      room?: FoldWarRoomState;
-    }>((resolve) => {
-      c1.emit("crease:create_room", { nickname: "Alice" }, (res) => resolve(res));
-    });
-    assert.equal(createAck.ok, true, "c1 create_room should succeed");
-    assert.ok(createAck.roomCode && createAck.roomCode.length === 6, "6-char room code expected");
-
-    const joinAck = await new Promise<{
-      ok: boolean;
-      roomCode?: string;
-      playerId?: string;
-      reconnectToken?: string;
-      room?: FoldWarRoomState;
-    }>((resolve) => {
-      c2.emit(
-        "crease:join_room",
-        { roomCode: createAck.roomCode!, nickname: "Bob" },
-        (res) => resolve(res)
-      );
-    });
-    assert.equal(joinAck.ok, true, "c2 join_room should succeed");
-
-    // Simultaneous atomic unique character lock: both request "blossom"
-    const [lock1, lock2] = await Promise.all([
-      new Promise<{ ok: boolean }>((resolve) =>
-        c1.emit("crease:select_character", { characterId: "blossom" }, resolve)
-      ),
-      new Promise<{ ok: boolean }>((resolve) =>
-        c2.emit("crease:select_character", { characterId: "blossom" }, resolve)
-      ),
-    ]);
-    assert.equal(
-      Number(lock1.ok) + Number(lock2.ok),
-      1,
-      "Exactly one player must win simultaneous unique character lock"
-    );
-    console.log("  ✓ Atomic simultaneous character lock passed (1 accepted, 1 rejected)!");
-
-    // Loser picks another unique character so both have valid unique picks, then both ready up
-    const loser = lock1.ok ? c2 : c1;
-    const altPick = await new Promise<{ ok: boolean }>((resolve) =>
-      loser.emit("crease:select_character", { characterId: "slate" }, resolve)
-    );
-    assert.equal(altPick.ok, true, "Second player should lock unique character 'slate'");
-
-    const playingPromise = new Promise<FoldWarRoomState>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("Timeout waiting for playing state")), 4000);
-      const handler = ({ room }: { room: FoldWarRoomState }) => {
-        if (room.phase === "playing") {
-          clearTimeout(timer);
-          c1.off("crease:room_updated", handler);
-          resolve(room);
-        }
-      };
-      c1.on("crease:room_updated", handler);
-    });
-    c1.emit("crease:set_ready", { ready: true });
-    c2.emit("crease:set_ready", { ready: true });
-    const matchState = await playingPromise;
-    assert.equal(matchState.phase, "playing");
-    assert.ok(matchState.sheet, "Shared sheet must be initialized");
-    console.log("  ✓ Fold War match started with shared sheet!");
-
-    // Reconnect test for c2
-    const c2Token = joinAck.reconnectToken!;
-    c2.disconnect();
-    await new Promise((r) => setTimeout(r, 150));
-
-    const c2Rejoined: TypedSocket = ioc(url, { transports: ["websocket"], forceNew: true });
-    await waitForEvent(c2Rejoined, "connect");
-    const reconAck = await new Promise<{ ok: boolean; room?: FoldWarRoomState }>((resolve) =>
-      c2Rejoined.emit(
-        "crease:reconnect",
-        { roomCode: createAck.roomCode!, reconnectToken: c2Token },
-        resolve
-      )
-    );
-    assert.equal(reconAck.ok, true, "Player 2 should reconnect cleanly with token");
-    assert.equal(reconAck.room?.players.length, 2);
-    console.log("  ✓ 30-second reconnect reservation verified!");
-
-    c2Rejoined.disconnect();
-    c1.disconnect();
-    await new Promise((r) => setTimeout(r, 150));
-    console.log(`  ✓ Server health stats: rooms=${creaseHandle.getStats().rooms}`);
-  } finally {
-    c1.disconnect();
-    c2.disconnect();
-    io.close();
-    httpServer.close();
-  }
-}
-
 async function main() {
   await runCoreTests();
-  await runFoldWarSocketTests();
   console.log("\nALL CREASE TESTS PASSED!");
   process.exit(0);
 }

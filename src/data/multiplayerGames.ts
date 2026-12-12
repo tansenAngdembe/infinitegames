@@ -22,23 +22,6 @@ export interface MultiplayerGameEntry {
  */
 export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
-    id: "crease-fold-war",
-    title: "Crease: Fold War",
-    subtitle: "2-Player Turn-Based 3D Paper Folding Duel",
-    description:
-      "Take 10-second turns folding a shared 3D sheet of paper against a friend or online rival. Bridge your own path to the exit flag while scrambling theirs—with server-verified anti-trap fairness!",
-    href: "/games/crease/fold-war",
-    thumbnailSlug: "crease",
-    playersLabel: "2 Players Online",
-    modeTag: "Fold War · 10s Turns",
-    status: "live-online",
-    highlights: [
-      "Shared 3D paper sheet with 10-second turn timer & live fold animations",
-      "Atomic unique character locking (Ink, Sunny, Blossom, Slate)",
-      "Server-authoritative anti-trap solver & 30s reconnect window",
-    ],
-  },
-  {
     id: "lagstep-multiplayer",
     title: "Lagstep: Last Runner Standing",
     subtitle: "2–4p Survival Competition • 3 Lives • 5 Unique Characters",

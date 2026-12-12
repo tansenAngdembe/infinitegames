@@ -82,12 +82,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.85,
     },
-    {
-      url: `${baseUrl}/games/crease/fold-war`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "weekly",
-      priority: 0.88,
-    },
     ...CREASE_WORLDS.map((w) => ({
       url: `${baseUrl}/games/crease/worlds/${w.slug}`,
       lastModified: LAST_MODIFIED,
