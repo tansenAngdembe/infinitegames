@@ -1,5 +1,5 @@
 import { BALL_IDS, getBallDef, type BallExpression, type BallId } from "./characters";
-import { COMBAT_WEAPON_IDS, getWeaponDef, type WeaponId } from "./weapons";
+import { COMBAT_WEAPON_IDS, getWeaponDef, WEAPON_PICKUP_POOL, type WeaponId } from "./weapons";
 
 export const SIM_HZ = 60;
 export const SIM_DT = 1 / SIM_HZ;
@@ -19,10 +19,10 @@ export const PHYSICS_CONFIG = {
   groundFriction: 0.94, // per-tick retention (~gentle deceleration on key release)
   wallRestitution: 0.52, // natural, controlled wall rebounds
   ballRestitution: 0.55, // solid ball-to-ball bounce without wild flying
-  projectileSpeed: 10.5, // units / second
-  projectileLifetime: 2.5, // seconds
+  projectileSpeed: 6.0, // reactable 5–7 u/s pointed energy projectiles
+  projectileLifetime: 3.0, // seconds
   fireInterval: 0.35, // 350ms minimum firing interval
-  weaponRespawnDelay: 8.0, // seconds after weapon pickup collected
+  weaponRespawnDelay: 1.4, // short delay after weapon exhaustion before next random weapon spawns
   shieldRespawnDelay: 10.0, // seconds after shield pickup collected
   shieldDuration: 4.0, // active energy barrier duration (seconds)
   shieldCooldown: 8.0, // cooldown between shield activations (seconds)
@@ -59,6 +59,10 @@ export interface BallEntity {
   maxHearts: number;
   /** null while unarmed; assigned when player collects a weapon pickup */
   weapon: WeaponId | null;
+  /** Remaining ammo on the currently held weapon */
+  weaponAmmo: number;
+  /** Maximum ammo of the currently held weapon */
+  weaponMaxAmmo: number;
   weaponCooldown: number;
   laserCharge: number;
   laserAimAngle: number;
@@ -87,6 +91,7 @@ export interface BallEntity {
 export interface BulletEntity {
   id: number;
   ownerId: string;
+  ownerBallId: BallId;
   weapon: WeaponId;
   x: number;
   z: number;
@@ -129,6 +134,8 @@ export interface DuelEvent {
     | "bounce_ball"
     | "fire"
     | "hit"
+    | "weapon_exhausted"
+    | "weapon_spawned"
     | "shield_activate"
     | "shield_block"
     | "shield_break"
@@ -251,11 +258,13 @@ function findValidSpawnPoint(state: DuelState): { x: number; z: number } {
 }
 
 function spawnWeaponPickup(state: DuelState, fixedPos?: { x: number; z: number }): void {
+  // Prevent duplicate weapon pickups on the arena floor
+  if (state.pickups.some((p) => p.status === "available" && p.kind === "weapon")) {
+    return;
+  }
   const pos = fixedPos ?? findValidSpawnPoint(state);
-  // Signature futuristic minigun first, then varied combat weapons on respawns
-  const weapon: WeaponId = fixedPos
-    ? "minigun"
-    : COMBAT_WEAPON_IDS[Math.floor(nextRand(state) * COMBAT_WEAPON_IDS.length)];
+  const weapon: WeaponId =
+    WEAPON_PICKUP_POOL[Math.floor(nextRand(state) * WEAPON_PICKUP_POOL.length)];
   state.pickups.push({
     id: state.nextEntityId++,
     kind: "weapon",
@@ -265,6 +274,15 @@ function spawnWeaponPickup(state: DuelState, fixedPos?: { x: number; z: number }
     z: pos.z,
     age: 0,
   });
+  if (!fixedPos) {
+    state.events.push({
+      type: "weapon_spawned",
+      x: pos.x,
+      z: pos.z,
+      weapon,
+      text: `NEW ${getWeaponDef(weapon).name.toUpperCase()} SPAWNED!`,
+    });
+  }
 }
 
 function spawnShieldPickup(state: DuelState, fixedPos?: { x: number; z: number }): void {
@@ -346,6 +364,8 @@ export function createDuelState(
       hearts: config.hearts,
       maxHearts: config.hearts,
       weapon: chosenWeapon,
+      weaponAmmo: chosenWeapon ? getWeaponDef(chosenWeapon).maxAmmo : 0,
+      weaponMaxAmmo: chosenWeapon ? getWeaponDef(chosenWeapon).maxAmmo : 0,
       weaponCooldown: 0.25,
       laserCharge: 0,
       laserAimAngle: angle + Math.PI,
@@ -549,16 +569,19 @@ function computeAiInput(state: DuelState, ball: BallEntity): PlayerInput {
   return { moveX, moveZ, fire: Boolean(ball.weapon), shield, aimAngle };
 }
 
-function fireWeapon(state: DuelState, ball: BallEntity): void {
-  if (!ball.weapon) return;
+function fireWeapon(state: DuelState, ball: BallEntity): boolean {
+  if (!ball.weapon || ball.weaponAmmo <= 0) return false;
   const def = getWeaponDef(ball.weapon);
-  if (def.isPickupUtility) return;
+  if (def.isPickupUtility) return false;
 
   const angle = ball.aimAngle;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
 
-  // Subtle controlled recoil (scaled down so shooting never throws ball out of control)
+  // Decrement ammo strictly on successful shot execution!
+  ball.weaponAmmo = Math.max(0, ball.weaponAmmo - 1);
+
+  // Subtle controlled recoil
   ball.vx -= cos * def.recoil * 0.35;
   ball.vz -= sin * def.recoil * 0.35;
 
@@ -584,10 +607,7 @@ function fireWeapon(state: DuelState, ball: BallEntity): void {
         applyDamage(state, other, ball, def.damage, nx * 4.5, nz * 4.5, def.id);
       }
     }
-    return;
-  }
-
-  if (def.kind === "beam") {
+  } else if (def.kind === "beam") {
     const beamRange = def.range ?? 14;
     const x1 = ball.x + cos * (BALL_RADIUS + 0.15);
     const z1 = ball.z + sin * (BALL_RADIUS + 0.15);
@@ -615,40 +635,73 @@ function fireWeapon(state: DuelState, ball: BallEntity): void {
         applyDamage(state, other, ball, def.damage, cos * 4.2, sin * 4.2, def.id);
       }
     }
-    return;
+  } else {
+    // Small, pointed, slower reactable projectiles (5-7 u/s), team-colored!
+    const count = def.projectilesPerShot;
+    const projSpeed = Math.max(5.0, Math.min(7.2, def.projectileSpeed || PHYSICS_CONFIG.projectileSpeed));
+    const shooterColor =
+      ball.ballId === "blue"
+        ? "#38BDF8"
+        : ball.ballId === "red"
+          ? "#FB7185"
+          : getBallDef(ball.ballId).color;
+
+    for (let i = 0; i < count; i++) {
+      const spreadOffset =
+        count === 1
+          ? (nextRand(state) - 0.5) * def.spreadRad
+          : ((i / (count - 1)) - 0.5) * def.spreadRad;
+      const shotAngle = angle + spreadOffset;
+      const sc = Math.cos(shotAngle);
+      const ss = Math.sin(shotAngle);
+
+      state.bullets.push({
+        id: state.nextEntityId++,
+        ownerId: ball.id,
+        ownerBallId: ball.ballId,
+        weapon: def.id,
+        x: ball.x + sc * (BALL_RADIUS + 0.28),
+        z: ball.z + ss * (BALL_RADIUS + 0.28),
+        vx: sc * projSpeed,
+        vz: ss * projSpeed,
+        radius: def.id === "bomb" ? 0.22 : 0.14,
+        damage: def.damage,
+        ricochetsLeft: def.ricochets,
+        piercing: Boolean(def.piercing),
+        splashRadius: def.splashRadius ?? 0,
+        age: 0,
+        maxAge: PHYSICS_CONFIG.projectileLifetime,
+        color: shooterColor,
+        hitIds: [],
+      });
+    }
   }
 
-  // Ranged projectiles (respecting PHYSICS_CONFIG.projectileSpeed & lifetime)
-  const count = def.projectilesPerShot;
-  const projSpeed = Math.max(9.0, Math.min(12.5, def.projectileSpeed || PHYSICS_CONFIG.projectileSpeed));
-  for (let i = 0; i < count; i++) {
-    const spreadOffset =
-      count === 1
-        ? (nextRand(state) - 0.5) * def.spreadRad
-        : ((i / (count - 1)) - 0.5) * def.spreadRad;
-    const shotAngle = angle + spreadOffset;
-    const sc = Math.cos(shotAngle);
-    const ss = Math.sin(shotAngle);
+  // Immediate weapon exhaustion when ammo reaches zero!
+  if (ball.weaponAmmo <= 0) {
+    const exhaustedName = def.name.toUpperCase();
+    ball.weapon = null;
+    ball.weaponAmmo = 0;
+    ball.weaponMaxAmmo = 0;
+    ball.laserCharge = 0;
 
-    state.bullets.push({
-      id: state.nextEntityId++,
-      ownerId: ball.id,
+    state.events.push({
+      type: "weapon_exhausted",
+      x: ball.x,
+      z: ball.z,
+      ballId: ball.ballId,
       weapon: def.id,
-      x: ball.x + sc * (BALL_RADIUS + 0.28),
-      z: ball.z + ss * (BALL_RADIUS + 0.28),
-      vx: sc * projSpeed,
-      vz: ss * projSpeed,
-      radius: def.id === "bomb" ? 0.24 : 0.16,
-      damage: def.damage,
-      ricochetsLeft: def.ricochets,
-      piercing: Boolean(def.piercing),
-      splashRadius: def.splashRadius ?? 0,
-      age: 0,
-      maxAge: PHYSICS_CONFIG.projectileLifetime,
-      color: def.color,
-      hitIds: [],
+      text: `${ball.name.toUpperCase()}'S ${exhaustedName} EXHAUSTED!`,
     });
+
+    // Schedule next random weapon spawn only if no weapon pickup is already on the floor or pending
+    const hasFloorWeapon = state.pickups.some((p) => p.status === "available" && p.kind === "weapon");
+    if (!hasFloorWeapon && state.weaponRespawnTimers.length === 0) {
+      state.weaponRespawnTimers.push(PHYSICS_CONFIG.weaponRespawnDelay * respawnScaleFromRate(state.itemRate));
+    }
   }
+
+  return true;
 }
 
 /**
@@ -811,8 +864,8 @@ export function stepDuelState(
       });
     }
 
-    // Weapon Shooting (Space for Blue, Enter for Red) — only when carrying a weapon!
-    if (ball.weapon) {
+    // Weapon Shooting (Space for Blue, Enter for Red) — only when carrying weapon with ammo > 0!
+    if (ball.weapon && ball.weaponAmmo > 0) {
       const wDef = getWeaponDef(ball.weapon);
       const fireInterval = Math.max(PHYSICS_CONFIG.fireInterval, wDef.cooldown);
 
@@ -821,16 +874,18 @@ export function stepDuelState(
           ball.laserCharge -= SIM_DT;
           if (ball.laserCharge <= 0) {
             ball.aimAngle = ball.laserAimAngle;
-            fireWeapon(state, ball);
-            ball.weaponCooldown = fireInterval;
+            if (fireWeapon(state, ball)) {
+              ball.weaponCooldown = fireInterval;
+            }
           }
         } else if (input.fire && ball.weaponCooldown <= 0 && enemy) {
           ball.laserCharge = wDef.chargeTime ?? 0.38;
           ball.laserAimAngle = ball.aimAngle;
         }
       } else if (input.fire && ball.weaponCooldown <= 0 && enemy) {
-        fireWeapon(state, ball);
-        ball.weaponCooldown = fireInterval;
+        if (fireWeapon(state, ball)) {
+          ball.weaponCooldown = fireInterval;
+        }
       }
     }
   }
@@ -925,17 +980,20 @@ export function stepDuelState(
     if (collector) {
       p.status = "collected";
       if (p.kind === "weapon") {
+        const wDef = getWeaponDef(p.weapon);
         collector.weapon = p.weapon;
+        collector.weaponAmmo = wDef.maxAmmo;
+        collector.weaponMaxAmmo = wDef.maxAmmo;
         collector.weaponCooldown = 0.15;
         collector.laserCharge = 0;
-        state.weaponRespawnTimers.push(PHYSICS_CONFIG.weaponRespawnDelay * rateScale);
+        // Next weapon will spawn only AFTER this weapon's ammo is exhausted!
         state.events.push({
           type: "pickup",
           x: p.x,
           z: p.z,
           ballId: collector.ballId,
           weapon: p.weapon,
-          text: `${collector.name.toUpperCase()} COLLECTED GUN!`,
+          text: `${collector.name.toUpperCase()} COLLECTED ${wDef.name.toUpperCase()} (${wDef.maxAmmo} AMMO)!`,
         });
       } else {
         collector.shieldCharges += 1;
@@ -1005,7 +1063,25 @@ export function stepDuelState(
     for (const target of state.balls) {
       if (!target.alive || target.id === b.ownerId) continue;
       if (b.hitIds.includes(target.id)) continue;
-      if (Math.hypot(target.x - b.x, target.z - b.z) <= BALL_RADIUS + b.radius) {
+      // Active shield intercepts projectiles at the outer energy barrier!
+      const effectiveRadius =
+        target.shieldActiveTimer > 0 ? BALL_RADIUS + 0.24 : BALL_RADIUS;
+      if (Math.hypot(target.x - b.x, target.z - b.z) <= effectiveRadius + b.radius) {
+        // Unified Authoritative Shield-First Damage Pipeline
+        if (target.shieldActiveTimer > 0) {
+          const bSpd = Math.hypot(b.vx, b.vz) || 1;
+          applyDamage(
+            state,
+            target,
+            owner,
+            b.damage,
+            (b.vx / bSpd) * 2.5,
+            (b.vz / bSpd) * 2.5,
+            b.weapon
+          );
+          removeBullet = true;
+          break;
+        }
         if (b.splashRadius > 0) {
           detonateBomb(state, b);
           removeBullet = true;
@@ -1022,7 +1098,7 @@ export function stepDuelState(
           b.weapon
         );
         b.hitIds.push(target.id);
-        if (!b.piercing || target.shieldActiveTimer > 0) {
+        if (!b.piercing) {
           removeBullet = true;
           break;
         }

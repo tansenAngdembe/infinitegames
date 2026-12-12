@@ -104,41 +104,86 @@ function run7GameplayTests() {
     `  ✓ TEST 2 PASSED: Max speed clamped <= ${PHYSICS_CONFIG.maxSpeed} u/s; decelerated ${speedBeforeRelease.toFixed(2)} -> ${speedAfterRelease.toFixed(2)} u/s!`
   );
 
-  console.log("=== TEST 3: WEAPON PICKUP (SINGLE OWNER) & SHOOTING ===");
-  const s3 = make2PState();
-  // Walk Blue into center weapon pickup at (0,0)
-  for (let i = 0; i < 120 && !s3.balls[0].weapon; i++) {
-    stepDuelState(s3, {
-      p1: { moveX: 1, moveZ: 0, fire: false, shield: false },
-      p2: { moveX: 0, moveZ: 0, fire: false, shield: false },
-    });
+  console.log("=== TEST 3: WEAPON AMMO LIFECYCLE (PISTOL=3, MACHINE GUN=2) & SLOWER PROJECTILES ===");
+  // 3A: Pistol fires strictly 3 shots then detaches!
+  const sPistol = createDuelState(
+    {
+      seed: 101,
+      hearts: 10,
+      arenaSize: "standard",
+      itemRate: "normal",
+      startingWeapon: "none",
+      fighters: [
+        { id: "p1", ballId: "blue", name: "Blue", isAi: false, startingWeapon: "pistol" },
+        { id: "p2", ballId: "red", name: "Red", isAi: false, startingWeapon: null },
+      ],
+    },
+    true
+  );
+  assert.equal(sPistol.balls[0].weaponAmmo, 3, "Pistol must start with 3 ammo");
+  let pistolShots = 0;
+  for (let i = 0; i < 180; i++) {
+    stepDuelState(sPistol, { p1: { moveX: 0, moveZ: 0, fire: true, shield: false } });
+    if (sPistol.events.some((e) => e.type === "fire")) pistolShots++;
+    for (const b of sPistol.bullets) {
+      const spd = Math.hypot(b.vx, b.vz);
+      assert.ok(spd >= 4.9 && spd <= 7.3, `Projectile speed ${spd.toFixed(2)} must be in 5-7 u/s range`);
+      assert.equal(b.color, "#38BDF8", "Blue projectile must be blue, not white");
+    }
   }
-  assert.ok(s3.balls[0].weapon !== null, "Blue must collect the center weapon");
-  assert.equal(s3.balls[1].weapon, null, "Red must NOT also receive the same weapon");
-  assert.equal(s3.pickups.filter((p) => p.kind === "weapon").length, 0, "Pickup removed after collection");
+  assert.equal(pistolShots, 3, "Pistol must fire strictly 3 successful shots");
+  assert.equal(sPistol.balls[0].weapon, null, "Pistol must detach after 3rd shot");
+  assert.equal(sPistol.balls[0].weaponAmmo, 0, "Ammo must be 0 after exhaustion");
 
-  // Shoot with Space (fire: true)
-  for (let i = 0; i < 20; i++) {
-    stepDuelState(s3, {
-      p1: { moveX: 0, moveZ: 0, fire: true, shield: false },
-    });
+  // 3B: Machine Gun fires strictly 2 firing actions then detaches!
+  const sMg = createDuelState(
+    {
+      seed: 202,
+      hearts: 10,
+      arenaSize: "standard",
+      itemRate: "normal",
+      startingWeapon: "none",
+      fighters: [
+        { id: "p1", ballId: "blue", name: "Blue", isAi: false, startingWeapon: "minigun" },
+        { id: "p2", ballId: "red", name: "Red", isAi: false, startingWeapon: null },
+      ],
+    },
+    true
+  );
+  assert.equal(sMg.balls[0].weaponAmmo, 2, "Machine Gun must start with 2 ammo");
+  let mgShots = 0;
+  for (let i = 0; i < 160; i++) {
+    stepDuelState(sMg, { p1: { moveX: 0, moveZ: 0, fire: true, shield: false } });
+    if (sMg.events.some((e) => e.type === "fire")) mgShots++;
   }
-  assert.ok(s3.bullets.length > 0, "Armed Blue must fire projectiles when fire=true");
-  console.log(`  ✓ TEST 3 PASSED: Blue collected ${s3.balls[0].weapon} exclusively and fired ${s3.bullets.length} projectile(s)!`);
+  assert.equal(mgShots, 2, "Machine Gun must fire strictly 2 firing actions");
+  assert.equal(sMg.balls[0].weapon, null, "Machine Gun must detach after 2nd firing action");
+  console.log("  ✓ TEST 3 PASSED: Pistol (3 shots), Machine Gun (2 shots), exhaustion & 5-7 u/s colored projectiles verified!");
 
-  console.log("=== TEST 4: AUTOMATIC WEAPON RESPAWN (8s) ===");
-  // Advance 8.2 seconds
-  for (let i = 0; i < Math.ceil((PHYSICS_CONFIG.weaponRespawnDelay + 0.3) * SIM_HZ); i++) {
-    stepDuelState(s3);
+  console.log("=== TEST 4: RANDOM WEAPON RESPAWN AFTER EXHAUSTION (NO DUPLICATES) ===");
+  const s4 = make2PState();
+  // Walk Blue onto center weapon pickup
+  for (let i = 0; i < 120 && !s4.balls[0].weapon; i++) {
+    stepDuelState(s4, { p1: { moveX: 1, moveZ: 0, fire: false, shield: false } });
   }
-  const respawnedWeapons = s3.pickups.filter((p) => p.kind === "weapon");
-  assert.equal(respawnedWeapons.length, 1, "A new weapon pickup must respawn after 8s");
-  assert.ok(s3.balls[0].weapon !== null, "Blue retains its held weapon");
+  assert.ok(s4.balls[0].weapon !== null, "Blue collected initial weapon");
+  assert.equal(s4.pickups.filter((p) => p.kind === "weapon").length, 0, "No weapon on floor while held");
+  // Exhaust Blue's weapon
+  for (let i = 0; i < 240 && s4.balls[0].weapon !== null; i++) {
+    stepDuelState(s4, { p1: { moveX: 0, moveZ: 0, fire: true, shield: false } });
+  }
+  assert.equal(s4.balls[0].weapon, null, "Weapon exhausted and detached");
+  // Wait for respawn delay
+  for (let i = 0; i < Math.ceil((PHYSICS_CONFIG.weaponRespawnDelay + 0.5) * SIM_HZ); i++) {
+    stepDuelState(s4);
+  }
+  const respawnedWeapons = s4.pickups.filter((p) => p.kind === "weapon");
+  assert.equal(respawnedWeapons.length, 1, "Exactly 1 new random weapon pickup must spawn after exhaustion");
   assert.ok(
-    Math.hypot(respawnedWeapons[0].x, respawnedWeapons[0].z) < s3.arenaRadius - 0.8,
+    Math.hypot(respawnedWeapons[0].x, respawnedWeapons[0].z) < s4.arenaRadius - 0.8,
     "Respawned weapon must be inside arena boundary"
   );
-  console.log("  ✓ TEST 4 PASSED: Weapon respawned cleanly inside arena after 8s!");
+  console.log(`  ✓ TEST 4 PASSED: Random ${respawnedWeapons[0].weapon} spawned inside arena with zero duplicates!`);
 
   console.log("=== TEST 5: SHIELD PICKUP, ACTIVATION & PROJECTILE BLOCKING ===");
   const s5 = make2PState();
@@ -162,23 +207,25 @@ function run7GameplayTests() {
   s5.bullets.push({
     id: 999,
     ownerId: "p2",
+    ownerBallId: "red",
     weapon: "minigun",
     x: s5.balls[0].x,
     z: s5.balls[0].z,
-    vx: -10,
+    vx: -6,
     vz: 0,
-    radius: 0.16,
+    radius: 0.14,
     damage: 2,
     ricochetsLeft: 0,
     piercing: false,
     splashRadius: 0,
     age: 0,
     maxAge: 2,
-    color: "#F59E0B",
+    color: "#FB7185",
     hitIds: [],
   });
   stepDuelState(s5);
   assert.equal(s5.balls[0].hearts, heartsBefore, "Active shield must block incoming projectile damage");
+  assert.equal(s5.bullets.length, 0, "Blocked projectile must be removed immediately");
   console.log("  ✓ TEST 5 PASSED: Shield collected, activated (4s/8s CD), and blocked enemy projectile!");
 
   console.log("=== TEST 6: ARENA BOUNDARY & BALL-TO-BALL COLLISIONS ===");

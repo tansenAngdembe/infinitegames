@@ -524,19 +524,36 @@ export function BounceDuelOnlineClient() {
                       />
                     ))}
                   </div>
-                  {b.shieldActiveTimer > 0 && <Shield className="h-3.5 w-3.5 text-sky-400" />}
                   {wDef ? (
                     <span
                       className="rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950"
                       style={{ backgroundColor: wDef.color }}
                     >
-                      {wDef.name}
+                      {wDef.name.toUpperCase()} · AMMO {b.weaponAmmo}/{b.weaponMaxAmmo}
                     </span>
                   ) : (
                     <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
-                      Unarmed
+                      EMPTY
                     </span>
                   )}
+                  <span
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-black ${
+                      b.shieldActiveTimer > 0
+                        ? "bg-sky-400 text-slate-950"
+                        : b.shieldCharges > 0 && b.shieldCooldown <= 0
+                          ? "bg-sky-500/25 text-sky-300"
+                          : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    <Shield className="h-3 w-3" />
+                    {b.shieldActiveTimer > 0
+                      ? `ACTIVE ${b.shieldActiveTimer.toFixed(1)}s`
+                      : b.shieldCooldown > 0
+                        ? `CD ${b.shieldCooldown.toFixed(1)}s`
+                        : b.shieldCharges > 0
+                          ? `READY`
+                          : "NO SHIELD"}
+                  </span>
                 </div>
               );
             })}

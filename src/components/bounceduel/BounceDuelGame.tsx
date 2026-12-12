@@ -366,8 +366,8 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             }
           } else if (ev.type === "explosion") {
             bounceDuelAudio.playExplosion();
-          } else if (ev.type === "pickup") {
-            bounceDuelAudio.playPickup();
+          } else if (ev.type === "pickup" || ev.type === "weapon_exhausted" || ev.type === "weapon_spawned") {
+            if (ev.type === "pickup") bounceDuelAudio.playPickup();
             if (ev.text) setCaption(ev.text);
           } else if (ev.type === "sudden_death" && ev.text) {
             setCaption(ev.text);
@@ -851,11 +851,11 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                           className="rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950"
                           style={{ backgroundColor: wDef.color }}
                         >
-                          {wDef.name}
+                          {wDef.name.toUpperCase()} · AMMO {b.weaponAmmo}/{b.weaponMaxAmmo}
                         </span>
                       ) : (
                         <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
-                          Unarmed
+                          EMPTY
                         </span>
                       )}
                       <span

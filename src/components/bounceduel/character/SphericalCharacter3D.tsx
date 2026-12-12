@@ -49,6 +49,7 @@ export function SphericalCharacter3D({
   const rollingCoreRef = useRef<THREE.Group>(null);
   const facingGimbalRef = useRef<THREE.Group>(null);
   const weaponGimbalRef = useRef<THREE.Group>(null);
+  const coreMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
 
   const prevVelRef = useRef({ vx: ball.vx, vz: ball.vz });
   const prevHeartsRef = useRef(ball.hearts);
@@ -88,14 +89,26 @@ export function SphericalCharacter3D({
       const bob = ball.alive && !reducedMotion ? Math.abs(Math.sin(t * 6.5 + ball.slot)) * 0.03 : 0;
       rootRef.current.position.y = BALL_RADIUS + bob;
 
-      // Smooth defeat dizzy-spin & deflate disappearance
+      // Smooth defeat dizzy-spin & deflate disappearance (ONLY on actual defeat!)
       const targetScale = ball.alive ? 1 : ball.expression === "dizzy" ? 0.84 : 0.001;
       const nextS = THREE.MathUtils.lerp(rootRef.current.scale.x, targetScale, Math.min(1, dt * 10));
       rootRef.current.scale.setScalar(Math.max(0.001, nextS));
 
-      // Invulnerability blink
-      rootRef.current.visible =
-        ball.invulnTimer <= 0 || Math.floor(t * 22) % 2 === 0 || !ball.alive;
+      // CRITICAL FIX: Character MUST stay visible during normal hits!
+      // Only hide once defeated & fully deflated.
+      rootRef.current.visible = ball.alive || nextS > 0.02;
+    }
+
+    // Brief white/red emissive impact flash on hit without ever hiding the character
+    if (coreMatRef.current) {
+      if (ball.alive && ball.invulnTimer > 0) {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 42);
+        coreMatRef.current.emissive.set(pulse > 0.5 ? "#FFFFFF" : "#FF3B5C");
+        coreMatRef.current.emissiveIntensity = 0.9 + pulse * 0.6;
+      } else {
+        coreMatRef.current.emissive.set(def.emissiveColor);
+        coreMatRef.current.emissiveIntensity = 0.22;
+      }
     }
 
     if (squashRef.current && !reducedMotion) {
@@ -131,6 +144,7 @@ export function SphericalCharacter3D({
           <mesh castShadow receiveShadow>
             <sphereGeometry args={[BALL_RADIUS, 36, 28]} />
             <meshPhysicalMaterial
+              ref={coreMatRef}
               color={primaryColor}
               emissive={def.emissiveColor}
               emissiveIntensity={0.22}

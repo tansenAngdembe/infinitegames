@@ -33,7 +33,8 @@ function DynamicArenaEffects({
 }) {
   const MAX_BULLETS = 96;
   const MAX_DOTS = 64;
-  const bulletMeshRef = useRef<THREE.InstancedMesh>(null);
+  const bulletTipRef = useRef<THREE.InstancedMesh>(null);
+  const bulletTrailRef = useRef<THREE.InstancedMesh>(null);
   const dotMeshRef = useRef<THREE.InstancedMesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -49,23 +50,41 @@ function DynamicArenaEffects({
       ringRef.current.scale.set(ratio, ratio, 1);
     }
 
-    // 2. Update Instanced Bullets
-    const bMesh = bulletMeshRef.current;
-    if (bMesh) {
+    // 2. Update Pointed 3D Energy Projectiles + Subtle Rear Energy Trails (Blue / Red by shooter!)
+    const tipMesh = bulletTipRef.current;
+    const trailMesh = bulletTrailRef.current;
+    if (tipMesh && trailMesh) {
       const count = Math.min(MAX_BULLETS, s.bullets.length);
-      bMesh.count = count;
+      tipMesh.count = count;
+      trailMesh.count = count;
       for (let i = 0; i < count; i++) {
         const b = s.bullets[i];
-        dummy.position.set(b.x, 0.55, b.z);
-        dummy.rotation.set(0, t * 8, 0);
-        dummy.scale.setScalar(b.radius * 1.15);
+        const angle = Math.atan2(b.vz, b.vx);
+        const speed = Math.hypot(b.vx, b.vz) || 1;
+        const dirX = b.vx / speed;
+        const dirZ = b.vz / speed;
+
+        // Pointed cone tip oriented forward along velocity vector (+Y cone -> rotated along travel dir)
+        dummy.position.set(b.x, 0.56, b.z);
+        dummy.rotation.set(0, -angle, -Math.PI / 2);
+        dummy.scale.set(0.085, 0.28, 0.085);
         dummy.updateMatrix();
-        bMesh.setMatrixAt(i, dummy.matrix);
+        tipMesh.setMatrixAt(i, dummy.matrix);
         colorObj.set(b.color);
-        bMesh.setColorAt(i, colorObj);
+        tipMesh.setColorAt(i, colorObj);
+
+        // Subtle glowing rear energy tail right behind the pointed projectile
+        dummy.position.set(b.x - dirX * 0.22, 0.56, b.z - dirZ * 0.22);
+        dummy.rotation.set(0, -angle, -Math.PI / 2);
+        dummy.scale.set(0.042, 0.22, 0.042);
+        dummy.updateMatrix();
+        trailMesh.setMatrixAt(i, dummy.matrix);
+        trailMesh.setColorAt(i, colorObj);
       }
-      bMesh.instanceMatrix.needsUpdate = true;
-      if (bMesh.instanceColor) bMesh.instanceColor.needsUpdate = true;
+      tipMesh.instanceMatrix.needsUpdate = true;
+      if (tipMesh.instanceColor) tipMesh.instanceColor.needsUpdate = true;
+      trailMesh.instanceMatrix.needsUpdate = true;
+      if (trailMesh.instanceColor) trailMesh.instanceColor.needsUpdate = true;
     }
 
     // 3. Always-dotted arc-length guide lines (laser charge telegraph + player aim guide)
@@ -122,15 +141,20 @@ function DynamicArenaEffects({
         />
       </mesh>
 
-      {/* Instanced Bullets */}
-      <instancedMesh ref={bulletMeshRef} args={[undefined, undefined, MAX_BULLETS]}>
-        <sphereGeometry args={[1, 10, 10]} />
+      {/* Pointed 3D Energy Projectiles (Blue / Red per shooter, never white circles) */}
+      <instancedMesh ref={bulletTipRef} args={[undefined, undefined, MAX_BULLETS]}>
+        <coneGeometry args={[1, 1, 8]} />
         <meshStandardMaterial
           color="#FFFFFF"
           emissive="#FFFFFF"
-          emissiveIntensity={1.1}
+          emissiveIntensity={0.65}
+          metalness={0.35}
           roughness={0.2}
         />
+      </instancedMesh>
+      <instancedMesh ref={bulletTrailRef} args={[undefined, undefined, MAX_BULLETS]}>
+        <cylinderGeometry args={[0.8, 0.15, 1, 8]} />
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.55} />
       </instancedMesh>
 
       {/* Always-Dotted Arc-Length Aim & Laser Telegraph Guide */}
