@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
-  Calendar,
   ChevronRight,
   Gamepad2,
   HelpCircle,
@@ -120,8 +119,8 @@ export default function BounceDuelPage() {
               {game.title} — Free Online 3D Ball Battle Game
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              {game.tagline} Play Watch &amp; Guess, Duel of the Day, Solo Survival Waves,
-              Local 2-Player, or 2–4 Player Online Multiplayer directly in your browser with no download.
+              {game.tagline} Play Solo AI duels, Endless Survival Waves, Local 2-Player,
+              or 2–4 Player Online Multiplayer directly in your browser with no download.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-xs font-bold">
@@ -131,13 +130,6 @@ export default function BounceDuelPage() {
             >
               <Users className="h-3.5 w-3.5 text-purple-500" />
               <span>2–4P Online</span>
-            </Link>
-            <Link
-              href="/games/bounce-duel/duel-of-the-day"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[var(--text-primary)] hover:bg-[var(--border)]"
-            >
-              <Calendar className="h-3.5 w-3.5 text-amber-500" />
-              <span>Duel of the Day</span>
             </Link>
             <Link
               href="/games/bounce-duel/weapons"

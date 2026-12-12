@@ -107,12 +107,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/games/bounce-duel/duel-of-the-day`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "daily",
-      priority: 0.85,
-    },
-    {
       url: `${baseUrl}/games/bounce-duel/multiplayer`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",

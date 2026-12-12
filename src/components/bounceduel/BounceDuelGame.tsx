@@ -4,11 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
-  Calendar,
   Camera,
   Copy,
-  Eye,
-  Film,
   Flame,
   Gamepad2,
   Heart,
@@ -29,15 +26,12 @@ import {
   VolumeX,
   Zap,
 } from "lucide-react";
-import { BALL_CHARACTERS, type BallId, getBallDef } from "@/lib/bounceduel/characters";
+import { BALL_CHARACTERS, getBallDef } from "@/lib/bounceduel/characters";
 import {
   type AiDifficulty,
   type ArenaSizePreset,
   createDuelState,
-  decodeShareDuel,
   type DuelState,
-  encodeShareDuel,
-  generateDuelOfTheDay,
   type ItemRatePreset,
   type MatchConfig,
   type PlayerInput,
@@ -58,39 +52,23 @@ const BounceDuelScene = dynamic(
   { ssr: false }
 );
 
-type PlayMode = "watch" | "daily" | "solo" | "survival" | "local2p" | "replay";
-type ScreenView = "menu" | "pick" | "playing" | "custom" | "replays" | "settings";
+type PlayMode = "solo" | "survival" | "local2p";
+type ScreenView = "menu" | "playing" | "custom" | "settings";
 
 interface BounceDuelGameProps {
-  initialMode?: "watch" | "daily" | "solo" | "local2p";
+  initialMode?: PlayMode;
 }
 
-function makeRandomWatchConfig(
-  hearts = 10,
-  arenaSize: ArenaSizePreset = "standard",
-  itemRate: ItemRatePreset = "normal",
-  startingWeapon: WeaponId | "random" = "random"
-): MatchConfig {
-  const seed = Math.floor(Math.random() * 900_000) + 100_000;
-  const b1 = BALL_CHARACTERS[seed % BALL_CHARACTERS.length].id;
-  const b2 = BALL_CHARACTERS[(seed + 1 + (seed % 5)) % BALL_CHARACTERS.length].id;
-  const w1 =
-    startingWeapon === "random"
-      ? COMBAT_WEAPON_IDS[seed % COMBAT_WEAPON_IDS.length]
-      : startingWeapon;
-  const w2 =
-    startingWeapon === "random"
-      ? COMBAT_WEAPON_IDS[(seed + 3) % COMBAT_WEAPON_IDS.length]
-      : startingWeapon;
+function makeDefaultSoloConfig(): MatchConfig {
   return {
-    seed,
-    hearts,
-    arenaSize,
-    itemRate,
+    seed: 10042,
+    hearts: 10,
+    arenaSize: "standard",
+    itemRate: "normal",
     startingWeapon: "random",
     fighters: [
-      { id: "f1", ballId: b1, name: getBallDef(b1).name, isAi: true, aiDifficulty: "hard", startingWeapon: w1 },
-      { id: "f2", ballId: b2, name: getBallDef(b2).name, isAi: true, aiDifficulty: "hard", startingWeapon: w2 },
+      { id: "p1", ballId: "blue", name: "You", isAi: false },
+      { id: "ai_0", ballId: "red", name: "Red AI", isAi: true, aiDifficulty: "medium" },
     ],
   };
 }
@@ -102,7 +80,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
 
   const [save, setSave] = useState<BounceDuelSaveData>(() => loadBounceDuelSave());
   const [screen, setScreen] = useState<ScreenView>("menu");
-  const [mode, setMode] = useState<PlayMode>(initialMode ?? "watch");
+  const [mode, setMode] = useState<PlayMode>(initialMode ?? "solo");
   const [aiDifficulty, setAiDifficulty] = useState<AiDifficulty>("medium");
   const [survivalWave, setSurvivalWave] = useState(1);
 
@@ -112,10 +90,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
   const [customItems, setCustomItems] = useState<ItemRatePreset>("normal");
   const [customWeapon, setCustomWeapon] = useState<WeaponId | "random">("random");
 
-  // Watch & Guess / Daily state
-  const [activeConfig, setActiveConfig] = useState<MatchConfig>(() => makeRandomWatchConfig());
-  const [pickedBallId, setPickedBallId] = useState<BallId | null>(null);
-  const [dailyNumber, setDailyNumber] = useState<number | null>(null);
+  const [activeConfig, setActiveConfig] = useState<MatchConfig>(() => makeDefaultSoloConfig());
 
   // Simulation state stored in ref for 60Hz loop + lightweight UI tick snapshot
   const stateRef = useRef<DuelState>(createDuelState(activeConfig));
@@ -146,34 +121,6 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  // Support shareable duel URL (?duel=...)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get("duel");
-    if (code) {
-      const decoded = decodeShareDuel(code);
-      if (decoded) {
-        setActiveConfig(decoded);
-        setMode("watch");
-        setPickedBallId(null);
-        setDailyNumber(null);
-        stateRef.current = createDuelState(decoded);
-        setScreen("pick");
-        return;
-      }
-    }
-    if (initialMode === "daily") {
-      const today = new Date().toISOString().slice(0, 10);
-      const d = generateDuelOfTheDay(today);
-      setActiveConfig(d.config);
-      setDailyNumber(d.duelNumber);
-      setMode("daily");
-      stateRef.current = createDuelState(d.config);
-      setScreen("pick");
-    }
-  }, [initialMode]);
-
   const requestFullscreenSafe = useCallback(() => {
     const el = containerRef.current;
     if (!el || document.fullscreenElement) return;
@@ -188,7 +135,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
   }, []);
 
   const launchMatch = useCallback(
-    (cfg: MatchConfig, nextMode: PlayMode, goToPick = false) => {
+    (cfg: MatchConfig, nextMode: PlayMode) => {
       requestFullscreenSafe();
       recordPlayed("bounce-duel");
       setActiveConfig(cfg);
@@ -204,29 +151,11 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
       } else {
         setShowTutorial(false);
       }
-      setScreen(goToPick ? "pick" : "playing");
+      setScreen("playing");
       setHudTick((t) => t + 1);
     },
     [recordPlayed, requestFullscreenSafe, save.tutorialSeen]
   );
-
-  const startWatchAndGuess = useCallback(() => {
-    setPickedBallId(null);
-    setDailyNumber(null);
-    launchMatch(
-      makeRandomWatchConfig(customHearts, customArena, customItems, customWeapon),
-      "watch",
-      true
-    );
-  }, [customArena, customHearts, customItems, customWeapon, launchMatch]);
-
-  const startDuelOfTheDay = useCallback(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    const { duelNumber, config } = generateDuelOfTheDay(today);
-    setPickedBallId(null);
-    setDailyNumber(duelNumber);
-    launchMatch(config, "daily", true);
-  }, [launchMatch]);
 
   const startSoloDuel = useCallback(
     (survival = false, waveNum = 1) => {
@@ -265,8 +194,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             ...enemies,
           ],
         },
-        survival ? "survival" : "solo",
-        false
+        survival ? "survival" : "solo"
       );
     },
     [aiDifficulty, customArena, customHearts, customItems, customWeapon, launchMatch, save.selectedBall]
@@ -288,8 +216,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           { id: "p2", ballId: p2Ball, name: "P2 (Arrows)", isAi: false },
         ],
       },
-      "local2p",
-      false
+      "local2p"
     );
   }, [customArena, customHearts, customItems, customWeapon, launchMatch, save.selectedBall]);
 
@@ -310,7 +237,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           });
         }
         if (e.code === "KeyR" && stateRef.current.phase === "finished") {
-          launchMatch(activeConfig, mode, false);
+          launchMatch(activeConfig, mode);
         }
       }
     };
@@ -420,7 +347,9 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             if (save.settings.captions) setCaption(`Hit! -${ev.damage ?? 1} heart`);
           } else if (ev.type === "shield_block" || ev.type === "shield_break") {
             bounceDuelAudio.playShield(ev.type === "shield_break");
-            if (save.settings.captions) setCaption(ev.type === "shield_break" ? "Shield shattered!" : "Shield blocked!");
+            if (save.settings.captions) {
+              setCaption(ev.type === "shield_break" ? "Shield shattered!" : "Shield blocked!");
+            }
           } else if (ev.type === "explosion") {
             bounceDuelAudio.playExplosion();
           } else if (ev.type === "pickup") {
@@ -439,53 +368,14 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         if (s.phase === "finished" && !resultRecordedRef.current) {
           resultRecordedRef.current = true;
           bounceDuelAudio.playVictory();
-          const nextSave: BounceDuelSaveData = {
-            ...save,
-            dailyPicks: { ...save.dailyPicks },
-            replays: [...save.replays],
-          };
+          const nextSave: BounceDuelSaveData = { ...save };
 
-          if ((mode === "watch" || mode === "daily") && pickedBallId && s.winnerBallId) {
-            const correct = pickedBallId === s.winnerBallId;
-            nextSave.totalGuesses += 1;
-            if (correct) {
-              nextSave.correctGuesses += 1;
-              nextSave.guessStreak += 1;
-              nextSave.bestGuessStreak = Math.max(nextSave.bestGuessStreak, nextSave.guessStreak);
-              nextSave.guessPoints += 100 + nextSave.guessStreak * 25;
-            } else {
-              nextSave.guessStreak = 0;
-            }
-            if (mode === "daily" && dailyNumber) {
-              const today = new Date().toISOString().slice(0, 10);
-              nextSave.dailyPicks[today] = {
-                picked: pickedBallId,
-                winner: s.winnerBallId,
-                correct,
-                duelNumber: dailyNumber,
-              };
-            }
-            recordBestScore("bounce-duel", nextSave.guessPoints);
-          } else if (mode === "solo" && s.winnerId === "p1") {
+          if (mode === "solo" && s.winnerId === "p1") {
             nextSave.soloWins += 1;
+            recordBestScore("bounce-duel", nextSave.soloWins);
           } else if (mode === "survival" && s.winnerId === "p1") {
             nextSave.bestSurvivalWave = Math.max(nextSave.bestSurvivalWave, survivalWave);
             recordBestScore("bounce-duel", nextSave.bestSurvivalWave);
-          }
-
-          // Save compact deterministic replay if 2-fighter Watch/Daily duel
-          if ((mode === "watch" || mode === "daily") && activeConfig.fighters.length === 2) {
-            const code = encodeShareDuel(activeConfig);
-            if (code) {
-              nextSave.replays.unshift({
-                id: `${Date.now()}`,
-                label: `${activeConfig.fighters[0].name} vs ${activeConfig.fighters[1].name}`,
-                shareCode: code,
-                winnerName: s.winnerName ?? "Winner",
-                createdAt: Date.now(),
-              });
-              nextSave.replays = nextSave.replays.slice(0, 10);
-            }
           }
 
           setSave(nextSave);
@@ -501,26 +391,16 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [activeConfig, dailyNumber, mode, paused, pickedBallId, recordBestScore, save, screen, slowMo, survivalWave]);
+  }, [mode, paused, recordBestScore, save, screen, slowMo, survivalWave]);
 
   const handleCopyResult = useCallback(() => {
     const s = stateRef.current;
-    const shareCode = encodeShareDuel(activeConfig);
-    const shareUrl =
-      typeof window !== "undefined" && shareCode
-        ? `${window.location.origin}/games/bounce-duel?duel=${shareCode}`
-        : "";
-    const pickedName = pickedBallId ? getBallDef(pickedBallId).name : null;
-    const correct = pickedBallId && s.winnerBallId === pickedBallId;
-    const text =
-      mode === "daily" && dailyNumber && pickedName
-        ? `Bounce Duel #${dailyNumber}: I picked ${pickedName}. ${correct ? "Correct!" : "Missed!"} ${shareUrl}`
-        : `Bounce Duel: ${s.winnerName ?? "Winner"} won with ${s.winnerHeartsLeft} hearts left! ${shareUrl}`;
+    const text = `Bounce Duel: ${s.winnerName ?? "Winner"} won with ${s.winnerHeartsLeft} hearts left!`;
     navigator.clipboard?.writeText(text).then(() => {
-      setCopiedMsg("Result & replay link copied!");
+      setCopiedMsg("Match result copied!");
       window.setTimeout(() => setCopiedMsg(null), 2400);
     }).catch(() => {});
-  }, [activeConfig, dailyNumber, mode, pickedBallId]);
+  }, []);
 
   const handleSaveClip = useCallback(() => {
     const canvas = canvasElRef.current;
@@ -584,20 +464,17 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             BOUNCE DUEL
           </h2>
           <p className="mt-1.5 max-w-md text-xs text-slate-300 sm:text-sm">
-            Watch AI balls clash and guess the winner, battle solo through survival waves,
-            or fight 2–4 players online!
+            Steer your expressive 3D ball in Solo duels, survive Endless Waves,
+            battle Local 2-Player, or fight 2–4 players online!
           </p>
 
           {/* Stats Bar */}
           <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs font-bold">
-            <span className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-amber-300">
-              Guess Score: {save.guessPoints}
-            </span>
-            <span className="rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-rose-300">
-              Streak: {save.guessStreak} (Best {save.bestGuessStreak})
+            <span className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-cyan-300">
+              Solo Wins: {save.soloWins}
             </span>
             <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">
-              Best Wave: {save.bestSurvivalWave}
+              Best Survival Wave: {save.bestSurvivalWave}
             </span>
           </div>
 
@@ -636,24 +513,10 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           <div className="mt-5 grid w-full max-w-lg grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="button"
-              onClick={startWatchAndGuess}
+              onClick={() => startSoloDuel(false)}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-black text-slate-950 shadow-lg hover:bg-cyan-300 sm:col-span-2"
             >
-              <Eye className="h-4 w-4" /> Watch &amp; Guess (Who Will Win?)
-            </button>
-            <button
-              type="button"
-              onClick={startDuelOfTheDay}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-extrabold text-amber-200 hover:bg-amber-500/25"
-            >
-              <Calendar className="h-4 w-4" /> Duel of the Day
-            </button>
-            <button
-              type="button"
-              onClick={() => startSoloDuel(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-extrabold text-emerald-200 hover:bg-emerald-500/25"
-            >
-              <Gamepad2 className="h-4 w-4" /> Play Solo ({aiDifficulty})
+              <Gamepad2 className="h-4 w-4" /> Play Solo ({aiDifficulty} AI)
             </button>
             <button
               type="button"
@@ -684,15 +547,8 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             </button>
             <button
               type="button"
-              onClick={() => setScreen("replays")}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
-            >
-              <Film className="h-4 w-4" /> Replays ({save.replays.length})
-            </button>
-            <button
-              type="button"
               onClick={() => setScreen("settings")}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 sm:col-span-2"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
             >
               <Settings className="h-4 w-4" /> Settings &amp; Accessibility
             </button>
@@ -700,78 +556,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         </div>
       )}
 
-      {/* 2. WATCH & GUESS — "WHO WILL WIN?" PICK SCREEN */}
-      {screen === "pick" && (
-        <div className="flex h-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,#1E1B4B_0%,#070B16_70%)] p-6 text-center">
-          <span className="text-xs font-extrabold tracking-widest text-cyan-300 uppercase">
-            {mode === "daily" && dailyNumber ? `Duel of the Day #${dailyNumber}` : "Watch & Guess"}
-          </span>
-          <h2 className="mt-1 text-4xl font-black tracking-tight text-white sm:text-5xl">
-            Who will win?
-          </h2>
-          <p className="mt-1.5 text-xs text-slate-300">
-            Check both starting weapons and pick your champion to start the 3D fight!
-          </p>
-
-          <div className="mt-6 grid w-full max-w-xl grid-cols-2 gap-4">
-            {activeConfig.fighters.map((f) => {
-              const b = getBallDef(f.ballId);
-              const w = getWeaponDef(f.startingWeapon ?? "pistol");
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    setPickedBallId(f.ballId);
-                    launchMatch(activeConfig, mode, false);
-                  }}
-                  className="group flex flex-col items-center rounded-2xl border-2 border-white/15 bg-slate-900/80 p-5 transition hover:scale-[1.03] hover:border-cyan-400"
-                >
-                  <div
-                    className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-black text-slate-950 shadow-lg"
-                    style={{
-                      backgroundColor: b.color,
-                      boxShadow: `0 0 28px ${b.color}88`,
-                    }}
-                  >
-                    {b.icon}
-                  </div>
-                  <div className="mt-3 text-xl font-black text-white">{b.name}</div>
-                  <div className="text-xs text-slate-400">{b.title}</div>
-                  <div
-                    className="mt-3 rounded-lg px-2.5 py-1 text-xs font-extrabold text-slate-950"
-                    style={{ backgroundColor: w.color }}
-                  >
-                    {w.name}
-                  </div>
-                  <span className="mt-3 text-xs font-bold text-cyan-300 group-hover:underline">
-                    Pick {b.name} →
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 flex gap-3">
-            <button
-              type="button"
-              onClick={startWatchAndGuess}
-              className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/15"
-            >
-              Shuffle Matchup
-            </button>
-            <button
-              type="button"
-              onClick={() => setScreen("menu")}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-white/10"
-            >
-              Back to Menu
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 3. CUSTOM MATCH SETTINGS */}
+      {/* 2. CUSTOM MATCH SETTINGS */}
       {screen === "custom" && (
         <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#0A1020] p-6">
           <div className="space-y-4">
@@ -880,17 +665,17 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={startWatchAndGuess}
+              onClick={() => startSoloDuel(false)}
               className="rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-black text-slate-950"
             >
-              Start Watch &amp; Guess
+              Start Solo Fight
             </button>
             <button
               type="button"
-              onClick={() => startSoloDuel(false)}
+              onClick={startLocal2P}
               className="rounded-xl bg-emerald-400 px-5 py-2.5 text-xs font-black text-slate-950"
             >
-              Start Solo Fight
+              Start Local 2P
             </button>
             <button
               type="button"
@@ -903,55 +688,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         </div>
       )}
 
-      {/* 4. REPLAYS LIST */}
-      {screen === "replays" && (
-        <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#0A1020] p-6">
-          <div>
-            <h2 className="text-2xl font-black">Saved Deterministic Replays</h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Every Watch &amp; Guess duel saves its compact seed for instant 3D playback with free camera and slow motion.
-            </p>
-            <div className="mt-4 space-y-2">
-              {save.replays.length === 0 ? (
-                <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-400">
-                  No replays yet — watch a duel first!
-                </p>
-              ) : (
-                save.replays.map((r) => (
-                  <div
-                    key={r.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3"
-                  >
-                    <div>
-                      <div className="text-sm font-extrabold">{r.label}</div>
-                      <div className="text-xs text-slate-400">Winner: {r.winnerName}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const cfg = decodeShareDuel(r.shareCode);
-                        if (cfg) launchMatch(cfg, "replay", false);
-                      }}
-                      className="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-black text-slate-950"
-                    >
-                      Watch Replay
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setScreen("menu")}
-            className="mt-4 w-fit rounded-xl bg-slate-800 px-5 py-2 text-xs font-bold"
-          >
-            Back
-          </button>
-        </div>
-      )}
-
-      {/* 5. SETTINGS & ACCESSIBILITY */}
+      {/* 3. SETTINGS & ACCESSIBILITY */}
       {screen === "settings" && (
         <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#0A1020] p-6">
           <div className="space-y-4">
@@ -1022,7 +759,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         </div>
       )}
 
-      {/* 6. ACTIVE 3D ARENA + STACKED 10-HEART HUD */}
+      {/* 4. ACTIVE 3D ARENA + STACKED 10-HEART HUD */}
       {screen === "playing" && (
         <>
           <BounceDuelScene
@@ -1080,9 +817,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                           />
                         ))}
                       </div>
-                      {b.shieldHp > 0 && (
-                        <Shield className="h-3.5 w-3.5 text-sky-400" />
-                      )}
+                      {b.shieldHp > 0 && <Shield className="h-3.5 w-3.5 text-sky-400" />}
                       <span
                         className="ml-1 hidden rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950 sm:inline"
                         style={{ backgroundColor: wDef.color }}
@@ -1180,11 +915,6 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
               <div className="text-7xl font-black text-cyan-300 drop-shadow-[0_0_24px_rgba(56,189,248,0.8)]">
                 {Math.max(1, Math.ceil(s.countdownLeft))}
               </div>
-              {pickedBallId && (
-                <div className="mt-2 rounded-full bg-slate-950/80 px-4 py-1 text-xs font-bold text-amber-300">
-                  Your pick: {getBallDef(pickedBallId).name}
-                </div>
-              )}
             </div>
           )}
 
@@ -1215,8 +945,8 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             </div>
           )}
 
-          {/* Touch Controls for Solo / Survival / Local 2P (Mobile & Tablet) */}
-          {(mode === "solo" || mode === "survival" || mode === "local2p") && s.phase === "fighting" && (
+          {/* Touch Controls for Mobile & Tablet */}
+          {s.phase === "fighting" && (
             <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-end justify-between px-4 sm:hidden">
               <div className="pointer-events-auto grid grid-cols-3 gap-1">
                 <div />
@@ -1269,13 +999,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
             <div className="absolute inset-x-0 bottom-4 z-20 mx-auto w-[92%] max-w-lg rounded-2xl border border-cyan-400/40 bg-slate-950/92 p-5 text-center shadow-2xl backdrop-blur-md">
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 uppercase">
                 <Trophy className="h-4 w-4" />
-                <span>
-                  {mode === "watch" || mode === "daily"
-                    ? pickedBallId === s.winnerBallId
-                      ? "Correct Pick! +Points & Streak!"
-                      : "Nice Try — Better Luck Next Duel!"
-                    : "Match Complete"}
-                </span>
+                <span>Match Complete</span>
               </div>
               <h3 className="mt-1 text-2xl font-black text-white">
                 {s.winnerName} won with {s.winnerHeartsLeft} {s.winnerHeartsLeft === 1 ? "heart" : "hearts"} left!
@@ -1294,31 +1018,16 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                   >
                     Next Wave (Wave {survivalWave + 1}) →
                   </button>
-                ) : mode === "watch" || mode === "daily" ? (
-                  <button
-                    type="button"
-                    onClick={startWatchAndGuess}
-                    className="rounded-xl bg-cyan-400 px-4 py-2 text-xs font-black text-slate-950"
-                  >
-                    Next Random Duel
-                  </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => launchMatch(activeConfig, mode, false)}
+                    onClick={() => launchMatch(activeConfig, mode)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2 text-xs font-black text-slate-950"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Rematch
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => launchMatch(activeConfig, "replay", false)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold"
-                >
-                  <Film className="h-3.5 w-3.5" /> Replay
-                </button>
                 <button
                   type="button"
                   onClick={handleCopyResult}

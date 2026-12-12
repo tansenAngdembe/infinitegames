@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Calendar, Play, Swords, Users } from "lucide-react";
+import { Play, Swords, Users } from "lucide-react";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
 
 const BounceDuelGame = dynamic(
@@ -22,7 +22,7 @@ const BounceDuelGame = dynamic(
 );
 
 interface BounceDuelLauncherProps {
-  initialMode?: "watch" | "daily" | "solo" | "local2p";
+  initialMode?: "solo" | "survival" | "local2p";
   autoLaunch?: boolean;
 }
 
@@ -45,7 +45,7 @@ export function BounceDuelLauncher({
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white">
           <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/20 px-3 py-1 text-xs font-extrabold tracking-wider text-cyan-200 uppercase backdrop-blur-xs">
             <Swords className="h-3.5 w-3.5" />
-            <span>Watch &amp; Guess · Solo Survival · Local 2P · 2–4P Online</span>
+            <span>Solo AI · Endless Survival Waves · Local 2P · 2–4P Online</span>
           </span>
 
           <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
@@ -53,7 +53,7 @@ export function BounceDuelLauncher({
           </h2>
           <p className="mt-2 max-w-xl text-sm text-cyan-100/90 sm:text-base">
             Glossy 3D balls clash inside a glowing neon ring with 11 weapons, shields,
-            and expressive cartoon faces. Pick the winner or jump into the fight!
+            and expressive cartoon faces. Jump into the arena!
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -63,9 +63,7 @@ export function BounceDuelLauncher({
               className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-6 py-3.5 text-base font-black text-slate-950 shadow-lg shadow-cyan-950/60 transition hover:scale-[1.02] hover:bg-cyan-300"
             >
               <Play className="h-5 w-5 fill-current" />
-              <span>
-                {initialMode === "daily" ? "Play Duel of the Day" : "Play Bounce Duel 3D"}
-              </span>
+              <span>Play Bounce Duel 3D</span>
             </button>
 
             <Link
@@ -75,20 +73,10 @@ export function BounceDuelLauncher({
               <Users className="h-4 w-4 text-purple-400" />
               <span>2–4 Player Online</span>
             </Link>
-
-            {initialMode !== "daily" && (
-              <Link
-                href="/games/bounce-duel/duel-of-the-day"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-slate-950/55 px-4 py-3.5 text-sm font-bold text-slate-100 backdrop-blur-xs transition hover:bg-slate-900/80"
-              >
-                <Calendar className="h-4 w-4 text-amber-400" />
-                <span>Duel of the Day</span>
-              </Link>
-            )}
           </div>
 
           <p className="mt-4 text-xs font-medium text-cyan-200/75">
-            Free 3D browser arena · Instant play · No download · Deterministic replays
+            Free 3D browser arena · Instant play · No download
           </p>
         </div>
       </div>

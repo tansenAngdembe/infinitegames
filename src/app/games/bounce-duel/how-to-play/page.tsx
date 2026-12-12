@@ -5,9 +5,9 @@ import { BOUNCE_DUEL_GAME } from "@/data/games";
 import { buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "How to Play Bounce Duel – Rules, Controls, Watch & Guess & Online Tips",
+  title: "How to Play Bounce Duel – Rules, Controls, Solo Survival & Online Tips",
   description:
-    "Learn how to play Bounce Duel: 10-heart neon ring battles, weapon recoil, shields, Sudden Death, Watch & Guess streaks, Solo Survival, and 2–4 player online rooms.",
+    "Learn how to play Bounce Duel: 10-heart neon ring battles, weapon recoil, shields, Sudden Death, Solo Survival, Local 2-Player, and 2–4 player online rooms.",
   alternates: { canonical: `${getSiteUrl()}/games/bounce-duel/how-to-play` },
 };
 
