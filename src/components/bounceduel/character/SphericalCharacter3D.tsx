@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { getBallDef } from "@/lib/bounceduel/characters";
 import { BALL_RADIUS, type BallEntity } from "@/lib/bounceduel/core";
@@ -158,8 +159,8 @@ export function SphericalCharacter3D({
           <CharacterHeadphones primaryColor={primaryColor} glowColor={glowColor} />
         </group>
 
-        {/* 3. Integrated Front-Side Sci-Fi Weapon Mount */}
-        {ball.alive && (
+        {/* 3. Integrated Front-Side Sci-Fi Weapon Mount (only when carrying a weapon!) */}
+        {ball.alive && ball.weapon && (
           <group ref={weaponGimbalRef}>
             <CharacterWeapon
               weapon={ball.weapon}
@@ -170,9 +171,18 @@ export function SphericalCharacter3D({
           </group>
         )}
 
-        {/* 4. Energy Shield & Power-up Auras */}
+        {/* Small Visual Marker Above Weapon Owner */}
+        {ball.alive && ball.weapon && (
+          <Html position={[0, BALL_RADIUS + 0.56, 0]} center distanceFactor={15} style={{ pointerEvents: "none" }}>
+            <span className="rounded-full border border-amber-300/80 bg-slate-950/90 px-2 py-0.5 text-[10px] font-black tracking-wider text-amber-300 shadow">
+              GUN
+            </span>
+          </Html>
+        )}
+
+        {/* 4. Active Energy Shield & Power-up Auras */}
         <CharacterEffects
-          shieldHp={ball.shieldHp}
+          shieldHp={ball.shieldActiveTimer > 0 ? 1 : 0}
           magnetTimer={ball.magnetTimer}
           bootsTimer={ball.bootsTimer}
           teamGlowColor={glowColor}

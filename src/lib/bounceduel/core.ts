@@ -7,8 +7,27 @@ export const BALL_RADIUS = 0.62;
 export const DEFAULT_ARENA_RADIUS = 6.2;
 export const DEFAULT_HEARTS = 10;
 export const INVULN_SECONDS = 0.4;
-export const DASH_COOLDOWN = 2.0;
-export const SUDDEN_DEATH_START = 40;
+export const SUDDEN_DEATH_START = 55;
+
+/**
+ * Centralized physics & combat tuning configuration for easy balancing.
+ * Controlled, slower-paced, tactical spherical arena combat.
+ */
+export const PHYSICS_CONFIG = {
+  maxSpeed: 4.0, // world units / second
+  acceleration: 9.0, // units / second^2
+  groundFriction: 0.94, // per-tick retention (~gentle deceleration on key release)
+  wallRestitution: 0.52, // natural, controlled wall rebounds
+  ballRestitution: 0.55, // solid ball-to-ball bounce without wild flying
+  projectileSpeed: 10.5, // units / second
+  projectileLifetime: 2.5, // seconds
+  fireInterval: 0.35, // 350ms minimum firing interval
+  weaponRespawnDelay: 8.0, // seconds after weapon pickup collected
+  shieldRespawnDelay: 10.0, // seconds after shield pickup collected
+  shieldDuration: 4.0, // active energy barrier duration (seconds)
+  shieldCooldown: 8.0, // cooldown between shield activations (seconds)
+  pickupRadius: 0.55, // reliable contact overlap radius
+} as const;
 
 export type AiDifficulty = "easy" | "medium" | "hard";
 export type ArenaSizePreset = "compact" | "standard" | "large";
@@ -17,8 +36,9 @@ export type ItemRatePreset = "low" | "normal" | "chaos";
 export interface PlayerInput {
   moveX: number; // -1..1
   moveZ: number; // -1..1
-  dash: boolean;
-  fire: boolean; // optional manual fire trigger (auto-fire also active)
+  fire: boolean; // Space (Blue) / Enter (Red) — shoot when carrying a gun
+  shield: boolean; // Left Shift (Blue) / Right Shift (Red) — activate collected shield
+  dash?: boolean; // optional legacy compat
   aimAngle?: number | null;
 }
 
@@ -37,13 +57,20 @@ export interface BallEntity {
   aimAngle: number;
   hearts: number;
   maxHearts: number;
-  weapon: WeaponId;
+  /** null while unarmed; assigned when player collects a weapon pickup */
+  weapon: WeaponId | null;
   weaponCooldown: number;
-  laserCharge: number; // > 0 while charging laser beam
+  laserCharge: number;
   laserAimAngle: number;
   swordSwingTimer: number;
-  dashCooldown: number;
   invulnTimer: number;
+  /** Collected shield charges (1 per shield pickup) */
+  shieldCharges: number;
+  /** Remaining active transparent shield duration (> 0 blocks projectiles!) */
+  shieldActiveTimer: number;
+  /** Remaining cooldown before next shield activation */
+  shieldCooldown: number;
+  /** Legacy alias kept > 0 while shieldActiveTimer > 0 for UI/effects compat */
   shieldHp: number;
   magnetTimer: number;
   bootsTimer: number;
@@ -78,7 +105,9 @@ export interface BulletEntity {
 
 export interface PickupEntity {
   id: number;
+  kind: "weapon" | "shield";
   weapon: WeaponId;
+  status: "available" | "collected";
   x: number;
   z: number;
   age: number;
@@ -100,11 +129,11 @@ export interface DuelEvent {
     | "bounce_ball"
     | "fire"
     | "hit"
+    | "shield_activate"
     | "shield_block"
     | "shield_break"
     | "pickup"
     | "explosion"
-    | "dash"
     | "ko"
     | "sudden_death";
   x: number;
@@ -121,14 +150,15 @@ export interface MatchConfig {
   hearts: number;
   arenaSize: ArenaSizePreset;
   itemRate: ItemRatePreset;
-  startingWeapon: WeaponId | "random";
+  /** "none" = unarmed start (race for center weapon pickup!), or specific weapon */
+  startingWeapon: WeaponId | "random" | "none";
   fighters: Array<{
     id: string;
     ballId: BallId;
     name: string;
     isAi: boolean;
     aiDifficulty?: AiDifficulty;
-    startingWeapon?: WeaponId;
+    startingWeapon?: WeaponId | null;
   }>;
 }
 
@@ -143,7 +173,9 @@ export interface DuelState {
   baseArenaRadius: number;
   itemRate: ItemRatePreset;
   nextEntityId: number;
-  itemSpawnTimer: number;
+  /** Countdown timers for automatic weapon & shield respawns */
+  weaponRespawnTimers: number[];
+  shieldRespawnTimers: number[];
   suddenDeath: boolean;
   hitStopTimer: number;
   shakeIntensity: number;
@@ -179,14 +211,73 @@ export function seededPrng(seed: number): () => number {
 }
 
 export function arenaRadiusFromPreset(preset: ArenaSizePreset): number {
-  if (preset === "compact") return 5.2;
+  if (preset === "compact") return 5.4;
   if (preset === "large") return 7.4;
   return DEFAULT_ARENA_RADIUS;
 }
 
-function itemIntervalFromPreset(preset: ItemRatePreset, suddenDeath: boolean): number {
-  const base = preset === "low" ? 6.5 : preset === "chaos" ? 2.4 : 4.2;
-  return suddenDeath ? base * 0.55 : base;
+function respawnScaleFromRate(rate: ItemRatePreset): number {
+  if (rate === "low") return 1.35;
+  if (rate === "chaos") return 0.55;
+  return 1.0;
+}
+
+/** Finds a valid ground spawn point inside the arena not overlapping balls or pickups. */
+function findValidSpawnPoint(state: DuelState): { x: number; z: number } {
+  const maxR = Math.max(1.2, state.arenaRadius - 1.35);
+  for (let attempt = 0; attempt < 28; attempt++) {
+    const a = nextRand(state) * Math.PI * 2;
+    const r = (0.18 + nextRand(state) * 0.72) * maxR;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+
+    let clear = true;
+    for (const b of state.balls) {
+      if (b.alive && Math.hypot(b.x - x, b.z - z) < BALL_RADIUS + 1.35) {
+        clear = false;
+        break;
+      }
+    }
+    if (!clear) continue;
+    for (const p of state.pickups) {
+      if (p.status === "available" && Math.hypot(p.x - x, p.z - z) < 1.5) {
+        clear = false;
+        break;
+      }
+    }
+    if (clear) return { x, z };
+  }
+  return { x: 0, z: 0 };
+}
+
+function spawnWeaponPickup(state: DuelState, fixedPos?: { x: number; z: number }): void {
+  const pos = fixedPos ?? findValidSpawnPoint(state);
+  // Signature futuristic minigun first, then varied combat weapons on respawns
+  const weapon: WeaponId = fixedPos
+    ? "minigun"
+    : COMBAT_WEAPON_IDS[Math.floor(nextRand(state) * COMBAT_WEAPON_IDS.length)];
+  state.pickups.push({
+    id: state.nextEntityId++,
+    kind: "weapon",
+    weapon,
+    status: "available",
+    x: pos.x,
+    z: pos.z,
+    age: 0,
+  });
+}
+
+function spawnShieldPickup(state: DuelState, fixedPos?: { x: number; z: number }): void {
+  const pos = fixedPos ?? findValidSpawnPoint(state);
+  state.pickups.push({
+    id: state.nextEntityId++,
+    kind: "shield",
+    weapon: "shield",
+    status: "available",
+    x: pos.x,
+    z: pos.z,
+    age: 0,
+  });
 }
 
 export function createDuelState(
@@ -200,12 +291,13 @@ export function createDuelState(
     tick: 0,
     elapsed: 0,
     phase: skipIntro ? "fighting" : "countdown",
-    countdownLeft: skipIntro ? 0 : 2.6,
+    countdownLeft: skipIntro ? 0 : 2.4,
     arenaRadius: baseRadius,
     baseArenaRadius: baseRadius,
     itemRate: config.itemRate,
     nextEntityId: 1,
-    itemSpawnTimer: 2.2,
+    weaponRespawnTimers: [],
+    shieldRespawnTimers: [],
     suddenDeath: false,
     hitStopTimer: 0,
     shakeIntensity: 0,
@@ -222,20 +314,21 @@ export function createDuelState(
   };
 
   const count = config.fighters.length;
-  const spawnDist = baseRadius * 0.56;
+  const spawnDist = baseRadius * 0.6;
 
   config.fighters.forEach((f, idx) => {
-    const angle = (idx / count) * Math.PI * 2 + Math.PI;
+    // 2 players: Blue spawns cleanly on LEFT (-x, 0), Red spawns cleanly on RIGHT (+x, 0)
+    const angle = count === 2 ? (idx === 0 ? Math.PI : 0) : (idx / count) * Math.PI * 2 + Math.PI;
     const def = getBallDef(f.ballId);
-    const chosenWeapon: WeaponId =
-      f.startingWeapon ??
-      (config.startingWeapon === "random"
-        ? COMBAT_WEAPON_IDS[Math.floor(nextRand(state) * COMBAT_WEAPON_IDS.length)]
-        : config.startingWeapon);
 
-    // Give each ball a lively deterministic starting bounce impulse
-    const kickAngle = angle + Math.PI + (nextRand(state) - 0.5) * 0.9;
-    const kickSpeed = 3.2;
+    let chosenWeapon: WeaponId | null = null;
+    if (f.startingWeapon !== undefined) {
+      chosenWeapon = f.startingWeapon;
+    } else if (config.startingWeapon === "random") {
+      chosenWeapon = COMBAT_WEAPON_IDS[Math.floor(nextRand(state) * COMBAT_WEAPON_IDS.length)];
+    } else if (config.startingWeapon !== "none") {
+      chosenWeapon = config.startingWeapon;
+    }
 
     state.balls.push({
       id: f.id,
@@ -246,19 +339,21 @@ export function createDuelState(
       aiDifficulty: f.aiDifficulty ?? "medium",
       x: Math.cos(angle) * spawnDist,
       z: Math.sin(angle) * spawnDist,
-      vx: Math.cos(kickAngle) * kickSpeed,
-      vz: Math.sin(kickAngle) * kickSpeed,
-      spin: (nextRand(state) - 0.5) * 2,
+      vx: 0,
+      vz: 0,
+      spin: 0,
       aimAngle: angle + Math.PI,
       hearts: config.hearts,
       maxHearts: config.hearts,
       weapon: chosenWeapon,
-      weaponCooldown: 0.4 + nextRand(state) * 0.3,
+      weaponCooldown: 0.25,
       laserCharge: 0,
       laserAimAngle: angle + Math.PI,
       swordSwingTimer: 0,
-      dashCooldown: 0,
       invulnTimer: 0,
+      shieldCharges: 0,
+      shieldActiveTimer: 0,
+      shieldCooldown: 0,
       shieldHp: 0,
       magnetTimer: 0,
       bootsTimer: 0,
@@ -272,6 +367,14 @@ export function createDuelState(
       aiStrafeSign: idx % 2 === 0 ? 1 : -1,
     });
   });
+
+  // 1. Spawn ONE 3D futuristic weapon pickup near the center of the arena
+  spawnWeaponPickup(state, { x: 0, z: 0 });
+
+  // 2. Spawn TWO independent 3D shield pickups at separate valid locations
+  const shieldOffset = Math.min(2.8, baseRadius * 0.46);
+  spawnShieldPickup(state, { x: 0, z: -shieldOffset });
+  spawnShieldPickup(state, { x: 0, z: shieldOffset });
 
   return state;
 }
@@ -293,14 +396,12 @@ function applyDamage(
 ): void {
   if (!target.alive || target.invulnTimer > 0) return;
 
-  // Shield absorbs 1 hit cleanly!
-  if (target.shieldHp > 0) {
-    target.shieldHp -= 1;
-    target.invulnTimer = 0.25;
-    target.vx += knockX * 0.5;
-    target.vz += knockZ * 0.5;
+  // Active energy shield blocks incoming projectiles!
+  if (target.shieldActiveTimer > 0) {
+    target.vx += knockX * 0.25;
+    target.vz += knockZ * 0.25;
     state.events.push({
-      type: target.shieldHp <= 0 ? "shield_break" : "shield_block",
+      type: "shield_block",
       x: target.x,
       z: target.z,
       ballId: target.ballId,
@@ -311,8 +412,8 @@ function applyDamage(
 
   target.hearts = Math.max(0, target.hearts - amount);
   target.invulnTimer = INVULN_SECONDS;
-  target.vx += knockX;
-  target.vz += knockZ;
+  target.vx += knockX * 0.45;
+  target.vz += knockZ * 0.45;
   setExpression(target, "hurt", 0.55);
 
   if (attacker && attacker.id !== target.id) {
@@ -331,10 +432,10 @@ function applyDamage(
   });
 
   if (amount >= 2) {
-    state.hitStopTimer = 0.065;
-    state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.45);
+    state.hitStopTimer = 0.06;
+    state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.35);
   } else {
-    state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.18);
+    state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.16);
   }
 
   if (target.hearts <= 0) {
@@ -342,9 +443,9 @@ function applyDamage(
     target.eliminatedAt = state.elapsed;
     target.expression = "dizzy";
     target.expressionTimer = 0.6;
-    state.hitStopTimer = 0.085;
-    state.slowMoTimer = 0.9;
-    state.shakeIntensity = 0.85;
+    state.hitStopTimer = 0.08;
+    state.slowMoTimer = 0.85;
+    state.shakeIntensity = 0.7;
     state.events.push({
       type: "ko",
       x: target.x,
@@ -373,7 +474,7 @@ function findNearestEnemy(state: DuelState, self: BallEntity): BallEntity | null
 
 function computeAiInput(state: DuelState, ball: BallEntity): PlayerInput {
   const enemy = findNearestEnemy(state, ball);
-  if (!enemy) return { moveX: 0, moveZ: 0, dash: false, fire: false };
+  if (!enemy) return { moveX: 0, moveZ: 0, fire: false, shield: false };
 
   ball.aiDecisionTimer -= SIM_DT;
   if (ball.aiDecisionTimer <= 0) {
@@ -389,79 +490,48 @@ function computeAiInput(state: DuelState, ball: BallEntity): PlayerInput {
 
   let moveX = 0;
   let moveZ = 0;
-  let dash = false;
+  let shield = false;
 
-  // 1. Seek nearby pickup if one exists and is closer than 5.5u
-  let bestPickup: PickupEntity | null = null;
-  let bestPickupD = 5.5;
-  for (const p of state.pickups) {
-    const pd = Math.hypot(p.x - ball.x, p.z - ball.z);
-    if (pd < bestPickupD) {
-      bestPickupD = pd;
-      bestPickup = p;
-    }
-  }
-
-  // 2. Evade incoming dangerous bullet
-  let threatX = 0;
-  let threatZ = 0;
+  // 1. Activate collected shield if an enemy bullet is close!
   for (const b of state.bullets) {
     if (b.ownerId === ball.id) continue;
-    const bx = ball.x - b.x;
-    const bz = ball.z - b.z;
-    const bd = Math.hypot(bx, bz);
-    if (bd < 2.6) {
-      const dot = bx * b.vx + bz * b.vz;
-      if (dot > 0) {
-        // Perpendicular dodge vector
-        const bLen = Math.hypot(b.vx, b.vz) || 1;
-        const px = -b.vz / bLen;
-        const pz = b.vx / bLen;
-        const side = px * bx + pz * bz >= 0 ? 1 : -1;
-        threatX += px * side;
-        threatZ += pz * side;
-        if (bd < 1.7 && ball.dashCooldown <= 0 && ball.aiDifficulty !== "easy") {
-          dash = true;
-        }
-      }
+    const bd = Math.hypot(ball.x - b.x, ball.z - b.z);
+    if (bd < 2.2 && ball.shieldCharges > 0 && ball.shieldCooldown <= 0 && ball.shieldActiveTimer <= 0) {
+      shield = true;
+      break;
     }
   }
 
-  const wDef = getWeaponDef(ball.weapon);
-  const idealDist = wDef.kind === "melee" ? 1.15 : wDef.id === "shotgun" ? 2.8 : 4.2;
+  // 2. If unarmed, race straight for the nearest weapon pickup!
+  const weaponPickup = state.pickups.find((p) => p.status === "available" && p.kind === "weapon");
+  const shieldPickup = state.pickups.find((p) => p.status === "available" && p.kind === "shield");
 
-  if (Math.hypot(threatX, threatZ) > 0.1) {
-    moveX = threatX;
-    moveZ = threatZ;
-  } else if (bestPickup && (ball.hearts <= 5 || bestPickupD < 3.4)) {
-    const pdx = bestPickup.x - ball.x;
-    const pdz = bestPickup.z - ball.z;
+  if (!ball.weapon && weaponPickup) {
+    const pdx = weaponPickup.x - ball.x;
+    const pdz = weaponPickup.z - ball.z;
+    const pd = Math.hypot(pdx, pdz) || 1;
+    moveX = pdx / pd;
+    moveZ = pdz / pd;
+  } else if (ball.shieldCharges === 0 && shieldPickup && Math.hypot(shieldPickup.x - ball.x, shieldPickup.z - ball.z) < 4.5) {
+    const pdx = shieldPickup.x - ball.x;
+    const pdz = shieldPickup.z - ball.z;
     const pd = Math.hypot(pdx, pdz) || 1;
     moveX = pdx / pd;
     moveZ = pdz / pd;
   } else {
-    // Strafe + maintain ideal combat distance (retreat slightly when low HP unless sword)
+    const wDef = ball.weapon ? getWeaponDef(ball.weapon) : null;
+    const idealDist = wDef?.kind === "melee" ? 1.25 : 3.8;
     const radialBias =
-      ball.hearts <= 3 && wDef.kind !== "melee"
-        ? -0.65
-        : dist > idealDist + 0.6
-          ? 0.85
-          : dist < idealDist - 0.6
-            ? -0.65
-            : 0.15;
+      dist > idealDist + 0.6 ? 0.85 : dist < idealDist - 0.6 ? -0.55 : 0.15;
     const perpX = -nz * ball.aiStrafeSign;
     const perpZ = nx * ball.aiStrafeSign;
     moveX = nx * radialBias + perpX * 0.72;
     moveZ = nz * radialBias + perpZ * 0.72;
-
-    if (wDef.kind === "melee" && dist < 3.0 && dist > 1.5 && ball.dashCooldown <= 0) {
-      dash = true;
-    }
   }
 
-  // Keep inside shrinking ring during sudden death
+  // Keep comfortably inside arena wall
   const centerDist = Math.hypot(ball.x, ball.z);
-  if (centerDist > state.arenaRadius - 1.3) {
+  if (centerDist > state.arenaRadius - 1.2) {
     moveX -= (ball.x / (centerDist || 1)) * 1.4;
     moveZ -= (ball.z / (centerDist || 1)) * 1.4;
   }
@@ -473,13 +543,14 @@ function computeAiInput(state: DuelState, ball: BallEntity): PlayerInput {
   }
 
   const aimErr =
-    ball.aiDifficulty === "easy" ? 0.34 : ball.aiDifficulty === "medium" ? 0.15 : 0.04;
+    ball.aiDifficulty === "easy" ? 0.3 : ball.aiDifficulty === "medium" ? 0.14 : 0.04;
   const aimAngle = Math.atan2(dz, dx) + (nextRand(state) - 0.5) * aimErr;
 
-  return { moveX, moveZ, dash, fire: true, aimAngle };
+  return { moveX, moveZ, fire: Boolean(ball.weapon), shield, aimAngle };
 }
 
-function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | null): void {
+function fireWeapon(state: DuelState, ball: BallEntity): void {
+  if (!ball.weapon) return;
   const def = getWeaponDef(ball.weapon);
   if (def.isPickupUtility) return;
 
@@ -487,9 +558,9 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
 
-  // Recoil impulse pushes the ball (or lunges forward for sword)
-  ball.vx -= cos * def.recoil;
-  ball.vz -= sin * def.recoil;
+  // Subtle controlled recoil (scaled down so shooting never throws ball out of control)
+  ball.vx -= cos * def.recoil * 0.35;
+  ball.vz -= sin * def.recoil * 0.35;
 
   state.events.push({
     type: "fire",
@@ -502,16 +573,6 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
   if (def.kind === "melee") {
     ball.swordSwingTimer = 0.24;
     const range = def.range ?? 2.1;
-    // Deflect nearby enemy bullets on swing!
-    for (const b of state.bullets) {
-      if (b.ownerId === ball.id) continue;
-      const bd = Math.hypot(b.x - ball.x, b.z - ball.z);
-      if (bd <= range) {
-        b.ownerId = ball.id;
-        b.vx = -b.vx * 1.15;
-        b.vz = -b.vz * 1.15;
-      }
-    }
     for (const other of state.balls) {
       if (!other.alive || other.id === ball.id) continue;
       const dx = other.x - ball.x;
@@ -520,7 +581,7 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
       if (d <= range + BALL_RADIUS) {
         const nx = dx / (d || 1);
         const nz = dz / (d || 1);
-        applyDamage(state, other, ball, def.damage, nx * 6.5, nz * 6.5, def.id);
+        applyDamage(state, other, ball, def.damage, nx * 4.5, nz * 4.5, def.id);
       }
     }
     return;
@@ -543,7 +604,6 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
       timer: 0.22,
     });
 
-    // Ray-circle intersection for all enemies
     for (const other of state.balls) {
       if (!other.alive || other.id === ball.id) continue;
       const ox = other.x - x1;
@@ -552,14 +612,15 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
       if (proj < 0 || proj > beamRange) continue;
       const perp = Math.abs(ox * -sin + oz * cos);
       if (perp <= BALL_RADIUS + 0.22) {
-        applyDamage(state, other, ball, def.damage, cos * 5.8, sin * 5.8, def.id);
+        applyDamage(state, other, ball, def.damage, cos * 4.2, sin * 4.2, def.id);
       }
     }
     return;
   }
 
-  // Ranged projectiles (pistol, minigun, shotgun, sniper, boomerang, bomb)
+  // Ranged projectiles (respecting PHYSICS_CONFIG.projectileSpeed & lifetime)
   const count = def.projectilesPerShot;
+  const projSpeed = Math.max(9.0, Math.min(12.5, def.projectileSpeed || PHYSICS_CONFIG.projectileSpeed));
   for (let i = 0; i < count; i++) {
     const spreadOffset =
       count === 1
@@ -573,27 +634,25 @@ function fireWeapon(state: DuelState, ball: BallEntity, target: BallEntity | nul
       id: state.nextEntityId++,
       ownerId: ball.id,
       weapon: def.id,
-      x: ball.x + sc * (BALL_RADIUS + 0.25),
-      z: ball.z + ss * (BALL_RADIUS + 0.25),
-      vx: sc * def.projectileSpeed,
-      vz: ss * def.projectileSpeed,
-      radius: def.id === "bomb" ? 0.26 : def.id === "boomerang" ? 0.24 : 0.16,
+      x: ball.x + sc * (BALL_RADIUS + 0.28),
+      z: ball.z + ss * (BALL_RADIUS + 0.28),
+      vx: sc * projSpeed,
+      vz: ss * projSpeed,
+      radius: def.id === "bomb" ? 0.24 : 0.16,
       damage: def.damage,
       ricochetsLeft: def.ricochets,
       piercing: Boolean(def.piercing),
       splashRadius: def.splashRadius ?? 0,
       age: 0,
-      maxAge: def.id === "bomb" ? 1.8 : def.id === "boomerang" ? 2.4 : 2.8,
+      maxAge: PHYSICS_CONFIG.projectileLifetime,
       color: def.color,
       hitIds: [],
     });
   }
-
-  void target;
 }
 
 /**
- * Advances the deterministic 60 Hz simulation by exactly 1 tick.
+ * Single authoritative 60 Hz simulation update step.
  */
 export function stepDuelState(
   state: DuelState,
@@ -602,7 +661,6 @@ export function stepDuelState(
   state.events.length = 0;
   state.tick += 1;
 
-  // Decay visual timers
   if (state.shakeIntensity > 0) {
     state.shakeIntensity = Math.max(0, state.shakeIntensity - SIM_DT * 2.8);
   }
@@ -614,7 +672,7 @@ export function stepDuelState(
     if (state.beams[i].timer <= 0) state.beams.splice(i, 1);
   }
 
-  // Countdown phase before fight begins
+  // Countdown phase
   if (state.phase === "countdown") {
     state.countdownLeft -= SIM_DT;
     if (state.countdownLeft <= 0) {
@@ -626,7 +684,6 @@ export function stepDuelState(
 
   if (state.phase !== "fighting") return;
 
-  // Brief hit-stop freeze on strong hits (still decays hitStopTimer)
   if (state.hitStopTimer > 0) {
     state.hitStopTimer = Math.max(0, state.hitStopTimer - SIM_DT);
     return;
@@ -634,7 +691,7 @@ export function stepDuelState(
 
   state.elapsed += SIM_DT;
 
-  // Sudden Death after 40s to guarantee zero stalemates
+  // Sudden Death ring shrink after SUDDEN_DEATH_START seconds
   if (!state.suddenDeath && state.elapsed >= SUDDEN_DEATH_START) {
     state.suddenDeath = true;
     state.events.push({
@@ -645,39 +702,28 @@ export function stepDuelState(
     });
   }
   if (state.suddenDeath) {
-    const minRadius = 2.6;
-    state.arenaRadius = Math.max(minRadius, state.arenaRadius - SIM_DT * 0.16);
+    state.arenaRadius = Math.max(2.8, state.arenaRadius - SIM_DT * 0.12);
   }
 
-  // Periodic weapon/utility item spawns
-  state.itemSpawnTimer -= SIM_DT;
-  if (state.itemSpawnTimer <= 0 && state.pickups.length < 3) {
-    state.itemSpawnTimer = itemIntervalFromPreset(state.itemRate, state.suddenDeath);
-    const pool: WeaponId[] = [
-      "minigun",
-      "shotgun",
-      "sniper",
-      "sword",
-      "boomerang",
-      "bomb",
-      "laser",
-      "shield",
-      "magnet",
-      "boots",
-    ];
-    const w = pool[Math.floor(nextRand(state) * pool.length)];
-    const a = nextRand(state) * Math.PI * 2;
-    const r = (0.2 + nextRand(state) * 0.55) * state.arenaRadius;
-    state.pickups.push({
-      id: state.nextEntityId++,
-      weapon: w,
-      x: Math.cos(a) * r,
-      z: Math.sin(a) * r,
-      age: 0,
-    });
+  // Automatic Weapon Respawn Timers (8s default)
+  for (let i = state.weaponRespawnTimers.length - 1; i >= 0; i--) {
+    state.weaponRespawnTimers[i] -= SIM_DT;
+    if (state.weaponRespawnTimers[i] <= 0) {
+      state.weaponRespawnTimers.splice(i, 1);
+      spawnWeaponPickup(state);
+    }
   }
 
-  // Update each ball: inputs, timers, movement, weapons
+  // Automatic Shield Respawn Timers (10s default)
+  for (let i = state.shieldRespawnTimers.length - 1; i >= 0; i--) {
+    state.shieldRespawnTimers[i] -= SIM_DT;
+    if (state.shieldRespawnTimers[i] <= 0) {
+      state.shieldRespawnTimers.splice(i, 1);
+      spawnShieldPickup(state);
+    }
+  }
+
+  // Update each ball: timers, controlled movement, shield activation, manual shooting
   for (const ball of state.balls) {
     if (!ball.alive) {
       if (ball.expressionTimer > 0) {
@@ -688,74 +734,56 @@ export function stepDuelState(
     }
 
     if (ball.invulnTimer > 0) ball.invulnTimer = Math.max(0, ball.invulnTimer - SIM_DT);
-    if (ball.dashCooldown > 0) ball.dashCooldown = Math.max(0, ball.dashCooldown - SIM_DT);
     if (ball.weaponCooldown > 0) ball.weaponCooldown = Math.max(0, ball.weaponCooldown - SIM_DT);
     if (ball.swordSwingTimer > 0) ball.swordSwingTimer = Math.max(0, ball.swordSwingTimer - SIM_DT);
-    if (ball.magnetTimer > 0) ball.magnetTimer = Math.max(0, ball.magnetTimer - SIM_DT);
-    if (ball.bootsTimer > 0) ball.bootsTimer = Math.max(0, ball.bootsTimer - SIM_DT);
+    if (ball.shieldCooldown > 0) ball.shieldCooldown = Math.max(0, ball.shieldCooldown - SIM_DT);
+    if (ball.shieldActiveTimer > 0) {
+      ball.shieldActiveTimer = Math.max(0, ball.shieldActiveTimer - SIM_DT);
+    }
+    ball.shieldHp = ball.shieldActiveTimer > 0 ? 1 : 0;
 
     if (ball.expressionTimer > 0) {
       ball.expressionTimer -= SIM_DT;
+    } else if (ball.hearts <= 2) {
+      ball.expression = ball.ballId === "purple" ? "angry" : "scared";
     } else {
-      // Dynamic default expression based on health & character personality
-      if (ball.hearts <= 2) {
-        ball.expression = ball.ballId === "purple" ? "angry" : "scared";
-      } else if (ball.ballId === "purple" && ball.hearts < ball.maxHearts) {
-        ball.expression = "angry";
-      } else {
-        ball.expression = getBallDef(ball.ballId).defaultExpression;
-      }
+      ball.expression = getBallDef(ball.ballId).defaultExpression;
     }
 
     const input: PlayerInput = ball.isAi
       ? computeAiInput(state, ball)
-      : inputsByBallId[ball.id] ?? { moveX: 0, moveZ: 0, dash: false, fire: true };
+      : inputsByBallId[ball.id] ?? { moveX: 0, moveZ: 0, fire: false, shield: false };
 
-    const speedBoost = ball.bootsTimer > 0 ? 1.42 : 1.0;
-    const accel = 16.5 * speedBoost;
-    const maxSpeed = 6.4 * speedBoost;
-
-    // Normalize move input
+    // Controlled, smooth acceleration & gentle deceleration
     const mLen = Math.hypot(input.moveX, input.moveZ);
     const mx = mLen > 1 ? input.moveX / mLen : input.moveX;
     const mz = mLen > 1 ? input.moveZ / mLen : input.moveZ;
 
-    ball.vx += mx * accel * SIM_DT;
-    ball.vz += mz * accel * SIM_DT;
+    ball.vx += mx * PHYSICS_CONFIG.acceleration * SIM_DT;
+    ball.vz += mz * PHYSICS_CONFIG.acceleration * SIM_DT;
 
-    // Dash impulse
-    if (input.dash && ball.dashCooldown <= 0) {
-      const dashDirX = mLen > 0.1 ? mx : Math.cos(ball.aimAngle);
-      const dashDirZ = mLen > 0.1 ? mz : Math.sin(ball.aimAngle);
-      ball.vx += dashDirX * 8.2 * speedBoost;
-      ball.vz += dashDirZ * 8.2 * speedBoost;
-      ball.dashCooldown = ball.bootsTimer > 0 ? DASH_COOLDOWN * 0.55 : DASH_COOLDOWN;
-      state.events.push({
-        type: "dash",
-        x: ball.x,
-        z: ball.z,
-        ballId: ball.ballId,
-      });
-    }
+    // Gentle ground friction (smooth slowdown when keys are released)
+    const frictionFactor = Math.pow(PHYSICS_CONFIG.groundFriction, SIM_DT * 60);
+    ball.vx *= frictionFactor;
+    ball.vz *= frictionFactor;
 
-    // Gentle air drag (keeps lively arcade bouncing without stopping dead)
-    const drag = Math.exp(-1.55 * SIM_DT);
-    ball.vx *= drag;
-    ball.vz *= drag;
-
-    // Soft speed cap (allows knockback spikes to decay smoothly)
+    // Strict max speed clamp (4.0 u/s) so movement never gets wildly fast
     const spd = Math.hypot(ball.vx, ball.vz);
-    if (spd > maxSpeed * 1.9) {
-      const s = (maxSpeed * 1.9) / spd;
+    if (spd > PHYSICS_CONFIG.maxSpeed) {
+      const s = PHYSICS_CONFIG.maxSpeed / spd;
       ball.vx *= s;
       ball.vz *= s;
+    }
+    if (spd < 0.02 && mLen < 0.05) {
+      ball.vx = 0;
+      ball.vz = 0;
     }
 
     ball.x += ball.vx * SIM_DT;
     ball.z += ball.vz * SIM_DT;
-    ball.spin = (ball.vx * 0.45 - ball.vz * 0.45);
+    ball.spin = ball.vx * 0.35 - ball.vz * 0.35;
 
-    // Aim at nearest enemy (or manual aim angle if provided)
+    // Aim automatically toward nearest opponent
     const enemy = findNearestEnemy(state, ball);
     if (typeof input.aimAngle === "number") {
       ball.aimAngle = input.aimAngle;
@@ -763,52 +791,51 @@ export function stepDuelState(
       ball.aimAngle = Math.atan2(enemy.z - ball.z, enemy.x - ball.x);
     }
 
-    // Weapon firing / laser charge
-    const wDef = getWeaponDef(ball.weapon);
-    if (wDef.kind === "beam") {
-      if (ball.laserCharge > 0) {
-        ball.laserCharge -= SIM_DT;
-        if (ball.laserCharge <= 0) {
-          ball.aimAngle = ball.laserAimAngle;
-          fireWeapon(state, ball, enemy);
-          ball.weaponCooldown = wDef.cooldown;
-        }
-      } else if (ball.weaponCooldown <= 0 && enemy && (ball.isAi || input.fire)) {
-        ball.laserCharge = wDef.chargeTime ?? 0.42;
-        ball.laserAimAngle = ball.aimAngle;
-      }
-    } else if (ball.weaponCooldown <= 0 && enemy && (ball.isAi || input.fire)) {
-      if (wDef.kind !== "melee" || Math.hypot(enemy.x - ball.x, enemy.z - ball.z) < 2.9) {
-        fireWeapon(state, ball, enemy);
-        ball.weaponCooldown = wDef.cooldown;
-      }
+    // Shield Activation (Left Shift for Blue, Right Shift for Red)
+    if (
+      input.shield &&
+      ball.shieldCharges > 0 &&
+      ball.shieldActiveTimer <= 0 &&
+      ball.shieldCooldown <= 0
+    ) {
+      ball.shieldCharges -= 1;
+      ball.shieldActiveTimer = PHYSICS_CONFIG.shieldDuration;
+      ball.shieldCooldown = PHYSICS_CONFIG.shieldCooldown;
+      ball.shieldHp = 1;
+      state.events.push({
+        type: "shield_activate",
+        x: ball.x,
+        z: ball.z,
+        ballId: ball.ballId,
+        text: `${ball.name.toUpperCase()} ACTIVATED SHIELD!`,
+      });
     }
 
-    // Magnet utility pulls nearby pickups & bends enemy bullets slightly away
-    if (ball.magnetTimer > 0) {
-      for (const p of state.pickups) {
-        const pdx = ball.x - p.x;
-        const pdz = ball.z - p.z;
-        const pd = Math.hypot(pdx, pdz);
-        if (pd > 0.1 && pd < 5.0) {
-          p.x += (pdx / pd) * 4.5 * SIM_DT;
-          p.z += (pdz / pd) * 4.5 * SIM_DT;
+    // Weapon Shooting (Space for Blue, Enter for Red) — only when carrying a weapon!
+    if (ball.weapon) {
+      const wDef = getWeaponDef(ball.weapon);
+      const fireInterval = Math.max(PHYSICS_CONFIG.fireInterval, wDef.cooldown);
+
+      if (wDef.kind === "beam") {
+        if (ball.laserCharge > 0) {
+          ball.laserCharge -= SIM_DT;
+          if (ball.laserCharge <= 0) {
+            ball.aimAngle = ball.laserAimAngle;
+            fireWeapon(state, ball);
+            ball.weaponCooldown = fireInterval;
+          }
+        } else if (input.fire && ball.weaponCooldown <= 0 && enemy) {
+          ball.laserCharge = wDef.chargeTime ?? 0.38;
+          ball.laserAimAngle = ball.aimAngle;
         }
-      }
-      for (const b of state.bullets) {
-        if (b.ownerId === ball.id) continue;
-        const bdx = b.x - ball.x;
-        const bdz = b.z - ball.z;
-        const bd = Math.hypot(bdx, bdz);
-        if (bd > 0.2 && bd < 2.8) {
-          b.vx += (bdx / bd) * 7.5 * SIM_DT;
-          b.vz += (bdz / bd) * 7.5 * SIM_DT;
-        }
+      } else if (input.fire && ball.weaponCooldown <= 0 && enemy) {
+        fireWeapon(state, ball);
+        ball.weaponCooldown = fireInterval;
       }
     }
   }
 
-  // Ball-to-Ring Wall Collisions (lively restitution 0.94)
+  // Circular Arena Wall Collisions (natural, controlled rebound — restitution 0.52)
   for (const ball of state.balls) {
     if (!ball.alive) continue;
     const dist = Math.hypot(ball.x, ball.z);
@@ -820,20 +847,20 @@ export function stepDuelState(
       ball.z = nz * maxDist;
       const vn = ball.vx * nx + ball.vz * nz;
       if (vn > 0) {
-        ball.vx -= 1.94 * vn * nx;
-        ball.vz -= 1.94 * vn * nz;
+        ball.vx -= (1 + PHYSICS_CONFIG.wallRestitution) * vn * nx;
+        ball.vz -= (1 + PHYSICS_CONFIG.wallRestitution) * vn * nz;
         state.events.push({
           type: "bounce_wall",
           x: nx * state.arenaRadius,
           z: nz * state.arenaRadius,
           ballId: ball.ballId,
-          intensity: Math.min(1, vn / 8),
+          intensity: Math.min(1, vn / 4),
         });
       }
     }
   }
 
-  // Ball-to-Ball Elastic Collisions
+  // Ball-to-Ball Collisions (controlled restitution 0.55)
   for (let i = 0; i < state.balls.length; i++) {
     const a = state.balls[i];
     if (!a.alive) continue;
@@ -857,7 +884,7 @@ export function stepDuelState(
         const rvz = b.vz - a.vz;
         const relNorm = rvx * nx + rvz * nz;
         if (relNorm < 0) {
-          const impulse = -0.98 * relNorm;
+          const impulse = -(1 + PHYSICS_CONFIG.ballRestitution) * 0.5 * relNorm;
           a.vx -= impulse * nx;
           a.vz -= impulse * nz;
           b.vx += impulse * nx;
@@ -866,58 +893,71 @@ export function stepDuelState(
             type: "bounce_ball",
             x: (a.x + b.x) * 0.5,
             z: (a.z + b.z) * 0.5,
-            intensity: Math.min(1, Math.abs(relNorm) / 8),
+            intensity: Math.min(1, Math.abs(relNorm) / 4),
           });
         }
       }
     }
   }
 
-  // Update Pickups & Collection
+  // Atomic Single-Owner Weapon & Shield Pickup Collection
+  const rateScale = respawnScaleFromRate(state.itemRate);
   for (let i = state.pickups.length - 1; i >= 0; i--) {
     const p = state.pickups[i];
-    p.age += SIM_DT;
-    if (p.age > 14) {
+    if (p.status !== "available") {
       state.pickups.splice(i, 1);
       continue;
     }
-    let collected = false;
+    p.age += SIM_DT;
+
+    // Pick the single closest colliding player so two players can NEVER collect the same pickup!
+    let collector: BallEntity | null = null;
+    let bestDist = BALL_RADIUS + PHYSICS_CONFIG.pickupRadius;
     for (const ball of state.balls) {
       if (!ball.alive) continue;
-      if (Math.hypot(ball.x - p.x, ball.z - p.z) <= BALL_RADIUS + 0.45) {
-        const wDef = getWeaponDef(p.weapon);
-        if (p.weapon === "shield") {
-          ball.shieldHp = Math.min(2, ball.shieldHp + 1);
-        } else if (p.weapon === "magnet") {
-          ball.magnetTimer = 7.0;
-        } else if (p.weapon === "boots") {
-          ball.bootsTimer = 8.0;
-        } else {
-          ball.weapon = p.weapon;
-          ball.weaponCooldown = Math.min(ball.weaponCooldown, 0.25);
-          ball.laserCharge = 0;
-        }
+      const d = Math.hypot(ball.x - p.x, ball.z - p.z);
+      if (d <= bestDist) {
+        bestDist = d;
+        collector = ball;
+      }
+    }
+
+    if (collector) {
+      p.status = "collected";
+      if (p.kind === "weapon") {
+        collector.weapon = p.weapon;
+        collector.weaponCooldown = 0.15;
+        collector.laserCharge = 0;
+        state.weaponRespawnTimers.push(PHYSICS_CONFIG.weaponRespawnDelay * rateScale);
         state.events.push({
           type: "pickup",
           x: p.x,
           z: p.z,
-          ballId: ball.ballId,
+          ballId: collector.ballId,
           weapon: p.weapon,
-          text: `${ball.name} grabbed ${wDef.name}!`,
+          text: `${collector.name.toUpperCase()} COLLECTED GUN!`,
         });
-        collected = true;
-        break;
+      } else {
+        collector.shieldCharges += 1;
+        state.shieldRespawnTimers.push(PHYSICS_CONFIG.shieldRespawnDelay * rateScale);
+        state.events.push({
+          type: "pickup",
+          x: p.x,
+          z: p.z,
+          ballId: collector.ballId,
+          weapon: "shield",
+          text: `${collector.name.toUpperCase()} COLLECTED SHIELD!`,
+        });
       }
+      state.pickups.splice(i, 1);
     }
-    if (collected) state.pickups.splice(i, 1);
   }
 
-  // Update Bullets, Boomerang Curve, Wall Ricochets, Bombs & Hits
+  // Update Projectiles, Ricochets, Bombs & Hits
   for (let i = state.bullets.length - 1; i >= 0; i--) {
     const b = state.bullets[i];
     b.age += SIM_DT;
 
-    // Boomerang smoothly curves back toward its owner after 0.55s
     if (b.weapon === "boomerang" && b.age > 0.55) {
       const owner = state.balls.find((x) => x.id === b.ownerId);
       if (owner && owner.alive) {
@@ -936,7 +976,6 @@ export function stepDuelState(
     b.x += b.vx * SIM_DT;
     b.z += b.vz * SIM_DT;
 
-    // Ring wall ricochet
     const dist = Math.hypot(b.x, b.z);
     if (dist > state.arenaRadius - b.radius) {
       if (b.ricochetsLeft > 0) {
@@ -949,9 +988,7 @@ export function stepDuelState(
         b.vx -= 2 * vn * nx;
         b.vz -= 2 * vn * nz;
       } else {
-        if (b.splashRadius > 0) {
-          detonateBomb(state, b);
-        }
+        if (b.splashRadius > 0) detonateBomb(state, b);
         state.bullets.splice(i, 1);
         continue;
       }
@@ -963,7 +1000,6 @@ export function stepDuelState(
       continue;
     }
 
-    // Bullet-to-Ball Hit Check
     let removeBullet = false;
     const owner = state.balls.find((x) => x.id === b.ownerId) ?? null;
     for (const target of state.balls) {
@@ -981,12 +1017,12 @@ export function stepDuelState(
           target,
           owner,
           b.damage,
-          (b.vx / bSpd) * 4.6,
-          (b.vz / bSpd) * 4.6,
+          (b.vx / bSpd) * 3.8,
+          (b.vz / bSpd) * 3.8,
           b.weapon
         );
         b.hitIds.push(target.id);
-        if (!b.piercing) {
+        if (!b.piercing || target.shieldActiveTimer > 0) {
           removeBullet = true;
           break;
         }
@@ -1019,7 +1055,7 @@ function detonateBomb(state: DuelState, bomb: BulletEntity): void {
     weapon: "bomb",
     intensity: 1,
   });
-  state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.55);
+  state.shakeIntensity = Math.min(1, state.shakeIntensity + 0.45);
 
   for (const target of state.balls) {
     if (!target.alive) continue;
@@ -1030,14 +1066,13 @@ function detonateBomb(state: DuelState, bomb: BulletEntity): void {
       const nx = dx / (d || 1);
       const nz = dz / (d || 1);
       const dmg = target.id === bomb.ownerId ? 1 : bomb.damage;
-      applyDamage(state, target, owner, dmg, nx * 6.5, nz * 6.5, "bomb");
+      applyDamage(state, target, owner, dmg, nx * 4.5, nz * 4.5, "bomb");
     }
   }
 }
 
 /**
- * Evenly spaced arc-length dots for aim/trajectory guide lines
- * (always dotted, even on perfectly straight lines).
+ * Evenly spaced arc-length dots for aim/trajectory guide lines.
  */
 export function sampleAimDots(
   x1: number,
@@ -1063,7 +1098,6 @@ export function sampleAimDots(
   return out;
 }
 
-/** Deterministic Duel of the Day generator seeded from YYYY-MM-DD. */
 export function generateDuelOfTheDay(dateStr: string): {
   duelNumber: number;
   config: MatchConfig;
@@ -1081,9 +1115,6 @@ export function generateDuelOfTheDay(dateStr: string): {
   let b2 = BALL_IDS[Math.floor(rng() * BALL_IDS.length)];
   if (b2 === b1) b2 = BALL_IDS[(BALL_IDS.indexOf(b1) + 1) % BALL_IDS.length];
 
-  const w1 = COMBAT_WEAPON_IDS[Math.floor(rng() * COMBAT_WEAPON_IDS.length)];
-  const w2 = COMBAT_WEAPON_IDS[Math.floor(rng() * COMBAT_WEAPON_IDS.length)];
-
   return {
     duelNumber,
     config: {
@@ -1091,30 +1122,15 @@ export function generateDuelOfTheDay(dateStr: string): {
       hearts: DEFAULT_HEARTS,
       arenaSize: "standard",
       itemRate: "normal",
-      startingWeapon: "random",
+      startingWeapon: "none",
       fighters: [
-        {
-          id: "f1",
-          ballId: b1,
-          name: getBallDef(b1).name,
-          isAi: true,
-          aiDifficulty: "hard",
-          startingWeapon: w1,
-        },
-        {
-          id: "f2",
-          ballId: b2,
-          name: getBallDef(b2).name,
-          isAi: true,
-          aiDifficulty: "hard",
-          startingWeapon: w2,
-        },
+        { id: "f1", ballId: b1, name: getBallDef(b1).name, isAi: true, aiDifficulty: "hard" },
+        { id: "f2", ballId: b2, name: getBallDef(b2).name, isAi: true, aiDifficulty: "hard" },
       ],
     },
   };
 }
 
-/** Compact URL-safe share code for exact deterministic Watch & Guess replays. */
 export function encodeShareDuel(config: MatchConfig): string {
   const f1 = config.fighters[0];
   const f2 = config.fighters[1];
@@ -1147,24 +1163,10 @@ export function decodeShareDuel(code: string): MatchConfig | null {
     hearts,
     arenaSize: "standard",
     itemRate: "normal",
-    startingWeapon: "random",
+    startingWeapon: "none",
     fighters: [
-      {
-        id: "f1",
-        ballId: b1,
-        name: getBallDef(b1).name,
-        isAi: true,
-        aiDifficulty: "hard",
-        startingWeapon: w1,
-      },
-      {
-        id: "f2",
-        ballId: b2,
-        name: getBallDef(b2).name,
-        isAi: true,
-        aiDifficulty: "hard",
-        startingWeapon: w2,
-      },
+      { id: "f1", ballId: b1, name: getBallDef(b1).name, isAi: true, aiDifficulty: "hard", startingWeapon: w1 },
+      { id: "f2", ballId: b2, name: getBallDef(b2).name, isAi: true, aiDifficulty: "hard", startingWeapon: w2 },
     ],
   };
 }

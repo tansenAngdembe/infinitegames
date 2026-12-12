@@ -74,7 +74,7 @@ function DynamicArenaEffects({
       let idx = 0;
       const flow = reducedMotion ? 0 : t * 0.9;
       for (const ball of s.balls) {
-        if (!ball.alive) continue;
+        if (!ball.alive || !ball.weapon) continue;
         const showGuide = ball.laserCharge > 0 || !ball.isAi;
         if (!showGuide) continue;
         const len = ball.laserCharge > 0 ? 11.5 : 3.4;
@@ -157,23 +157,83 @@ function DynamicArenaEffects({
         );
       })}
 
-      {/* Floating Weapon & Utility Pickups */}
+      {/* Floating 3D Futuristic Minigun & Energy Shield Pickups */}
       {s.pickups.map((p) => {
         const w = getWeaponDef(p.weapon);
+        const bobY = 0.52 + Math.sin(p.age * 4) * 0.08;
+        if (p.kind === "weapon") {
+          return (
+            <group key={p.id} position={[p.x, 0, p.z]}>
+              {/* Glowing Ground Indicator Ring */}
+              <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[0.42, 0.56, 28]} />
+                <meshBasicMaterial color="#F59E0B" transparent opacity={0.8} side={THREE.DoubleSide} />
+              </mesh>
+              {/* Floating Rotating 3D Futuristic Minigun */}
+              <group position={[0, bobY, 0]} rotation={[0.15, p.age * 2.2, 0]}>
+                <mesh castShadow>
+                  <boxGeometry args={[0.44, 0.24, 0.24]} />
+                  <meshStandardMaterial color="#111827" metalness={0.8} roughness={0.25} />
+                </mesh>
+                {/* Glowing Energy Core */}
+                <mesh position={[0, 0.14, 0]}>
+                  <sphereGeometry args={[0.09, 12, 10]} />
+                  <meshStandardMaterial color={w.color} emissive={w.color} emissiveIntensity={1.8} />
+                </mesh>
+                {/* Multi-barrel cluster */}
+                <group position={[0.42, 0, 0]}>
+                  {[0, 1, 2, 3, 4, 5].map((i) => {
+                    const a = (i / 6) * Math.PI * 2;
+                    return (
+                      <mesh
+                        key={i}
+                        position={[0, Math.cos(a) * 0.065, Math.sin(a) * 0.065]}
+                        rotation={[0, 0, Math.PI / 2]}
+                      >
+                        <cylinderGeometry args={[0.022, 0.022, 0.46, 8]} />
+                        <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
+                      </mesh>
+                    );
+                  })}
+                </group>
+              </group>
+              <Html position={[0, 1.05, 0]} center distanceFactor={15} style={{ pointerEvents: "none" }}>
+                <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-slate-950 shadow">
+                  {w.name}
+                </span>
+              </Html>
+            </group>
+          );
+        }
+
+        // 3D Floating Cyan Energy Shield Pickup
         return (
-          <group key={p.id} position={[p.x, 0.48, p.z]}>
-            <mesh rotation={[0.5, p.age * 2.5, 0.3]}>
-              <octahedronGeometry args={[0.32, 0]} />
-              <meshStandardMaterial
-                color={w.color}
-                emissive={w.color}
-                emissiveIntensity={0.95}
-                roughness={0.2}
-              />
+          <group key={p.id} position={[p.x, 0, p.z]}>
+            {/* Distinct Cyan Ground Indicator Ring */}
+            <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.4, 0.54, 28]} />
+              <meshBasicMaterial color="#38BDF8" transparent opacity={0.8} side={THREE.DoubleSide} />
             </mesh>
-            <Html position={[0, 0.52, 0]} center distanceFactor={15} style={{ pointerEvents: "none" }}>
-              <span className="rounded bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-white shadow">
-                {w.name}
+            <group position={[0, bobY, 0]} rotation={[p.age * 1.4, p.age * 2.4, 0]}>
+              <mesh>
+                <icosahedronGeometry args={[0.28, 1]} />
+                <meshPhysicalMaterial
+                  color="#38BDF8"
+                  emissive="#0EA5E9"
+                  emissiveIntensity={1.1}
+                  transparent
+                  opacity={0.42}
+                  roughness={0.1}
+                />
+              </mesh>
+              <mesh>
+                <icosahedronGeometry args={[0.31, 1]} />
+                <meshBasicMaterial color="#7DD3FC" wireframe />
+              </mesh>
+            </group>
+            <Html position={[0, 1.0, 0]} center distanceFactor={15} style={{ pointerEvents: "none" }}>
+              <span className="rounded bg-sky-400 px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap text-slate-950 shadow">
+                SHIELD
               </span>
             </Html>
           </group>

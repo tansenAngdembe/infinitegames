@@ -65,9 +65,9 @@ function makeDefaultSoloConfig(): MatchConfig {
     hearts: 10,
     arenaSize: "standard",
     itemRate: "normal",
-    startingWeapon: "random",
+    startingWeapon: "none",
     fighters: [
-      { id: "p1", ballId: "blue", name: "You", isAi: false },
+      { id: "p1", ballId: "blue", name: "Blue", isAi: false },
       { id: "ai_0", ballId: "red", name: "Red AI", isAi: true, aiDifficulty: "medium" },
     ],
   };
@@ -88,7 +88,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
   const [customHearts, setCustomHearts] = useState<5 | 10 | 20>(10);
   const [customArena, setCustomArena] = useState<ArenaSizePreset>("standard");
   const [customItems, setCustomItems] = useState<ItemRatePreset>("normal");
-  const [customWeapon, setCustomWeapon] = useState<WeaponId | "random">("random");
+  const [customWeapon, setCustomWeapon] = useState<WeaponId | "random" | "none">("none");
 
   const [activeConfig, setActiveConfig] = useState<MatchConfig>(() => makeDefaultSoloConfig());
 
@@ -107,8 +107,8 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
 
   // Keyboard & touch input refs
   const keysRef = useRef<Set<string>>(new Set());
-  const touchMoveRef = useRef({ x: 0, z: 0, dash: false });
-  const touchP2Ref = useRef({ x: 0, z: 0, dash: false });
+  const touchMoveRef = useRef({ x: 0, z: 0, fire: false, shield: false });
+  const touchP2Ref = useRef({ x: 0, z: 0, fire: false, shield: false });
   const lastCountdownIntRef = useRef(3);
 
   useEffect(() => {
@@ -201,8 +201,6 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
   );
 
   const startLocal2P = useCallback(() => {
-    const p1Ball = save.selectedBall;
-    const p2Ball = BALL_CHARACTERS.find((b) => b.id !== p1Ball)?.id ?? "red";
     const seed = Math.floor(Math.random() * 900_000) + 100_000;
     launchMatch(
       {
@@ -212,15 +210,15 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         itemRate: customItems,
         startingWeapon: customWeapon,
         fighters: [
-          { id: "p1", ballId: p1Ball, name: "P1 (WASD)", isAi: false },
-          { id: "p2", ballId: p2Ball, name: "P2 (Arrows)", isAi: false },
+          { id: "p1", ballId: "blue", name: "Blue", isAi: false },
+          { id: "p2", ballId: "red", name: "Red", isAi: false },
         ],
       },
       "local2p"
     );
-  }, [customArena, customHearts, customItems, customWeapon, launchMatch, save.selectedBall]);
+  }, [customArena, customHearts, customItems, customWeapon, launchMatch]);
 
-  // Keyboard listeners
+  // Simultaneous keyboard listeners + window blur safety (prevents stuck movement!)
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -244,11 +242,16 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
     const onUp = (e: KeyboardEvent) => {
       keysRef.current.delete(e.code);
     };
+    const onBlur = () => {
+      keysRef.current.clear();
+    };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", onBlur);
     };
   }, [activeConfig, launchMatch, mode, screen]);
 
@@ -270,52 +273,60 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
       const timeScale = slowMo ? 0.35 : s.slowMoTimer > 0 ? 0.32 : 1;
       acc += rawDt * timeScale;
 
-      // Read keyboard + gamepad + touch inputs
+      // Read simultaneous keyboard + gamepad + touch inputs
+      // BLUE (P1): WASD Move · Space Shoot · Left Shift Shield
       const keys = keysRef.current;
       let p1x = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
       let p1z = (keys.has("KeyS") ? 1 : 0) - (keys.has("KeyW") ? 1 : 0);
-      let p1Dash = keys.has("Space");
+      let p1Fire = keys.has("Space");
+      let p1Shield = keys.has("ShiftLeft");
 
-      // In Solo/Survival, Arrow keys also control P1
+      // In Solo/Survival, Arrow keys + Enter/ShiftRight also work for P1
       if (mode === "solo" || mode === "survival") {
         p1x += (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
         p1z += (keys.has("ArrowDown") ? 1 : 0) - (keys.has("ArrowUp") ? 1 : 0);
+        if (keys.has("Enter")) p1Fire = true;
+        if (keys.has("ShiftRight")) p1Shield = true;
       }
 
-      // Gamepad support for P1
       const gp = navigator.getGamepads?.()?.[0];
       if (gp) {
         if (Math.abs(gp.axes[0] ?? 0) > 0.2) p1x = gp.axes[0];
         if (Math.abs(gp.axes[1] ?? 0) > 0.2) p1z = gp.axes[1];
-        if (gp.buttons[0]?.pressed) p1Dash = true;
+        if (gp.buttons[0]?.pressed) p1Fire = true;
+        if (gp.buttons[1]?.pressed) p1Shield = true;
       }
 
       if (Math.abs(touchMoveRef.current.x) > 0.05 || Math.abs(touchMoveRef.current.z) > 0.05) {
         p1x = touchMoveRef.current.x;
         p1z = touchMoveRef.current.z;
       }
-      if (touchMoveRef.current.dash) {
-        p1Dash = true;
-        touchMoveRef.current.dash = false;
+      if (touchMoveRef.current.fire) p1Fire = true;
+      if (touchMoveRef.current.shield) {
+        p1Shield = true;
+        touchMoveRef.current.shield = false;
       }
 
       const inputs: Record<string, PlayerInput> = {
-        p1: { moveX: p1x, moveZ: p1z, dash: p1Dash, fire: true },
+        p1: { moveX: p1x, moveZ: p1z, fire: p1Fire, shield: p1Shield },
       };
 
+      // RED (P2): Arrows Move · Enter Shoot · Right Shift Shield
       if (mode === "local2p") {
         let p2x = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
         let p2z = (keys.has("ArrowDown") ? 1 : 0) - (keys.has("ArrowUp") ? 1 : 0);
-        let p2Dash = keys.has("Enter") || keys.has("ShiftRight");
+        let p2Fire = keys.has("Enter");
+        let p2Shield = keys.has("ShiftRight");
         if (Math.abs(touchP2Ref.current.x) > 0.05 || Math.abs(touchP2Ref.current.z) > 0.05) {
           p2x = touchP2Ref.current.x;
           p2z = touchP2Ref.current.z;
         }
-        if (touchP2Ref.current.dash) {
-          p2Dash = true;
-          touchP2Ref.current.dash = false;
+        if (touchP2Ref.current.fire) p2Fire = true;
+        if (touchP2Ref.current.shield) {
+          p2Shield = true;
+          touchP2Ref.current.shield = false;
         }
-        inputs.p2 = { moveX: p2x, moveZ: p2z, dash: p2Dash, fire: true };
+        inputs.p2 = { moveX: p2x, moveZ: p2z, fire: p2Fire, shield: p2Shield };
       }
 
       let stepped = false;
@@ -345,6 +356,9 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           } else if (ev.type === "hit") {
             bounceDuelAudio.playHit((ev.damage ?? 1) >= 2);
             if (save.settings.captions) setCaption(`Hit! -${ev.damage ?? 1} heart`);
+          } else if (ev.type === "shield_activate") {
+            bounceDuelAudio.playShield(false);
+            if (ev.text) setCaption(ev.text);
           } else if (ev.type === "shield_block" || ev.type === "shield_break") {
             bounceDuelAudio.playShield(ev.type === "shield_break");
             if (save.settings.captions) {
@@ -355,8 +369,6 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           } else if (ev.type === "pickup") {
             bounceDuelAudio.playPickup();
             if (ev.text) setCaption(ev.text);
-          } else if (ev.type === "dash") {
-            bounceDuelAudio.playDash();
           } else if (ev.type === "sudden_death" && ev.text) {
             setCaption(ev.text);
           } else if (ev.type === "ko" && ev.text) {
@@ -639,6 +651,15 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <button
                   type="button"
+                  onClick={() => setCustomWeapon("none")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                    customWeapon === "none" ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-200"
+                  }`}
+                >
+                  Arena Pickup (Default)
+                </button>
+                <button
+                  type="button"
                   onClick={() => setCustomWeapon("random")}
                   className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
                     customWeapon === "random" ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-200"
@@ -780,13 +801,21 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
               <div className="flex flex-col gap-1.5">
                 {s.balls.map((b) => {
                   const def = getBallDef(b.ballId);
-                  const wDef = getWeaponDef(b.weapon);
+                  const wDef = b.weapon ? getWeaponDef(b.weapon) : null;
                   const lowHp = b.alive && b.hearts <= 2;
                   const maxDisplay = Math.min(20, b.maxHearts);
+                  const shieldLabel =
+                    b.shieldActiveTimer > 0
+                      ? `SHIELD ${b.shieldActiveTimer.toFixed(1)}s`
+                      : b.shieldCooldown > 0
+                        ? `CD ${b.shieldCooldown.toFixed(1)}s`
+                        : b.shieldCharges > 0
+                          ? `SHIELD x${b.shieldCharges}`
+                          : "No Shield";
                   return (
                     <div
                       key={b.id}
-                      className={`flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/75 px-2.5 py-1 backdrop-blur-xs ${
+                      className={`flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-slate-950/80 px-2.5 py-1 backdrop-blur-xs ${
                         lowHp ? "animate-pulse border-rose-500/70" : ""
                       }`}
                     >
@@ -796,7 +825,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                       >
                         {def.icon}
                       </span>
-                      <span className="w-16 truncate text-xs font-black">{b.name}</span>
+                      <span className="w-14 truncate text-xs font-black">{b.name}</span>
                       <div className="flex flex-wrap gap-0.5">
                         {Array.from({ length: maxDisplay }).map((_, idx) => (
                           <Heart
@@ -817,12 +846,29 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                           />
                         ))}
                       </div>
-                      {b.shieldHp > 0 && <Shield className="h-3.5 w-3.5 text-sky-400" />}
+                      {wDef ? (
+                        <span
+                          className="rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950"
+                          style={{ backgroundColor: wDef.color }}
+                        >
+                          {wDef.name}
+                        </span>
+                      ) : (
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
+                          Unarmed
+                        </span>
+                      )}
                       <span
-                        className="ml-1 hidden rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950 sm:inline"
-                        style={{ backgroundColor: wDef.color }}
+                        className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-black ${
+                          b.shieldActiveTimer > 0
+                            ? "bg-sky-400 text-slate-950"
+                            : b.shieldCharges > 0 && b.shieldCooldown <= 0
+                              ? "bg-sky-500/25 text-sky-300"
+                              : "bg-slate-800 text-slate-400"
+                        }`}
                       >
-                        {wDef.name}
+                        <Shield className="h-3 w-3" />
+                        {shieldLabel}
                       </span>
                     </div>
                   );
@@ -939,8 +985,8 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                 </button>
               </div>
               <p className="mt-1.5 text-slate-300">
-                Move with <strong>WASD / Arrows</strong>, press <strong>Space</strong> to dash &amp; dodge,
-                and grab glowing arena pickups! Your weapon fires automatically at the nearest rival.
+                Race to the center <strong>3D Minigun</strong> and <strong>Shield</strong> pickups!
+                Move with <strong>WASD</strong>, shoot with <strong>Space</strong>, and activate your shield with <strong>Left Shift</strong>.
               </p>
             </div>
           )}
@@ -984,13 +1030,42 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                   →
                 </button>
               </div>
-              <button
-                type="button"
-                onTouchStart={() => { touchMoveRef.current.dash = true; }}
-                className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-cyan-400 text-xs font-black text-slate-950 shadow-lg"
-              >
-                DASH
-              </button>
+              <div className="pointer-events-auto flex flex-col gap-2">
+                <button
+                  type="button"
+                  onTouchStart={() => { touchMoveRef.current.shield = true; }}
+                  className="flex h-12 w-14 items-center justify-center rounded-xl bg-sky-400 text-[10px] font-black text-slate-950 shadow-lg"
+                >
+                  SHIELD
+                </button>
+                <button
+                  type="button"
+                  onTouchStart={() => { touchMoveRef.current.fire = true; }}
+                  onTouchEnd={() => { touchMoveRef.current.fire = false; }}
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 shadow-lg"
+                >
+                  SHOOT
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* On-Screen Desktop Keyboard Controls Guide */}
+          {s.phase !== "finished" && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-2 hidden justify-center sm:flex">
+              <div className="flex flex-wrap items-center gap-3 rounded-full border border-white/10 bg-slate-950/80 px-4 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-xs">
+                <span className="text-sky-300">
+                  BLUE: WASD Move · Space Shoot · L-Shift Shield
+                </span>
+                {mode === "local2p" && (
+                  <>
+                    <span className="text-slate-600">|</span>
+                    <span className="text-rose-300">
+                      RED: Arrows Move · Enter Shoot · R-Shift Shield
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           )}
 

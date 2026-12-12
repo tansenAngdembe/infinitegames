@@ -172,8 +172,7 @@ export function attachBounceDuelNamespace(io: Server) {
       const inputMap: Record<string, PlayerInput> = {};
       for (const p of room.players) {
         inputMap[p.playerId] = { ...p.latestInput };
-        // Consume one-shot dash flag after stepping
-        p.latestInput.dash = false;
+        p.latestInput.shield = false;
       }
 
       stepDuelState(sim, inputMap);
@@ -257,7 +256,7 @@ export function attachBounceDuelNamespace(io: Server) {
         ready: false,
         connected: true,
         disconnectTimer: null,
-        latestInput: { moveX: 0, moveZ: 0, dash: false, fire: true },
+        latestInput: { moveX: 0, moveZ: 0, fire: false, shield: false },
         lastSeq: -1,
       };
 
@@ -270,7 +269,7 @@ export function attachBounceDuelNamespace(io: Server) {
           hearts: 10,
           arenaSize: "standard",
           itemRate: "normal",
-          startingWeapon: "random",
+          startingWeapon: "none",
         },
         players: [player],
         ballLocks: {},
@@ -336,7 +335,7 @@ export function attachBounceDuelNamespace(io: Server) {
         ready: false,
         connected: true,
         disconnectTimer: null,
-        latestInput: { moveX: 0, moveZ: 0, dash: false, fire: true },
+        latestInput: { moveX: 0, moveZ: 0, fire: false, shield: false },
         lastSeq: -1,
       };
       assignFirstFreeBall(room, player);
@@ -386,7 +385,7 @@ export function attachBounceDuelNamespace(io: Server) {
         ready: false,
         connected: true,
         disconnectTimer: null,
-        latestInput: { moveX: 0, moveZ: 0, dash: false, fire: true },
+        latestInput: { moveX: 0, moveZ: 0, fire: false, shield: false },
         lastSeq: -1,
       };
 
@@ -401,7 +400,7 @@ export function attachBounceDuelNamespace(io: Server) {
             hearts: 10,
             arenaSize: "standard",
             itemRate: "normal",
-            startingWeapon: "random",
+            startingWeapon: "none",
           },
           players: [player],
           ballLocks: {},
@@ -534,8 +533,8 @@ export function attachBounceDuelNamespace(io: Server) {
       player.latestInput = {
         moveX: parsed.data.moveX,
         moveZ: parsed.data.moveZ,
-        dash: player.latestInput.dash || parsed.data.dash,
         fire: parsed.data.fire,
+        shield: player.latestInput.shield || Boolean(parsed.data.shield),
       };
     });
 

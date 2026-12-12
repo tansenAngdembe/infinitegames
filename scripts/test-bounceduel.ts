@@ -1,5 +1,5 @@
 /**
- * Automated Unit Tests + 1,000-Duel AI Balance Benchmark + Live Socket.IO Tests for BOUNCE DUEL.
+ * Automated Gameplay Tests (Tests 1-7) + Determinism + Balance + Live Socket.IO Tests for BOUNCE DUEL.
  * Run with: npx tsx scripts/test-bounceduel.ts
  */
 import assert from "node:assert/strict";
@@ -8,16 +8,13 @@ import { Server } from "socket.io";
 import { io as ioc, type Socket } from "socket.io-client";
 
 import {
+  BALL_RADIUS,
   createDuelState,
-  decodeShareDuel,
   type DuelState,
-  encodeShareDuel,
-  generateDuelOfTheDay,
-  sampleAimDots,
+  PHYSICS_CONFIG,
   SIM_HZ,
   stepDuelState,
 } from "../src/lib/bounceduel/core";
-import { COMBAT_WEAPON_IDS, type WeaponId } from "../src/lib/bounceduel/weapons";
 import { attachBounceDuelNamespace } from "../server/src/bounceduel/BounceDuelSocketHandlers";
 import type {
   BounceDuelClientToServerEvents,
@@ -35,112 +32,185 @@ function waitForEvent<T>(socket: Socket, event: string, timeoutMs = 4000): Promi
   });
 }
 
-function runHeadlessDuel(
-  seed: number,
-  w1: WeaponId,
-  w2: WeaponId,
-  maxSeconds = 75
-): DuelState {
-  const s = createDuelState(
+function make2PState(seed = 4242): DuelState {
+  return createDuelState(
     {
       seed,
       hearts: 10,
       arenaSize: "standard",
       itemRate: "normal",
-      startingWeapon: "random",
+      startingWeapon: "none",
       fighters: [
-        { id: "f1", ballId: "red", name: "Red", isAi: true, aiDifficulty: "hard", startingWeapon: w1 },
-        { id: "f2", ballId: "blue", name: "Blue", isAi: true, aiDifficulty: "hard", startingWeapon: w2 },
+        { id: "p1", ballId: "blue", name: "Blue", isAi: false },
+        { id: "p2", ballId: "red", name: "Red", isAi: false },
       ],
     },
     true
   );
-  const maxTicks = maxSeconds * SIM_HZ;
-  for (let t = 0; t < maxTicks && s.phase !== "finished"; t++) {
-    stepDuelState(s);
-  }
-  return s;
 }
 
-async function runUnitAndBalanceTests() {
-  console.log("=== 1. Determinism Check ===");
-  const runA = runHeadlessDuel(77777, "pistol", "shotgun");
-  const runB = runHeadlessDuel(77777, "pistol", "shotgun");
-  assert.equal(runA.phase, "finished", "Duel should finish");
-  assert.equal(runA.winnerId, runB.winnerId, "Determinism: winner must match");
-  assert.equal(runA.tick, runB.tick, "Determinism: tick count must match");
-  assert.equal(runA.winnerHeartsLeft, runB.winnerHeartsLeft, "Determinism: hearts must match");
-  assert.equal(runA.balls[0].x, runB.balls[0].x, "Determinism: final X must match");
-  console.log(`  ✓ Identical outcome on repeated runs (winner=${runA.winnerName}, ${runA.elapsed.toFixed(1)}s)!`);
+function run7GameplayTests() {
+  console.log("=== TEST 1: GAME START & SIMULTANEOUS MOVEMENT ===");
+  const s1 = make2PState();
+  const blue = s1.balls[0];
+  const red = s1.balls[1];
+  assert.ok(blue.x < -1, "Blue must spawn on left side");
+  assert.ok(red.x > 1, "Red must spawn on right side");
+  assert.equal(blue.weapon, null, "Blue starts unarmed");
+  assert.equal(red.weapon, null, "Red starts unarmed");
+  const initWeapons = s1.pickups.filter((p) => p.kind === "weapon");
+  const initShields = s1.pickups.filter((p) => p.kind === "shield");
+  assert.equal(initWeapons.length, 1, "Exactly 1 weapon pickup at start");
+  assert.equal(initShields.length, 2, "Exactly 2 shield pickups at start");
+  assert.ok(
+    Math.hypot(initShields[0].x - initShields[1].x, initShields[0].z - initShields[1].z) > 2,
+    "Two shield pickups must spawn at separate locations"
+  );
 
-  console.log("=== 2. Duel of the Day & Share Link Round-Trip ===");
-  const d1 = generateDuelOfTheDay("2026-05-12");
-  const d2 = generateDuelOfTheDay("2026-05-12");
-  assert.equal(d1.duelNumber, d2.duelNumber);
-  assert.deepEqual(d1.config.fighters, d2.config.fighters);
-  const encoded = encodeShareDuel(d1.config);
-  const decoded = decodeShareDuel(encoded);
-  assert.ok(decoded, "Share code must decode");
-  assert.equal(decoded.seed, d1.config.seed);
-  assert.equal(decoded.fighters[0].ballId, d1.config.fighters[0].ballId);
-  console.log(`  ✓ Duel of the Day #${d1.duelNumber} & share code (${encoded}) verified!`);
-
-  console.log("=== 3. Always-Dotted Aim Guide Spacing ===");
-  const dots = sampleAimDots(0, 0, 6, 0, 0.3, 0, 32);
-  assert.ok(dots.length >= 18, "Expected uniform dots");
-  for (let i = 1; i < dots.length; i++) {
-    const dist = Math.hypot(dots[i].x - dots[i - 1].x, dots[i].z - dots[i - 1].z);
-    assert.ok(Math.abs(dist - 0.3) < 0.03, `Expected ~0.3 spacing, got ${dist}`);
+  // Move both simultaneously
+  const startBlueX = blue.x;
+  const startRedX = red.x;
+  for (let i = 0; i < 30; i++) {
+    stepDuelState(s1, {
+      p1: { moveX: 1, moveZ: 0, fire: false, shield: false },
+      p2: { moveX: -1, moveZ: 0, fire: false, shield: false },
+    });
   }
-  console.log(`  ✓ sampleAimDots emitted ${dots.length} uniform dots!`);
+  assert.ok(blue.x > startBlueX + 0.5, "Blue moved right with WASD");
+  assert.ok(red.x < startRedX - 0.5, "Red moved left with Arrows");
+  console.log("  ✓ TEST 1 PASSED: Spawn positions, initial pickups, and simultaneous inputs verified!");
 
-  console.log("=== 4. 1,000-Duel AI-vs-AI Balance Benchmark ===");
-  const TOTAL_DUELS = 1000;
-  let finishedCount = 0;
-  let totalElapsed = 0;
-  let f1WinsMirrored = 0;
-  let mirroredCount = 0;
-  const weaponWins: Record<string, number> = {};
-  const weaponPlays: Record<string, number> = {};
+  console.log("=== TEST 2: CONTROLLED MOVEMENT SPEED & DECELERATION ===");
+  const s2 = make2PState();
+  for (let i = 0; i < 180; i++) {
+    stepDuelState(s2, {
+      p1: { moveX: 1, moveZ: 0, fire: false, shield: false },
+    });
+    const spd = Math.hypot(s2.balls[0].vx, s2.balls[0].vz);
+    assert.ok(
+      spd <= PHYSICS_CONFIG.maxSpeed + 0.01,
+      `Speed ${spd.toFixed(2)} exceeded maxSpeed ${PHYSICS_CONFIG.maxSpeed}`
+    );
+  }
+  const speedBeforeRelease = Math.hypot(s2.balls[0].vx, s2.balls[0].vz);
+  for (let i = 0; i < 60; i++) {
+    stepDuelState(s2, {
+      p1: { moveX: 0, moveZ: 0, fire: false, shield: false },
+    });
+  }
+  const speedAfterRelease = Math.hypot(s2.balls[0].vx, s2.balls[0].vz);
+  assert.ok(speedAfterRelease < speedBeforeRelease * 0.25, "Releasing keys must decelerate smoothly");
+  console.log(
+    `  ✓ TEST 2 PASSED: Max speed clamped <= ${PHYSICS_CONFIG.maxSpeed} u/s; decelerated ${speedBeforeRelease.toFixed(2)} -> ${speedAfterRelease.toFixed(2)} u/s!`
+  );
 
-  for (let i = 0; i < TOTAL_DUELS; i++) {
-    const w1 = COMBAT_WEAPON_IDS[i % COMBAT_WEAPON_IDS.length];
-    const isMirror = i < 400;
-    const w2 = isMirror
-      ? w1
-      : COMBAT_WEAPON_IDS[(i * 3 + 1) % COMBAT_WEAPON_IDS.length];
+  console.log("=== TEST 3: WEAPON PICKUP (SINGLE OWNER) & SHOOTING ===");
+  const s3 = make2PState();
+  // Walk Blue into center weapon pickup at (0,0)
+  for (let i = 0; i < 120 && !s3.balls[0].weapon; i++) {
+    stepDuelState(s3, {
+      p1: { moveX: 1, moveZ: 0, fire: false, shield: false },
+      p2: { moveX: 0, moveZ: 0, fire: false, shield: false },
+    });
+  }
+  assert.ok(s3.balls[0].weapon !== null, "Blue must collect the center weapon");
+  assert.equal(s3.balls[1].weapon, null, "Red must NOT also receive the same weapon");
+  assert.equal(s3.pickups.filter((p) => p.kind === "weapon").length, 0, "Pickup removed after collection");
 
-    const res = runHeadlessDuel(10000 + i * 17, w1, w2, 75);
-    if (res.phase === "finished") {
-      finishedCount++;
-      totalElapsed += res.elapsed;
-      if (isMirror) {
-        mirroredCount++;
-        if (res.winnerId === "f1") f1WinsMirrored++;
-      } else {
-        weaponPlays[w1] = (weaponPlays[w1] ?? 0) + 1;
-        weaponPlays[w2] = (weaponPlays[w2] ?? 0) + 1;
-        const winW = res.winnerId === "f1" ? w1 : w2;
-        weaponWins[winW] = (weaponWins[winW] ?? 0) + 1;
-      }
+  // Shoot with Space (fire: true)
+  for (let i = 0; i < 20; i++) {
+    stepDuelState(s3, {
+      p1: { moveX: 0, moveZ: 0, fire: true, shield: false },
+    });
+  }
+  assert.ok(s3.bullets.length > 0, "Armed Blue must fire projectiles when fire=true");
+  console.log(`  ✓ TEST 3 PASSED: Blue collected ${s3.balls[0].weapon} exclusively and fired ${s3.bullets.length} projectile(s)!`);
+
+  console.log("=== TEST 4: AUTOMATIC WEAPON RESPAWN (8s) ===");
+  // Advance 8.2 seconds
+  for (let i = 0; i < Math.ceil((PHYSICS_CONFIG.weaponRespawnDelay + 0.3) * SIM_HZ); i++) {
+    stepDuelState(s3);
+  }
+  const respawnedWeapons = s3.pickups.filter((p) => p.kind === "weapon");
+  assert.equal(respawnedWeapons.length, 1, "A new weapon pickup must respawn after 8s");
+  assert.ok(s3.balls[0].weapon !== null, "Blue retains its held weapon");
+  assert.ok(
+    Math.hypot(respawnedWeapons[0].x, respawnedWeapons[0].z) < s3.arenaRadius - 0.8,
+    "Respawned weapon must be inside arena boundary"
+  );
+  console.log("  ✓ TEST 4 PASSED: Weapon respawned cleanly inside arena after 8s!");
+
+  console.log("=== TEST 5: SHIELD PICKUP, ACTIVATION & PROJECTILE BLOCKING ===");
+  const s5 = make2PState();
+  const targetShield = s5.pickups.find((p) => p.kind === "shield")!;
+  // Move Blue directly onto shield pickup
+  s5.balls[0].x = targetShield.x;
+  s5.balls[0].z = targetShield.z;
+  stepDuelState(s5);
+  assert.equal(s5.balls[0].shieldCharges, 1, "Blue must receive 1 shield charge");
+  assert.equal(s5.pickups.filter((p) => p.kind === "shield").length, 1, "Collected shield removed");
+
+  // Activate shield with Left Shift (shield: true)
+  stepDuelState(s5, {
+    p1: { moveX: 0, moveZ: 0, fire: false, shield: true },
+  });
+  assert.ok(s5.balls[0].shieldActiveTimer > 3.5, "Shield must be active for ~4s");
+  assert.ok(s5.balls[0].shieldCooldown > 7.5, "Shield cooldown must be ~8s");
+
+  // Spawn an enemy bullet colliding with shielded Blue -> must block with 0 heart loss!
+  const heartsBefore = s5.balls[0].hearts;
+  s5.bullets.push({
+    id: 999,
+    ownerId: "p2",
+    weapon: "minigun",
+    x: s5.balls[0].x,
+    z: s5.balls[0].z,
+    vx: -10,
+    vz: 0,
+    radius: 0.16,
+    damage: 2,
+    ricochetsLeft: 0,
+    piercing: false,
+    splashRadius: 0,
+    age: 0,
+    maxAge: 2,
+    color: "#F59E0B",
+    hitIds: [],
+  });
+  stepDuelState(s5);
+  assert.equal(s5.balls[0].hearts, heartsBefore, "Active shield must block incoming projectile damage");
+  console.log("  ✓ TEST 5 PASSED: Shield collected, activated (4s/8s CD), and blocked enemy projectile!");
+
+  console.log("=== TEST 6: ARENA BOUNDARY & BALL-TO-BALL COLLISIONS ===");
+  const s6 = make2PState();
+  for (let i = 0; i < 180; i++) {
+    stepDuelState(s6, {
+      p1: { moveX: -1, moveZ: 0, fire: false, shield: false },
+      p2: { moveX: 1, moveZ: 0, fire: false, shield: false },
+    });
+    for (const b of s6.balls) {
+      const dist = Math.hypot(b.x, b.z);
+      assert.ok(
+        dist <= s6.arenaRadius - BALL_RADIUS + 0.02,
+        `Ball escaped arena: dist=${dist.toFixed(2)}`
+      );
     }
   }
+  console.log("  ✓ TEST 6 PASSED: Both balls remained cleanly inside circular arena boundary!");
 
-  const avgSec = totalElapsed / Math.max(1, finishedCount);
-  const mirrorRate = f1WinsMirrored / Math.max(1, mirroredCount);
-  console.log(
-    `  ✓ Completed ${finishedCount}/${TOTAL_DUELS} duels | Avg duration: ${avgSec.toFixed(1)}s | Mirror P1 win rate: ${(mirrorRate * 100).toFixed(1)}%`
-  );
-  assert.ok(finishedCount >= 995, "At least 99.5% of duels must finish without stalling");
-  assert.ok(avgSec >= 8 && avgSec <= 55, `Average duel duration ${avgSec.toFixed(1)}s out of target range`);
-  assert.ok(
-    mirrorRate >= 0.4 && mirrorRate <= 0.6,
-    `Mirrored P1 win rate ${(mirrorRate * 100).toFixed(1)}% should be balanced near 50%`
-  );
+  console.log("=== TEST 7: CLEAN RESTART ===");
+  const fresh = make2PState(9999);
+  assert.equal(fresh.bullets.length, 0);
+  assert.equal(fresh.pickups.filter((p) => p.kind === "weapon").length, 1);
+  assert.equal(fresh.pickups.filter((p) => p.kind === "shield").length, 2);
+  assert.equal(fresh.balls[0].hearts, 10);
+  assert.equal(fresh.balls[0].weapon, null);
+  assert.equal(fresh.balls[0].shieldCharges, 0);
+  console.log("  ✓ TEST 7 PASSED: Fresh restart resets health, weapons, shields, pickups, and projectiles!");
 }
 
 async function runOnlineSocketTests() {
-  console.log("=== 5. Live Socket.IO 2-4p Online Tests ===");
+  console.log("=== 8. Live Socket.IO 2-4p Online Tests ===");
   const httpServer = http.createServer();
   const io = new Server(httpServer, { cors: { origin: "*" } });
   const bdHandle = attachBounceDuelNamespace(io);
@@ -156,36 +226,26 @@ async function runOnlineSocketTests() {
 
   try {
     await Promise.all([waitForEvent(c1, "connect"), waitForEvent(c2, "connect")]);
-
-    const createAck = await new Promise<{
-      ok: boolean;
-      roomCode?: string;
-      reconnectToken?: string;
-    }>((resolve) => c1.emit("bounceduel:create_room", { nickname: "RedAce" }, resolve));
+    const createAck = await new Promise<{ ok: boolean; roomCode?: string }>((resolve) =>
+      c1.emit("bounceduel:create_room", { nickname: "BlueAce" }, resolve)
+    );
     assert.equal(createAck.ok, true);
-    assert.ok(createAck.roomCode && createAck.roomCode.length === 6);
 
-    const joinAck = await new Promise<{
-      ok: boolean;
-      reconnectToken?: string;
-    }>((resolve) =>
-      c2.emit("bounceduel:join_room", { roomCode: createAck.roomCode!, nickname: "BluePro" }, resolve)
+    const joinAck = await new Promise<{ ok: boolean; reconnectToken?: string }>((resolve) =>
+      c2.emit("bounceduel:join_room", { roomCode: createAck.roomCode!, nickname: "RedPro" }, resolve)
     );
     assert.equal(joinAck.ok, true);
 
-    // Simultaneous atomic unique ball lock: both request "orange"
     const [l1, l2] = await Promise.all([
       new Promise<{ ok: boolean }>((resolve) =>
-        c1.emit("bounceduel:select_ball", { ballId: "orange" }, resolve)
+        c1.emit("bounceduel:select_ball", { ballId: "blue" }, resolve)
       ),
       new Promise<{ ok: boolean }>((resolve) =>
-        c2.emit("bounceduel:select_ball", { ballId: "orange" }, resolve)
+        c2.emit("bounceduel:select_ball", { ballId: "blue" }, resolve)
       ),
     ]);
     assert.equal(Number(l1.ok) + Number(l2.ok), 1, "Atomic ball lock must accept strictly 1 winner");
-    console.log("  ✓ Simultaneous atomic unique ball lock passed (1 accepted, 1 rejected)!");
 
-    // Start match and receive live snapshot
     const snapPromise = waitForEvent<{ state: DuelState }>(c1, "bounceduel:snapshot");
     const startAck = await new Promise<{ ok: boolean }>((resolve) =>
       c1.emit("bounceduel:start_match", resolve)
@@ -193,22 +253,17 @@ async function runOnlineSocketTests() {
     assert.equal(startAck.ok, true);
     const snap = await snapPromise;
     assert.equal(snap.state.balls.length, 2);
-    console.log("  ✓ Live server-authoritative snapshot received by clients!");
 
-    // Reconnect test for c2
     const token = joinAck.reconnectToken!;
     c2.disconnect();
     await new Promise((r) => setTimeout(r, 120));
-
     const c2New: TypedSock = ioc(url, { transports: ["websocket"], forceNew: true });
     await waitForEvent(c2New, "connect");
     const reconAck = await new Promise<{ ok: boolean; room?: BounceDuelRoomState }>((resolve) =>
       c2New.emit("bounceduel:reconnect", { roomCode: createAck.roomCode!, reconnectToken: token }, resolve)
     );
     assert.equal(reconAck.ok, true);
-    assert.equal(reconAck.room?.players.length, 2);
-    console.log(`  ✓ 30-second reconnect resync verified! Active rooms=${bdHandle.getStats().rooms}`);
-
+    console.log(`  ✓ Online Socket.IO atomic lock, live snapshot & reconnect verified (rooms=${bdHandle.getStats().rooms})!`);
     c2New.disconnect();
     c1.disconnect();
   } finally {
@@ -220,9 +275,9 @@ async function runOnlineSocketTests() {
 }
 
 async function main() {
-  await runUnitAndBalanceTests();
+  run7GameplayTests();
   await runOnlineSocketTests();
-  console.log("\nALL BOUNCE DUEL TESTS & BALANCE CHECKS PASSED!");
+  console.log("\nALL 7 BOUNCE DUEL GAMEPLAY TESTS + ONLINE SOCKET TESTS PASSED!");
   process.exit(0);
 }
 

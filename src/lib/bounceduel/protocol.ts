@@ -27,8 +27,9 @@ export const bdInputSchema = z.object({
   seq: z.number().int().min(0),
   moveX: z.number().min(-1).max(1),
   moveZ: z.number().min(-1).max(1),
-  dash: z.boolean(),
   fire: z.boolean(),
+  shield: z.boolean().optional().default(false),
+  dash: z.boolean().optional().default(false),
 });
 
 export const bdRoomSettingsSchema = z.object({
@@ -36,6 +37,7 @@ export const bdRoomSettingsSchema = z.object({
   arenaSize: z.enum(["compact", "standard", "large"]),
   itemRate: z.enum(["low", "normal", "chaos"]),
   startingWeapon: z.union([
+    z.literal("none"),
     z.literal("random"),
     z.enum(ALL_WEAPON_IDS as [WeaponId, ...WeaponId[]]),
   ]),
@@ -45,7 +47,7 @@ export interface BounceDuelRoomSettings {
   hearts: 5 | 10 | 20;
   arenaSize: ArenaSizePreset;
   itemRate: ItemRatePreset;
-  startingWeapon: WeaponId | "random";
+  startingWeapon: WeaponId | "random" | "none";
 }
 
 export interface BounceDuelOnlinePlayer {
@@ -123,8 +125,9 @@ export interface BounceDuelClientToServerEvents {
     seq: number;
     moveX: number;
     moveZ: number;
-    dash: boolean;
     fire: boolean;
+    shield?: boolean;
+    dash?: boolean;
   }) => void;
   "bounceduel:rematch": () => void;
   "bounceduel:leave_room": () => void;

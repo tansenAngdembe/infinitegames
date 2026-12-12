@@ -144,8 +144,10 @@ export function BounceDuelOnlineClient() {
       keysRef.current.add(e.code);
     };
     const onUp = (e: KeyboardEvent) => keysRef.current.delete(e.code);
+    const onBlur = () => keysRef.current.clear();
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", onBlur);
 
     const timer = window.setInterval(() => {
       if (room?.phase !== "playing" || !socketRef.current?.connected) return;
@@ -156,20 +158,22 @@ export function BounceDuelOnlineClient() {
       const moveZ =
         (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) -
         (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0);
-      const dash = k.has("Space");
+      const fire = k.has("Space") || k.has("Enter");
+      const shield = k.has("ShiftLeft") || k.has("ShiftRight");
       seqRef.current += 1;
       socketRef.current.emit("bounceduel:input", {
         seq: seqRef.current,
         moveX,
         moveZ,
-        dash,
-        fire: true,
+        fire,
+        shield,
       });
     }, 33);
 
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", onBlur);
       window.clearInterval(timer);
     };
   }, [room?.phase]);
@@ -498,7 +502,7 @@ export function BounceDuelOnlineClient() {
           <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-1 p-3">
             {sim.balls.map((b) => {
               const def = getBallDef(b.ballId);
-              const wDef = getWeaponDef(b.weapon);
+              const wDef = b.weapon ? getWeaponDef(b.weapon) : null;
               return (
                 <div
                   key={b.id}
@@ -520,13 +524,19 @@ export function BounceDuelOnlineClient() {
                       />
                     ))}
                   </div>
-                  {b.shieldHp > 0 && <Shield className="h-3.5 w-3.5 text-sky-400" />}
-                  <span
-                    className="rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950"
-                    style={{ backgroundColor: wDef.color }}
-                  >
-                    {wDef.name}
-                  </span>
+                  {b.shieldActiveTimer > 0 && <Shield className="h-3.5 w-3.5 text-sky-400" />}
+                  {wDef ? (
+                    <span
+                      className="rounded px-1.5 py-0.5 text-[10px] font-black text-slate-950"
+                      style={{ backgroundColor: wDef.color }}
+                    >
+                      {wDef.name}
+                    </span>
+                  ) : (
+                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
+                      Unarmed
+                    </span>
+                  )}
                 </div>
               );
             })}
