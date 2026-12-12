@@ -1070,7 +1070,86 @@ export const CREASE_GAME: GameMeta = {
   relatedSlugs: ["last-spark", "shadow-puzzle", "lagstep", "echo-heist"],
 };
 
+export const BOUNCE_DUEL_GAME: GameMeta = {
+  slug: "bounce-duel",
+  title: "Bounce Duel",
+  shortTitle: "Bounce Duel",
+  tagline:
+    "Neon 3D arena fights between bouncing balls with faces, 11 weapons, shields, and 10 hearts.",
+  shortDescription:
+    "Free online 3D ball battle game with Watch & Guess, Duel of the Day, Solo Survival waves, Local 2-Player, and 2–4 Player Online Multiplayer—no download required.",
+  category: "Arcade",
+  tags: ["3d", "arcade", "action", "multiplayer", "2-player", "physics", "daily"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "1–5 min",
+  scoreLabel: "Best Score",
+  accentColor: "#38BDF8",
+  seoTitle: "Play Bounce Duel Online Free – 3D Ball Battle & 2-Player Multiplayer Game",
+  seoDescription:
+    "Play Bounce Duel free in your browser with no download. Watch AI balls clash in Watch & Guess, play Duel of the Day, battle Solo Survival waves, or fight 2–4 players online.",
+  keywords: [
+    "bounce duel game",
+    "free online ball game",
+    "ball battle game",
+    "2 player games",
+    "multiplayer browser game",
+    "guessing game",
+    "no download",
+  ],
+  overview: [
+    "Bounce Duel is a fast, juicy 3D neon-arcade ball battle game built directly for your browser. Glossy bouncing balls with expressive cartoon faces, unique accessories, and 10-heart health bars clash inside a glowing circular ring on a dark grid floor.",
+    "Equip 11 distinct weapons and utilities—from Spin Minigun, Scatter Shotgun, Rail Sniper, and Charge Laser to Plasma Blade, Arc Boomerang, Bomb Launcher, Hex Shield, Flux Magnet, and Turbo Boots. Every shot kicks back with real physics recoil, bullets ricochet off the glowing ring, and Sudden Death shrinks the arena after 40 seconds so no duel ever stalls.",
+    "Jump into Watch & Guess (pick Red or Blue before the fight and build streaks!), tackle the seeded Duel of the Day with spoiler-free result sharing, steer your own ball in Solo & Endless Survival Waves, share a keyboard in Local 2-Player, or battle up to 4 friends in Online Free-For-All with unique ball locking.",
+  ],
+  howToPlay: [
+    "In Watch & Guess or Duel of the Day, inspect both balls' starting weapons on the 'Who will win?' screen and pick your champion to launch the 3-2-1 countdown.",
+    "In Play Solo, Local 2-Player, or Online mode, steer your ball with WASD / Arrow keys (or mobile touch pad), press Space to dash & dodge, and grab glowing weapon/shield pickups.",
+    "Your equipped weapon fires automatically at the nearest rival—use recoil, wall ricochets, and shields to outlast every opponent.",
+    "Save instant deterministic replays, share exact duel links, or record a video clip right from the arena HUD.",
+  ],
+  controls: [
+    { input: "WASD / Arrow Keys", action: "Steer your ball around the neon ring" },
+    { input: "Space", action: "Dash impulse to dodge incoming shots" },
+    { input: "Local P2: Arrows + Enter", action: "Steer & dash for Player 2 on one keyboard" },
+    { input: "P / Escape", action: "Pause or resume the duel" },
+    { input: "M", action: "Mute or unmute Web Audio SFX" },
+    { input: "R", action: "Instant rematch after a fight" },
+  ],
+  tips: [
+    "Heavy weapons like Rail Sniper and Scatter Shotgun have strong recoil—use that kickback to launch yourself out of danger!",
+    "Plasma Blade swings deflect incoming enemy bullets right back at them.",
+    "Grab Hex Shield when low on hearts—it absorbs an entire 2-heart Sniper or Laser hit cleanly.",
+    "After 40 seconds, Sudden Death shrinks the neon ring—stay near the center to control pickups.",
+  ],
+  faq: [
+    {
+      question: "What is Watch & Guess mode in Bounce Duel?",
+      answer:
+        "Watch & Guess pits AI-controlled balls against each other in deterministic physics fights. Pick the winning ball before the countdown to earn points, grow your streak, and share today's Duel of the Day without spoilers.",
+    },
+    {
+      question: "Can I play Bounce Duel with friends?",
+      answer:
+        "Yes! Play Local 2-Player on one device (WASD vs Arrow Keys) or open Online Multiplayer to create a private 6-character room or join Quick Match with 2 to 4 players.",
+    },
+    {
+      question: "Are Bounce Duel replays and Duel of the Day deterministic?",
+      answer:
+        "Yes. Every duel runs on a pure fixed-60 Hz simulation using a seeded PRNG with zero randomness outside the seed—so sharing a duel link replays the exact same fight on any device.",
+    },
+    {
+      question: "Does Bounce Duel require a download or account?",
+      answer:
+        "No. Bounce Duel runs 100% in your browser with no download and no account required. Streaks, replays, and accessibility settings save locally in LocalStorage.",
+    },
+  ],
+  relatedSlugs: ["crease", "lagstep", "last-spark", "echo-heist"],
+};
+
 const TOP_SHOWCASE_GAMES: GameMeta[] = [
+  ...(FEATURE_FLAGS.bounceDuel ? [BOUNCE_DUEL_GAME] : []),
   ...(FEATURE_FLAGS.crease ? [CREASE_GAME] : []),
   LAST_SPARK_GAME,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
@@ -1088,6 +1167,7 @@ GAMES.unshift(...TOP_SHOWCASE_GAMES);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,
+  ...(FEATURE_FLAGS.bounceDuel ? [] : [BOUNCE_DUEL_GAME]),
   ...(FEATURE_FLAGS.crease ? [] : [CREASE_GAME]),
   ...(FEATURE_FLAGS.echoHeist ? [] : [ECHO_HEIST_GAME]),
   ...(FEATURE_FLAGS.hollowOrbit ? [] : [HOLLOW_ORBIT_GAME]),

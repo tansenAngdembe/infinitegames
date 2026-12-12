@@ -89,6 +89,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     })),
     {
+      url: `${baseUrl}/games/bounce-duel/how-to-play`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.78,
+    },
+    {
+      url: `${baseUrl}/games/bounce-duel/weapons`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/games/bounce-duel/characters`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/games/bounce-duel/duel-of-the-day`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/games/bounce-duel/multiplayer`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/games/flappy-multiplayer`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",

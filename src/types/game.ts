@@ -22,7 +22,8 @@ export type GameSlug =
   | "hollow-orbit"
   | "lagstep"
   | "last-spark"
-  | "crease";
+  | "crease"
+  | "bounce-duel";
 
 export interface GameControl {
   input: string;

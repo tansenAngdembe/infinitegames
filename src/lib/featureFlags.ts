@@ -7,4 +7,5 @@ export const FEATURE_FLAGS = {
   hollowOrbit: process.env.NEXT_PUBLIC_ENABLE_HOLLOW_ORBIT !== "false",
   lagstepMultiplayer: process.env.NEXT_PUBLIC_ENABLE_LAGSTEP_MULTIPLAYER !== "false",
   crease: process.env.NEXT_PUBLIC_ENABLE_CREASE !== "false",
+  bounceDuel: process.env.NEXT_PUBLIC_ENABLE_BOUNCE_DUEL !== "false",
 } as const;

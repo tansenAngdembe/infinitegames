@@ -886,6 +886,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 80,
     maxConcurrent: 2,
   },
+  "bounce-duel:uiClick": {
+    id: "bounce-duel:uiClick",
+    group: "bounce-duel",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -1007,6 +1016,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     mood: "Cozy Tactile Puzzle",
     src: musicSources("word-guess"),
     volume: 0.3,
+  },
+  "bounce-duel": {
+    id: "bounce-duel",
+    title: "Bounce Duel Neon Pulse (Web Audio Synth)",
+    mood: "Upbeat Electronic Arena",
+    src: musicSources("word-guess"),
+    volume: 0.35,
   },
 };
 

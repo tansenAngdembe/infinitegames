@@ -22,6 +22,23 @@ export interface MultiplayerGameEntry {
  */
 export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
+    id: "bounce-duel-multiplayer",
+    title: "Bounce Duel Online",
+    subtitle: "2–4p Free-For-All 3D Neon Ball Arena",
+    description:
+      "Battle 2 to 4 players online inside a glowing neon ring! Pick a unique expressive ball character, grab 11 wild weapons & shields, and be the last ball standing.",
+    href: "/games/bounce-duel/multiplayer",
+    thumbnailSlug: "bounce-duel",
+    playersLabel: "2–4 Players Online",
+    modeTag: "Free-For-All · 11 Weapons",
+    status: "live-online",
+    highlights: [
+      "Server-authoritative physics with 11 weapons, shields & Sudden Death",
+      "Atomic unique ball selection (Red, Blue, Green, Yellow, Purple, Orange)",
+      "Custom host hearts (5/10/20), private room codes & Quick Match",
+    ],
+  },
+  {
     id: "lagstep-multiplayer",
     title: "Lagstep: Last Runner Standing",
     subtitle: "2–4p Survival Competition • 3 Lives • 5 Unique Characters",

@@ -109,6 +109,7 @@ export type HollowOrbitSfxEvent = "uiClick";
 export type LagstepSfxEvent = "uiClick" | "key" | "laserHit" | "bladeHit" | "doorOpen" | "victory";
 export type LastSparkSfxEvent = "uiClick";
 export type CreaseSfxEvent = "uiClick";
+export type BounceDuelSfxEvent = "uiClick";
 
 export interface GameSfxEventMap {
   ui: UiSfxEvent;
@@ -130,6 +131,7 @@ export interface GameSfxEventMap {
   lagstep: LagstepSfxEvent;
   "last-spark": LastSparkSfxEvent;
   crease: CreaseSfxEvent;
+  "bounce-duel": BounceDuelSfxEvent;
 }
 
 export type SoundId = {

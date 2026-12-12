@@ -917,5 +917,80 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "bounce-duel":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Bounce Duel 3D neon arena ball battle preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <radialGradient id="bdRed" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#FCA5A5" />
+              <stop offset="55%" stopColor="#EF4444" />
+              <stop offset="100%" stopColor="#991B1B" />
+            </radialGradient>
+            <radialGradient id="bdBlue" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#93C5FD" />
+              <stop offset="55%" stopColor="#3B82F6" />
+              <stop offset="100%" stopColor="#1E3A8A" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="#070B16" />
+          {/* Dark Grid Floor */}
+          <g stroke="#172554" strokeWidth="1">
+            {[40, 80, 120, 160, 200, 240, 280].map((x) => (
+              <line key={x} x1={x} y1="0" x2={x} y2="180" />
+            ))}
+            {[36, 72, 108, 144].map((y) => (
+              <line key={y} x1="0" y1={y} x2="320" y2={y} />
+            ))}
+          </g>
+          {/* Glowing Neon Arena Ring */}
+          <ellipse cx="160" cy="108" rx="112" ry="52" fill="#0D162C" stroke="#38BDF8" strokeWidth="4" />
+          <ellipse cx="160" cy="108" rx="112" ry="52" fill="none" stroke="#E0F2FE" strokeWidth="1.5" />
+          {/* Stacked 10-Heart Mini HUD Bars */}
+          <g transform="translate(18, 14)">
+            <circle cx="6" cy="6" r="5" fill="#EF4444" />
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <circle key={i} cx={18 + i * 9} cy="6" r="3" fill={i < 6 ? "#EF4444" : "#334155"} />
+            ))}
+          </g>
+          <g transform="translate(18, 28)">
+            <circle cx="6" cy="6" r="5" fill="#3B82F6" />
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <circle key={i} cx={18 + i * 9} cy="6" r="3" fill={i < 7 ? "#3B82F6" : "#334155"} />
+            ))}
+          </g>
+          {/* Dotted Aim Line & Laser Sparks */}
+          <line x1="128" y1="106" x2="192" y2="104" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="4 5" />
+          <circle cx="162" cy="105" r="4.5" fill="#FACC15" />
+          {/* Red Ball (Worried) */}
+          <g transform="translate(110, 106)">
+            <ellipse cx="0" cy="22" rx="18" ry="6" fill="#020617" opacity="0.6" />
+            <circle cx="0" cy="0" r="22" fill="url(#bdRed)" />
+            <circle cx="-7" cy="-3" r="4.5" fill="#FFFFFF" />
+            <circle cx="-6" cy="-3" r="2.2" fill="#0F172A" />
+            <circle cx="7" cy="-3" r="4.5" fill="#FFFFFF" />
+            <circle cx="8" cy="-3" r="2.2" fill="#0F172A" />
+            <path d="M-6 8 Q0 4 6 8" fill="none" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+          {/* Blue Ball (Angry + Hex Shield) */}
+          <g transform="translate(210, 102)">
+            <ellipse cx="0" cy="22" rx="18" ry="6" fill="#020617" opacity="0.6" />
+            <circle cx="0" cy="0" r="28" fill="none" stroke="#60A5FA" strokeWidth="2" strokeDasharray="5 3" opacity="0.85" />
+            <circle cx="0" cy="0" r="22" fill="url(#bdBlue)" />
+            <circle cx="-7" cy="-2" r="4.5" fill="#FFFFFF" />
+            <circle cx="-7" cy="-2" r="2.2" fill="#0F172A" />
+            <circle cx="7" cy="-2" r="4.5" fill="#FFFFFF" />
+            <circle cx="7" cy="-2" r="2.2" fill="#0F172A" />
+            <line x1="-12" y1="-9" x2="-3" y2="-6" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="12" y1="-9" x2="3" y2="-6" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M-6 9 Q0 5 6 9" fill="none" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
   }
 }
