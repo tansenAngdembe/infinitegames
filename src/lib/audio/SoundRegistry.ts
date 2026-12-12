@@ -877,6 +877,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 80,
     maxConcurrent: 2,
   },
+  "crease:uiClick": {
+    id: "crease:uiClick",
+    group: "crease",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -989,6 +998,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     id: "last-spark",
     title: "Last Spark Station Ambience (Web Audio Synth)",
     mood: "Atmospheric Sci-Fi",
+    src: musicSources("word-guess"),
+    volume: 0.3,
+  },
+  crease: {
+    id: "crease",
+    title: "Crease Desk Paper Foley (Web Audio Synth)",
+    mood: "Cozy Tactile Puzzle",
     src: musicSources("word-guess"),
     volume: 0.3,
   },

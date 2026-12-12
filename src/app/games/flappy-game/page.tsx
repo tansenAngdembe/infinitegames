@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { GAMES_BY_SLUG } from "@/data/games";
+import { buildGameMetadata } from "@/lib/seo";
+import { GamePageShell } from "@/components/games/GamePageShell";
+import { GameStructuredData } from "@/components/games/GameStructuredData";
+import { FlappyGame } from "@/components/games/FlappyGame";
+
+const game = GAMES_BY_SLUG["flappy-game"];
+
+export const metadata: Metadata = buildGameMetadata(game);
+
+export default function FlappyGamePage() {
+  return (
+    <>
+      <GameStructuredData game={game} />
+      <GamePageShell game={game}>
+        <FlappyGame />
+      </GamePageShell>
+    </>
+  );
+}

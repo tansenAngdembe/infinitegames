@@ -998,7 +998,85 @@ export const LAST_SPARK_GAME: GameMeta = {
   relatedSlugs: ["lagstep", "shadow-puzzle", "hollow-orbit", "echo-heist"],
 };
 
+export const CREASE_GAME: GameMeta = {
+  slug: "crease",
+  title: "Crease",
+  shortTitle: "Crease",
+  tagline:
+    "Fold a 3D sheet of paper to bridge impossible gaps, hide spikes, and reach the exit flag.",
+  shortDescription:
+    "3D paper folding puzzle-platformer with 48 levels across 8 paper worlds, Daily Crease, Endless mode, and 2-player online Fold War—free in your browser, no download.",
+  category: "Puzzle",
+  tags: ["3d", "puzzle", "paper-folding", "origami", "multiplayer", "daily", "solo"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "3–10 min",
+  scoreLabel: "Stars",
+  scoreUnit: "★",
+  accentColor: "#D97706",
+  seoTitle: "Play Crease Online Free – 3D Paper Folding Puzzle Game & 2-Player Fold War",
+  seoDescription:
+    "Play Crease free online with no download. Fold a 3D sheet of paper across 48 handcrafted levels in 8 paper worlds, tackle Daily Crease, or battle a friend in 2-player online Fold War.",
+  keywords: [
+    "paper folding game",
+    "crease puzzle game",
+    "3d paper puzzle browser game",
+    "origami puzzle platformer online",
+    "2 player online puzzle game no download",
+  ],
+  overview: [
+    "Crease is a tactile 3D paper-folding puzzle-platformer set on a sunlit wooden desk. Your tiny cardboard-cutout explorer can only walk on connected, visible paper—gaps, pits, and spikes block the path.",
+    "Fold any vertical or horizontal crease to mirror half the sheet cleanly over the rest. Platforms that were far apart touch to form new bridges, spikes vanish underneath folded layers, and switches or keys line up right beside you. Master 48 solver-verified levels across 8 distinct paper worlds—from Notebook and Origami Garden to Newspaper City, Treasure Map, Blueprint, Wrapping Paper, Comic Book, and Gold Foil.",
+    "Play solo in Campaign, Daily Crease (a shared date-seeded sheet with spoiler-free result sharing), Endless, or Practice mode—or jump into 2-player online Fold War to take 10-second turns folding a shared sheet against a friend!",
+  ],
+  howToPlay: [
+    "Move your paper explorer with WASD or Arrow keys (or the mobile D-pad) across connected paper tiles.",
+    "Press Tab (or click a crease pill) to cycle candidate fold lines—a crisp dotted guide previews where the sheet will fold.",
+    "Press Enter (or click Fold!) to hinge the paper over in 3D, carrying your explorer if they stand on the folded half.",
+    "Bridge gaps, cover spikes, press switches, grab keys, and reach the red Exit Flag within the fold limit—beat par to earn 3 Stars.",
+  ],
+  controls: [
+    { input: "WASD / Arrow Keys", action: "Walk explorer across connected paper tiles" },
+    { input: "Tab / Click Crease", action: "Select next available fold line" },
+    { input: "Enter / Fold Button", action: "Fold the sheet along the dotted crease" },
+    { input: "Z / Undo Button", action: "Unfold one step cleanly" },
+    { input: "H / Hint Button", action: "Highlight the solver's next fold" },
+    { input: "R / Reset Button", action: "Unfold the entire sheet back to start" },
+  ],
+  tips: [
+    "Watch the dotted crease line carefully—if your explorer stands on the folding half, they ride the paper over to the mirrored tile!",
+    "Folding ordinary paper on top of spikes hides the spikes safely underneath.",
+    "Locked gray paper tiles cannot be folded across—plan your creases around them or use Tear lines to split the sheet first.",
+    "In 2-player online Fold War, every fold is verified by the server's anti-trap solver so neither player can ever be permanently soft-locked.",
+  ],
+  faq: [
+    {
+      question: "How many worlds and levels are in Crease?",
+      answer:
+        "Crease features 8 themed paper worlds with 6 solver-verified levels each (48 campaign levels total), plus a daily date-seeded Daily Crease, Endless mode, Practice mode with free hints, and 2-player online Fold War.",
+    },
+    {
+      question: "Can I play Crease with a friend online?",
+      answer:
+        "Yes! Open Fold War to create a 6-character private room or click Quick Match to pair with an online opponent. Players pick unique paper explorers and take 10-second turns folding a shared sheet to reach their exit flag first.",
+    },
+    {
+      question: "Does Crease require a download or account?",
+      answer:
+        "No. Crease runs 100% in your browser using Three.js and React Three Fiber with no downloads or accounts. Campaign stars, Daily Crease streaks, and accessibility settings save locally in LocalStorage.",
+    },
+    {
+      question: "Is every level guaranteed to be solvable?",
+      answer:
+        "Yes. Every one of the 48 campaign levels and every generated Daily Crease sheet is verified by our built-in deterministic fold solver.",
+    },
+  ],
+  relatedSlugs: ["last-spark", "shadow-puzzle", "lagstep", "echo-heist"],
+};
+
 const TOP_SHOWCASE_GAMES: GameMeta[] = [
+  ...(FEATURE_FLAGS.crease ? [CREASE_GAME] : []),
   LAST_SPARK_GAME,
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   LAGSTEP_GAME,
@@ -1009,12 +1087,13 @@ const TOP_SHOWCASE_GAMES: GameMeta[] = [
 
 const ALL_GAMES_LIST: GameMeta[] = [...TOP_SHOWCASE_GAMES, ...GAMES];
 
-// Place the 5 flagship 3D games at the top of the catalog while keeping GAMES_BY_SLUG exhaustive
+// Place the flagship 3D games at the top of the catalog while keeping GAMES_BY_SLUG exhaustive
 export const ALL_CATALOG_GAMES: GameMeta[] = ALL_GAMES_LIST;
 GAMES.unshift(...TOP_SHOWCASE_GAMES);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,
+  ...(FEATURE_FLAGS.crease ? [] : [CREASE_GAME]),
   ...(FEATURE_FLAGS.echoHeist ? [] : [ECHO_HEIST_GAME]),
   ...(FEATURE_FLAGS.hollowOrbit ? [] : [HOLLOW_ORBIT_GAME]),
 ].reduce(

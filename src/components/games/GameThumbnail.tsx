@@ -835,5 +835,73 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "crease":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Crease 3D paper folding puzzle preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <linearGradient id="crDesk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#6D4C30" />
+              <stop offset="100%" stopColor="#4A321F" />
+            </linearGradient>
+            <linearGradient id="crFold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFFDF7" />
+              <stop offset="100%" stopColor="#E7DEC8" />
+            </linearGradient>
+          </defs>
+          {/* Warm Wooden Desk */}
+          <rect width="320" height="180" fill="url(#crDesk)" />
+          <g stroke="#5B3F26" strokeWidth="2" opacity="0.45">
+            <line x1="0" y1="28" x2="320" y2="28" />
+            <line x1="0" y1="74" x2="320" y2="74" />
+            <line x1="0" y1="126" x2="320" y2="126" />
+            <line x1="0" y1="164" x2="320" y2="164" />
+          </g>
+          {/* Sheet Shadow */}
+          <polygon points="56,144 268,144 252,42 74,42" fill="#2A1B0E" opacity="0.35" />
+          {/* Notebook Paper Sheet */}
+          <polygon points="50,138 262,138 246,36 68,36" fill="#FAF8F2" stroke="#D6CDB8" strokeWidth="2" />
+          {/* Notebook ruled lines & red margin */}
+          <g stroke="#93C5FD" strokeWidth="1" opacity="0.6">
+            <line x1="64" y1="62" x2="250" y2="62" />
+            <line x1="60" y1="86" x2="254" y2="86" />
+            <line x1="56" y1="110" x2="258" y2="110" />
+          </g>
+          <line x1="96" y1="36" x2="84" y2="138" stroke="#FCA5A5" strokeWidth="1.5" opacity="0.7" />
+          {/* Folded Corner Flap Lifting in 3D */}
+          <polygon points="184,36 246,36 202,94" fill="#3B2616" opacity="0.2" />
+          <polygon points="184,36 254,72 200,90" fill="url(#crFold)" stroke="#CBD5E1" strokeWidth="1.5" />
+          {/* Always-Dotted Crease Guide Line */}
+          <g fill="#F59E0B">
+            <circle cx="164" cy="40" r="2.6" />
+            <circle cx="163" cy="54" r="2.6" />
+            <circle cx="162" cy="68" r="2.6" />
+            <circle cx="161" cy="82" r="2.6" />
+            <circle cx="160" cy="96" r="2.6" />
+            <circle cx="159" cy="110" r="2.6" />
+            <circle cx="158" cy="124" r="2.6" />
+            <circle cx="157" cy="136" r="2.6" />
+          </g>
+          {/* Red Exit Flag */}
+          <g transform="translate(222, 108)">
+            <ellipse cx="0" cy="10" rx="8" ry="3" fill="#1E293B" opacity="0.25" />
+            <line x1="0" y1="10" x2="0" y2="-22" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+            <polygon points="0,-22 22,-15 0,-8" fill="#EF4444" />
+          </g>
+          {/* Paper Cutout Explorer (Ink) */}
+          <g transform="translate(114, 104)">
+            <ellipse cx="0" cy="14" rx="11" ry="4" fill="#1E293B" opacity="0.24" />
+            <rect x="-8" y="-4" width="16" height="16" rx="4" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="0" cy="-14" r="10" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="-3.5" cy="-15" r="1.6" fill="#0F172A" />
+            <circle cx="3.5" cy="-15" r="1.6" fill="#0F172A" />
+          </g>
+        </svg>
+      );
   }
 }

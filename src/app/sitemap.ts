@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { GAMES } from "@/data/games";
 import { WORLDS } from "@/lib/hollowOrbit/core";
+import { CREASE_WORLDS } from "@/lib/crease/levels";
 import { getSiteUrl } from "@/lib/seo";
 
 const LAST_MODIFIED = "2026-04-01";
@@ -62,6 +63,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.72,
+    })),
+    {
+      url: `${baseUrl}/games/crease/how-to-play`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.78,
+    },
+    {
+      url: `${baseUrl}/games/crease/worlds`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.82,
+    },
+    {
+      url: `${baseUrl}/games/crease/daily-crease`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/games/crease/fold-war`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.88,
+    },
+    ...CREASE_WORLDS.map((w) => ({
+      url: `${baseUrl}/games/crease/worlds/${w.slug}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
     })),
     {
       url: `${baseUrl}/games/flappy-multiplayer`,

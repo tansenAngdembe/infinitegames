@@ -21,7 +21,8 @@ export type GameSlug =
   | "halfsight"
   | "hollow-orbit"
   | "lagstep"
-  | "last-spark";
+  | "last-spark"
+  | "crease";
 
 export interface GameControl {
   input: string;
