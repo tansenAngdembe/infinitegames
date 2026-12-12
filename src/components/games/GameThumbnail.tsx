@@ -967,28 +967,48 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           {/* Dotted Aim Line & Laser Sparks */}
           <line x1="128" y1="106" x2="192" y2="104" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="4 5" />
           <circle cx="162" cy="105" r="4.5" fill="#FACC15" />
-          {/* Red Ball (Worried) */}
+          {/* Red Metallic Robotic Ball with Headphones & Minigun */}
           <g transform="translate(110, 106)">
-            <ellipse cx="0" cy="22" rx="18" ry="6" fill="#020617" opacity="0.6" />
+            <ellipse cx="0" cy="24" rx="20" ry="6" fill="#020617" opacity="0.65" />
+            {/* Headphones Arch & Side Cups */}
+            <path d="M-24 0 A24 24 0 0 1 24 0" fill="none" stroke="#1E293B" strokeWidth="4" />
+            <rect x="-27" y="-8" width="7" height="16" rx="3" fill="#DC2626" stroke="#FB7185" strokeWidth="1.2" />
+            <rect x="20" y="-8" width="7" height="16" rx="3" fill="#DC2626" stroke="#FB7185" strokeWidth="1.2" />
+            {/* Glossy Metallic Sphere */}
             <circle cx="0" cy="0" r="22" fill="url(#bdRed)" />
-            <circle cx="-7" cy="-3" r="4.5" fill="#FFFFFF" />
-            <circle cx="-6" cy="-3" r="2.2" fill="#0F172A" />
-            <circle cx="7" cy="-3" r="4.5" fill="#FFFFFF" />
-            <circle cx="8" cy="-3" r="2.2" fill="#0F172A" />
-            <path d="M-6 8 Q0 4 6 8" fill="none" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+            <ellipse cx="-7" cy="-10" rx="7" ry="3.5" fill="#FFFFFF" opacity="0.32" transform="rotate(-25 -7 -10)" />
+            {/* Dark Visor & Expressive Eyes + Angry Brows */}
+            <ellipse cx="0" cy="0" rx="15" ry="9" fill="#090D16" />
+            <circle cx="-6" cy="0" r="4.2" fill="#FFFFFF" />
+            <circle cx="-5.5" cy="0" r="2" fill="#FB7185" />
+            <circle cx="6" cy="0" r="4.2" fill="#FFFFFF" />
+            <circle cx="6.5" cy="0" r="2" fill="#FB7185" />
+            <line x1="-12" y1="-7" x2="-2" y2="-4" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="12" y1="-7" x2="2" y2="-4" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+            {/* Side Mounted Sci-Fi Minigun */}
+            <rect x="18" y="4" width="14" height="7" rx="2" fill="#1E293B" stroke="#FB7185" strokeWidth="1" />
           </g>
-          {/* Blue Ball (Angry + Hex Shield) */}
+          {/* Blue Metallic Robotic Ball with Headphones, Shield & Minigun */}
           <g transform="translate(210, 102)">
-            <ellipse cx="0" cy="22" rx="18" ry="6" fill="#020617" opacity="0.6" />
-            <circle cx="0" cy="0" r="28" fill="none" stroke="#60A5FA" strokeWidth="2" strokeDasharray="5 3" opacity="0.85" />
+            <ellipse cx="0" cy="24" rx="20" ry="6" fill="#020617" opacity="0.65" />
+            <circle cx="0" cy="0" r="30" fill="#38BDF8" opacity="0.14" stroke="#38BDF8" strokeWidth="2" strokeDasharray="5 3" />
+            {/* Headphones Arch & Side Cups */}
+            <path d="M-24 0 A24 24 0 0 1 24 0" fill="none" stroke="#1E293B" strokeWidth="4" />
+            <rect x="-27" y="-8" width="7" height="16" rx="3" fill="#2563EB" stroke="#38BDF8" strokeWidth="1.2" />
+            <rect x="20" y="-8" width="7" height="16" rx="3" fill="#2563EB" stroke="#38BDF8" strokeWidth="1.2" />
+            {/* Glossy Metallic Sphere */}
             <circle cx="0" cy="0" r="22" fill="url(#bdBlue)" />
-            <circle cx="-7" cy="-2" r="4.5" fill="#FFFFFF" />
-            <circle cx="-7" cy="-2" r="2.2" fill="#0F172A" />
-            <circle cx="7" cy="-2" r="4.5" fill="#FFFFFF" />
-            <circle cx="7" cy="-2" r="2.2" fill="#0F172A" />
-            <line x1="-12" y1="-9" x2="-3" y2="-6" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="12" y1="-9" x2="3" y2="-6" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M-6 9 Q0 5 6 9" fill="none" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+            <ellipse cx="-7" cy="-10" rx="7" ry="3.5" fill="#FFFFFF" opacity="0.34" transform="rotate(-25 -7 -10)" />
+            {/* Dark Visor & Expressive Eyes + Angry Brows */}
+            <ellipse cx="0" cy="0" rx="15" ry="9" fill="#090D16" />
+            <circle cx="-6" cy="0" r="4.2" fill="#FFFFFF" />
+            <circle cx="-6.5" cy="0" r="2" fill="#38BDF8" />
+            <circle cx="6" cy="0" r="4.2" fill="#FFFFFF" />
+            <circle cx="5.5" cy="0" r="2" fill="#38BDF8" />
+            <line x1="-12" y1="-7" x2="-2" y2="-4" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="12" y1="-7" x2="2" y2="-4" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+            {/* Side Mounted Sci-Fi Minigun */}
+            <rect x="-32" y="4" width="14" height="7" rx="2" fill="#1E293B" stroke="#38BDF8" strokeWidth="1" />
           </g>
         </svg>
       );

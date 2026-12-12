@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Html, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import {
@@ -258,6 +258,9 @@ export function BounceDuelScene({
       gl={{
         antialias: quality !== "low",
         preserveDrawingBuffer: true, // supports Save Clip MediaRecorder cleanly
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.12,
+        outputColorSpace: THREE.SRGBColorSpace,
       }}
       onCreated={({ gl }) => onCanvasReady?.(gl.domElement)}
       className="h-full w-full touch-none select-none"
@@ -265,18 +268,28 @@ export function BounceDuelScene({
       <color attach="background" args={["#070B16"]} />
       <fog attach="fog" args={["#070B16", 20, 46]} />
 
-      {/* Crisp Neon Studio Lighting */}
-      <ambientLight intensity={0.62} color="#CBD5E1" />
+      {/* Procedural Studio Environment Reflections for Glossy Metallic Spheres */}
+      {quality !== "low" && (
+        <Environment resolution={128}>
+          <Lightformer form="ring" intensity={2.2} position={[0, 10, 0]} rotation={[Math.PI / 2, 0, 0]} scale={16} color="#E0F2FE" />
+          <Lightformer form="rect" intensity={2.4} position={[-10, 5, 4]} rotation={[0, Math.PI / 2, 0]} scale={[10, 4, 1]} color="#38BDF8" />
+          <Lightformer form="rect" intensity={2.4} position={[10, 5, 4]} rotation={[0, -Math.PI / 2, 0]} scale={[10, 4, 1]} color="#FB7185" />
+          <Lightformer form="rect" intensity={1.2} position={[0, 4, -12]} scale={[14, 4, 1]} color="#F8FAFC" />
+        </Environment>
+      )}
+
+      {/* Crisp Neon Studio Lighting with Blue & Red Rim Lights */}
+      <ambientLight intensity={0.48} color="#CBD5E1" />
       <directionalLight
         position={[7, 15, 8]}
-        intensity={1.7}
+        intensity={1.75}
         color="#FFFFFF"
         castShadow={quality !== "low"}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-8, 6, -6]} intensity={1.8} color="#38BDF8" distance={28} />
-      <pointLight position={[8, 6, 6]} intensity={1.4} color="#F43F5E" distance={28} />
+      <pointLight position={[-9, 6, -5]} intensity={2.4} color="#38BDF8" distance={30} />
+      <pointLight position={[9, 6, 5]} intensity={2.2} color="#F43F5E" distance={30} />
 
       {/* Dark Neon Grid Floor */}
       <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
