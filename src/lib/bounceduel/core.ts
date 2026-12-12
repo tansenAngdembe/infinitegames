@@ -14,8 +14,8 @@ export const SUDDEN_DEATH_START = 55;
  * Controlled, slower-paced, tactical spherical arena combat.
  */
 export const PHYSICS_CONFIG = {
-  maxSpeed: 4.0, // world units / second
-  acceleration: 9.0, // units / second^2
+  maxSpeed: 5.0, // world units / second (4.0 * 1.25)
+  acceleration: 10.35, // units / second^2 (9.0 * 1.15)
   groundFriction: 0.94, // per-tick retention (~gentle deceleration on key release)
   wallRestitution: 0.52, // natural, controlled wall rebounds
   ballRestitution: 0.55, // solid ball-to-ball bounce without wild flying
