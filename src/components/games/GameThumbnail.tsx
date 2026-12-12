@@ -893,13 +893,27 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
             <line x1="0" y1="10" x2="0" y2="-22" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
             <polygon points="0,-22 22,-15 0,-8" fill="#EF4444" />
           </g>
-          {/* Paper Cutout Explorer (Ink) */}
-          <g transform="translate(114, 104)">
-            <ellipse cx="0" cy="14" rx="11" ry="4" fill="#1E293B" opacity="0.24" />
-            <rect x="-8" y="-4" width="16" height="16" rx="4" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="2" />
-            <circle cx="0" cy="-14" r="10" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="2" />
-            <circle cx="-3.5" cy="-15" r="1.6" fill="#0F172A" />
-            <circle cx="3.5" cy="-15" r="1.6" fill="#0F172A" />
+          {/* Cute 3D Handheld-Console Robot Character */}
+          <g transform="translate(114, 102)">
+            <ellipse cx="0" cy="18" rx="13" ry="4.5" fill="#1E293B" opacity="0.26" />
+            {/* Rounded White Shoes */}
+            <rect x="-9" y="11" width="7" height="6" rx="3" fill="#FAF6EC" stroke="#D4CCC0" strokeWidth="1" />
+            <rect x="2" y="11" width="7" height="6" rx="3" fill="#FAF6EC" stroke="#D4CCC0" strokeWidth="1" />
+            {/* Short Arms & Rounded Hands */}
+            <circle cx="-15" cy="1" r="4" fill="#FAF6EC" stroke="#D4CCC0" strokeWidth="1" />
+            <circle cx="15" cy="1" r="4" fill="#FAF6EC" stroke="#D4CCC0" strokeWidth="1" />
+            {/* Warm Ivory Console Body */}
+            <rect x="-12" y="-18" width="24" height="30" rx="5" fill="#F4EFE4" stroke="#D6CEC0" strokeWidth="1.4" />
+            {/* Recessed Face Panel */}
+            <rect x="-9" y="-14.5" width="18" height="11" rx="2.5" fill="#FAF7F0" stroke="#E5DEC9" strokeWidth="1" />
+            {/* Eyes & Smile */}
+            <circle cx="-3.5" cy="-10" r="1.4" fill="#232127" />
+            <circle cx="3.5" cy="-10" r="1.4" fill="#232127" />
+            <path d="M-3 -6.5 Q0 -4.2 3 -6.5" fill="none" stroke="#232127" strokeWidth="1.2" strokeLinecap="round" />
+            {/* D-Pad & Action Buttons */}
+            <path d="M-6 2 v5 M-8.5 4.5 h5" stroke="#D4CCC0" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="4" cy="5.5" r="1.6" fill="#E0D8C8" />
+            <circle cx="7.5" cy="3.5" r="1.6" fill="#93C5FD" />
           </g>
         </svg>
       );

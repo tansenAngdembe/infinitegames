@@ -106,6 +106,8 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
     invalid?: boolean;
   } | null>(null);
   const [explorerAnim, setExplorerAnim] = useState<PaperExplorerAnim>("idle");
+  const lastStepTimeRef = useRef<number>(0);
+  const animTimeoutRef = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [endlessStreak, setEndlessStreak] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -283,13 +285,28 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
       next.player = { x: nx, y: ny };
       const prevStar = next.starCollected;
       const prevSw = next.switchesActivated;
+      const prevKey = next.hasKey;
       applyCellEffects(next, next.player);
+      const interacted =
+        (!prevStar && next.starCollected) ||
+        (!prevSw && next.switchesActivated) ||
+        (!prevKey && next.hasKey);
       if (!prevStar && next.starCollected) creaseAudio.play("star");
       else if (!prevSw && next.switchesActivated) creaseAudio.play("switch");
       else creaseAudio.play("step");
 
-      setExplorerAnim("walk");
-      window.setTimeout(() => setExplorerAnim("idle"), 160);
+      const now = performance.now();
+      const isRunning = now - lastStepTimeRef.current < 260;
+      lastStepTimeRef.current = now;
+      if (animTimeoutRef.current !== null) window.clearTimeout(animTimeoutRef.current);
+
+      if (interacted) {
+        setExplorerAnim("interact");
+        animTimeoutRef.current = window.setTimeout(() => setExplorerAnim("idle"), 280);
+      } else {
+        setExplorerAnim(isRunning ? "run" : "walk");
+        animTimeoutRef.current = window.setTimeout(() => setExplorerAnim("idle"), 210);
+      }
       setSheet(next);
 
       if (top === "exit") {
@@ -342,8 +359,9 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
       else if (e.code === "KeyS" || e.code === "ArrowDown") movePlayer(0, 1);
       else if (e.code === "Space") {
         creaseAudio.play("jump");
+        if (animTimeoutRef.current !== null) window.clearTimeout(animTimeoutRef.current);
         setExplorerAnim("jump");
-        window.setTimeout(() => setExplorerAnim("idle"), 260);
+        animTimeoutRef.current = window.setTimeout(() => setExplorerAnim("idle"), 280);
       } else if (e.code === "Tab") {
         setHintFold(null);
         setSelectedCreaseIdx((i) => (i + 1) % Math.max(1, candidateFolds.length));

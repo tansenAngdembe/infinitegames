@@ -13,7 +13,8 @@ import {
 } from "@/lib/crease/core";
 import type { CreaseWorldDef } from "@/lib/crease/levels";
 import type { CreaseCharacterDef } from "@/lib/crease/characters";
-import { PaperExplorer3D, type PaperExplorerAnim } from "./PaperExplorer3D";
+import type { PaperExplorerAnim } from "./PaperExplorer3D";
+import { CharacterControllerAdapter } from "./character/CharacterControllerAdapter";
 
 interface CreaseSceneProps {
   sheet: SheetState;
@@ -342,8 +343,18 @@ function PaperDeskContent(props: CreaseSceneProps) {
     );
   };
 
+  const getCellSurfaceY = (gx: number, gy: number): number => {
+    if (gy < 0 || gy >= sheet.height || gx < 0 || gx >= sheet.width) return 0.06;
+    const stack = sheet.layers[gy][gx];
+    return Math.min(0.28, 0.06 + Math.max(0, stack.length - 1) * 0.045);
+  };
+
   const p1Moving = isCellMovingInAnim(sheet.player.x, sheet.player.y);
   const p2Moving = sheet.player2 ? isCellMovingInAnim(sheet.player2.x, sheet.player2.y) : false;
+  const p1SurfaceY = getCellSurfaceY(sheet.player.x, sheet.player.y);
+  const p2SurfaceY = sheet.player2
+    ? getCellSurfaceY(sheet.player2.x, sheet.player2.y)
+    : 0.06;
 
   return (
     <>
@@ -401,41 +412,59 @@ function PaperDeskContent(props: CreaseSceneProps) {
             isCellMovingInAnim(gx, gy) ? renderCell(gx, gy, true) : null
           )
         )}
-        {/* Carry Player 1 smoothly WITH the folding paper! */}
+        {/* Carry Player 1 smoothly WITH the folding paper, feet flush on paper surface */}
         {p1Moving && (
-          <group
-            position={[
-              toWorldX(sheet.player.x) - hingePivot[0],
-              0.12 - hingePivot[1],
-              toWorldZ(sheet.player.y) - hingePivot[2],
-            ]}
-          >
-            <PaperExplorer3D character={character} anim="carried" scale={0.78} />
-          </group>
+          <CharacterControllerAdapter
+            character={character}
+            targetX={toWorldX(sheet.player.x) - hingePivot[0]}
+            targetY={p1SurfaceY - hingePivot[1]}
+            targetZ={toWorldZ(sheet.player.y) - hingePivot[2]}
+            anim="carried"
+            isCarried
+            scale={0.84}
+            colorblind={colorblind}
+            reducedMotion={reducedMotion}
+          />
         )}
         {p2Moving && sheet.player2 && character2 && (
-          <group
-            position={[
-              toWorldX(sheet.player2.x) - hingePivot[0],
-              0.12 - hingePivot[1],
-              toWorldZ(sheet.player2.y) - hingePivot[2],
-            ]}
-          >
-            <PaperExplorer3D character={character2} anim="carried" scale={0.78} />
-          </group>
+          <CharacterControllerAdapter
+            character={character2}
+            targetX={toWorldX(sheet.player2.x) - hingePivot[0]}
+            targetY={p2SurfaceY - hingePivot[1]}
+            targetZ={toWorldZ(sheet.player2.y) - hingePivot[2]}
+            anim="carried"
+            isCarried
+            scale={0.84}
+            colorblind={colorblind}
+            reducedMotion={reducedMotion}
+          />
         )}
       </group>
 
-      {/* Stationary Player 1 & Optional Player 2 */}
+      {/* Stationary Player 1 & Optional Player 2 (smooth glide, movement facing & flush ground contact) */}
       {!p1Moving && (
-        <group position={[toWorldX(sheet.player.x), 0.14, toWorldZ(sheet.player.y)]}>
-          <PaperExplorer3D character={character} anim={explorerAnim} scale={0.78} />
-        </group>
+        <CharacterControllerAdapter
+          character={character}
+          targetX={toWorldX(sheet.player.x)}
+          targetY={p1SurfaceY}
+          targetZ={toWorldZ(sheet.player.y)}
+          anim={explorerAnim}
+          scale={0.84}
+          colorblind={colorblind}
+          reducedMotion={reducedMotion}
+        />
       )}
       {!p2Moving && sheet.player2 && character2 && (
-        <group position={[toWorldX(sheet.player2.x), 0.14, toWorldZ(sheet.player2.y)]}>
-          <PaperExplorer3D character={character2} anim="idle" scale={0.78} />
-        </group>
+        <CharacterControllerAdapter
+          character={character2}
+          targetX={toWorldX(sheet.player2.x)}
+          targetY={p2SurfaceY}
+          targetZ={toWorldZ(sheet.player2.y)}
+          anim="idle"
+          scale={0.84}
+          colorblind={colorblind}
+          reducedMotion={reducedMotion}
+        />
       )}
 
       {/* Always-Dotted Arc-Length Crease Preview Guide Line */}
