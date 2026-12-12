@@ -15,6 +15,7 @@ import {
   SIM_HZ,
   stepDuelState,
 } from "../src/lib/bounceduel/core";
+import { BounceDuelNetEngine } from "../src/lib/bounceduel/netcode";
 import { attachBounceDuelNamespace } from "../server/src/bounceduel/BounceDuelSocketHandlers";
 import type {
   BounceDuelClientToServerEvents,
@@ -293,13 +294,48 @@ async function runOnlineSocketTests() {
     ]);
     assert.equal(Number(l1.ok) + Number(l2.ok), 1, "Atomic ball lock must accept strictly 1 winner");
 
-    const snapPromise = waitForEvent<{ state: DuelState }>(c1, "bounceduel:snapshot");
+    const snapPromise = waitForEvent<{
+      state: DuelState;
+      serverTime: number;
+      tick: number;
+      ackedSeqByPlayer: Record<string, number>;
+    }>(c1, "bounceduel:snapshot");
     const startAck = await new Promise<{ ok: boolean }>((resolve) =>
       c1.emit("bounceduel:start_match", resolve)
     );
     assert.equal(startAck.ok, true);
     const snap = await snapPromise;
     assert.equal(snap.state.balls.length, 2);
+    assert.ok(typeof snap.tick === "number" && snap.tick >= 1, "Snapshot must include monotonic tick");
+    assert.ok(snap.ackedSeqByPlayer && typeof snap.ackedSeqByPlayer === "object");
+
+    // Verify RTT ping echo
+    const pingAck = await new Promise<{ clientTime: number; serverTime: number }>((resolve) =>
+      c1.emit("bounceduel:ping", { clientTime: 12345 }, resolve)
+    );
+    assert.equal(pingAck.clientTime, 12345);
+    assert.ok(pingAck.serverTime > 0);
+
+    // Verify client netcode engine: prediction, out-of-order drop, and remote snapshot interpolation
+    const net = new BounceDuelNetEngine();
+    net.reset("p1");
+    const sA = make2PState(555);
+    const sB = make2PState(555);
+    sB.balls[1].x -= 1.0; // remote ball moved 1.0 unit left
+    assert.equal(net.pushSnapshot(sA, 1000, 10, {}, 1000), true);
+    assert.equal(net.pushSnapshot(sA, 950, 9, {}, 1005), false, "Out-of-order tick must be dropped");
+    assert.equal(net.pushSnapshot(sB, 1100, 16, {}, 1100), true);
+    assert.equal(net.getDiagnostics(1100).droppedOutOfOrder, 1);
+
+    // Local prediction moves p1 immediately before server ack
+    net.recordLocalInput(1, 1, 0, 0.033);
+    const renderState = make2PState(555);
+    net.buildRenderState(renderState, 0.016, 1160);
+    assert.ok(renderState.balls[0].x > sA.balls[0].x, "Local prediction must move immediately");
+    assert.ok(
+      renderState.balls[1].x < sA.balls[1].x && renderState.balls[1].x > sB.balls[1].x - 0.1,
+      "Remote ball must interpolate smoothly between buffered snapshots"
+    );
 
     const token = joinAck.reconnectToken!;
     c2.disconnect();

@@ -5,6 +5,7 @@ import {
   createDuelState,
   type DuelState,
   type PlayerInput,
+  SIM_DT,
   stepDuelState,
 } from "../../../src/lib/bounceduel/core";
 import {
@@ -161,7 +162,12 @@ export function attachBounceDuelNamespace(io: Server) {
 
     broadcastRoom(room);
 
-    // Server-authoritative 30 Hz broadcast (2 deterministic 60 Hz steps per tick)
+    // Server-authoritative fixed-60 Hz physics accumulator with 25 Hz snapshot broadcast
+    let lastStepMs = performance.now();
+    let accumulator = 0;
+    let lastBroadcastMs = performance.now();
+    const BROADCAST_INTERVAL_MS = 40; // 25 snapshots/sec
+
     room.tickTimer = setInterval(() => {
       const sim = room.simState;
       if (!sim || room.phase !== "playing") {
@@ -169,21 +175,34 @@ export function attachBounceDuelNamespace(io: Server) {
         return;
       }
 
-      const inputMap: Record<string, PlayerInput> = {};
-      for (const p of room.players) {
-        inputMap[p.playerId] = { ...p.latestInput };
-        p.latestInput.shield = false;
+      const nowMs = performance.now();
+      const rawDt = Math.min(0.1, (nowMs - lastStepMs) / 1000);
+      lastStepMs = nowMs;
+      accumulator += rawDt;
+
+      let stepped = false;
+      while (accumulator >= SIM_DT) {
+        const inputMap: Record<string, PlayerInput> = {};
+        for (const p of room.players) {
+          inputMap[p.playerId] = { ...p.latestInput };
+          p.latestInput.shield = false;
+        }
+        stepDuelState(sim, inputMap);
+        accumulator -= SIM_DT;
+        stepped = true;
+
+        if (sim.phase === "finished") break;
       }
 
-      stepDuelState(sim, inputMap);
-      stepDuelState(sim, inputMap);
-
-      nsp.to(room.roomCode).emit("bounceduel:snapshot", {
-        state: sim,
-        serverTime: Date.now(),
-      });
-
       if (sim.phase === "finished") {
+        const ackedSeqByPlayer: Record<string, number> = {};
+        for (const p of room.players) ackedSeqByPlayer[p.playerId] = p.lastSeq;
+        nsp.to(room.roomCode).emit("bounceduel:snapshot", {
+          state: sim,
+          serverTime: Date.now(),
+          tick: sim.tick,
+          ackedSeqByPlayer,
+        });
         room.phase = "results";
         room.winnerId = sim.winnerId;
         room.winnerBallId = sim.winnerBallId;
@@ -192,8 +211,21 @@ export function attachBounceDuelNamespace(io: Server) {
         for (const p of room.players) p.ready = false;
         stopSimLoop(room);
         broadcastRoom(room);
+        return;
       }
-    }, 33);
+
+      if (stepped && nowMs - lastBroadcastMs >= BROADCAST_INTERVAL_MS) {
+        lastBroadcastMs = nowMs;
+        const ackedSeqByPlayer: Record<string, number> = {};
+        for (const p of room.players) ackedSeqByPlayer[p.playerId] = p.lastSeq;
+        nsp.to(room.roomCode).emit("bounceduel:snapshot", {
+          state: sim,
+          serverTime: Date.now(),
+          tick: sim.tick,
+          ackedSeqByPlayer,
+        });
+      }
+    }, 16);
   }
 
   function removePlayerPermanently(room: InternalRoom, playerId: string) {
@@ -536,6 +568,13 @@ export function attachBounceDuelNamespace(io: Server) {
         fire: parsed.data.fire,
         shield: player.latestInput.shield || Boolean(parsed.data.shield),
       };
+    });
+
+    socket.on("bounceduel:ping", (payload, ack) => {
+      ack?.({
+        clientTime: typeof payload?.clientTime === "number" ? payload.clientTime : Date.now(),
+        serverTime: Date.now(),
+      });
     });
 
     socket.on("bounceduel:rematch", () => {

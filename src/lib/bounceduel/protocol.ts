@@ -129,6 +129,10 @@ export interface BounceDuelClientToServerEvents {
     shield?: boolean;
     dash?: boolean;
   }) => void;
+  "bounceduel:ping": (
+    payload: { clientTime: number },
+    ack?: (res: { clientTime: number; serverTime: number }) => void
+  ) => void;
   "bounceduel:rematch": () => void;
   "bounceduel:leave_room": () => void;
 }
@@ -136,6 +140,11 @@ export interface BounceDuelClientToServerEvents {
 export interface BounceDuelServerToClientEvents {
   "bounceduel:room_updated": (payload: { room: BounceDuelRoomState }) => void;
   "bounceduel:ball_locks": (payload: { ballLocks: Partial<Record<BallId, string>> }) => void;
-  "bounceduel:snapshot": (payload: { state: DuelState; serverTime: number }) => void;
+  "bounceduel:snapshot": (payload: {
+    state: DuelState;
+    serverTime: number;
+    tick: number;
+    ackedSeqByPlayer: Record<string, number>;
+  }) => void;
   "bounceduel:error": (payload: { code: string; message: string }) => void;
 }

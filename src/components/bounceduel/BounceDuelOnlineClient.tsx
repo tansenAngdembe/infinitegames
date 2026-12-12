@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { io, type Socket } from "socket.io-client";
 import {
+  Activity,
   Check,
   Copy,
   Crown,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { BALL_CHARACTERS, type BallId, getBallDef } from "@/lib/bounceduel/characters";
 import { createDuelState, type DuelState } from "@/lib/bounceduel/core";
+import { BounceDuelNetEngine, type NetworkDiagnostics } from "@/lib/bounceduel/netcode";
 import { getWeaponDef } from "@/lib/bounceduel/weapons";
 import type {
   BounceDuelClientToServerEvents,
@@ -56,6 +58,7 @@ export function BounceDuelOnlineClient() {
   });
   const [room, setRoom] = useState<BounceDuelRoomState | null>(null);
   const [playerId, setPlayerId] = useState<string | null>(null);
+  const playerIdRef = useRef<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -65,16 +68,27 @@ export function BounceDuelOnlineClient() {
       hearts: 10,
       arenaSize: "standard",
       itemRate: "normal",
-      startingWeapon: "random",
+      startingWeapon: "none",
       fighters: [
         { id: "p1", ballId: "red", name: "Red", isAi: true },
         { id: "p2", ballId: "blue", name: "Blue", isAi: true },
       ],
     })
   );
-  const [, setSnapTick] = useState(0);
+  const netEngineRef = useRef<BounceDuelNetEngine>(new BounceDuelNetEngine());
+  const [, setHudRefresh] = useState(0);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [diag, setDiag] = useState<NetworkDiagnostics>(() =>
+    netEngineRef.current.getDiagnostics()
+  );
   const keysRef = useRef<Set<string>>(new Set());
   const seqRef = useRef(0);
+  const lastHudSigRef = useRef("");
+
+  useEffect(() => {
+    playerIdRef.current = playerId;
+    netEngineRef.current.setLocalPlayerId(playerId);
+  }, [playerId]);
 
   useEffect(() => {
     const socket: Socket<BounceDuelServerToClientEvents, BounceDuelClientToServerEvents> = io(
@@ -96,10 +110,17 @@ export function BounceDuelOnlineClient() {
           socket.emit("bounceduel:reconnect", { roomCode, reconnectToken }, (res) => {
             if (res.ok) {
               setPlayerId(res.playerId);
+              netEngineRef.current.reset(res.playerId);
               setRoom(res.room);
               if (res.snapshot) {
-                stateRef.current = res.snapshot;
-                setSnapTick((t) => t + 1);
+                netEngineRef.current.pushSnapshot(
+                  res.snapshot,
+                  Date.now(),
+                  res.snapshot.tick,
+                  {}
+                );
+                netEngineRef.current.buildRenderState(stateRef.current, 0.016);
+                setHudRefresh((t) => t + 1);
               }
             } else {
               window.sessionStorage.removeItem(RECONNECT_KEY);
@@ -114,28 +135,43 @@ export function BounceDuelOnlineClient() {
     socket.on("disconnect", () => setConnected(false));
 
     socket.on("bounceduel:room_updated", ({ room: nextRoom }) => {
-      setRoom(nextRoom);
+      setRoom((prev) => {
+        if (prev?.phase !== "playing" && nextRoom.phase === "playing") {
+          netEngineRef.current.reset(playerIdRef.current);
+        }
+        return nextRoom;
+      });
     });
 
     socket.on("bounceduel:ball_locks", ({ ballLocks }) => {
       setRoom((cur) => (cur ? { ...cur, ballLocks } : cur));
     });
 
-    socket.on("bounceduel:snapshot", ({ state }) => {
-      stateRef.current = state;
-      setSnapTick((t) => t + 1);
+    // Zero React re-render on packet arrival: push directly into timestamped snapshot buffer!
+    socket.on("bounceduel:snapshot", ({ state, serverTime, tick, ackedSeqByPlayer }) => {
+      netEngineRef.current.pushSnapshot(state, serverTime, tick, ackedSeqByPlayer);
     });
 
     socket.on("bounceduel:error", ({ message }) => {
       setErrorMsg(message);
     });
 
+    // Periodic RTT Ping every 1.5s for adaptive interpolation & diagnostics
+    const pingTimer = window.setInterval(() => {
+      if (!socket.connected) return;
+      const sent = performance.now();
+      socket.emit("bounceduel:ping", { clientTime: sent }, (res) => {
+        if (res) netEngineRef.current.recordPing(performance.now() - res.clientTime);
+      });
+    }, 1500);
+
     return () => {
+      window.clearInterval(pingTimer);
       socket.disconnect();
     };
   }, []);
 
-  // Keyboard input streaming at 30 Hz during active match
+  // Smooth rAF prediction + interpolation loop + 30 Hz input streaming (decoupled from React!)
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -149,32 +185,73 @@ export function BounceDuelOnlineClient() {
     window.addEventListener("keyup", onUp);
     window.addEventListener("blur", onBlur);
 
-    const timer = window.setInterval(() => {
-      if (room?.phase !== "playing" || !socketRef.current?.connected) return;
-      const k = keysRef.current;
-      const moveX =
-        (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) -
-        (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0);
-      const moveZ =
-        (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) -
-        (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0);
-      const fire = k.has("Space") || k.has("Enter");
-      const shield = k.has("ShiftLeft") || k.has("ShiftRight");
-      seqRef.current += 1;
-      socketRef.current.emit("bounceduel:input", {
-        seq: seqRef.current,
-        moveX,
-        moveZ,
-        fire,
-        shield,
-      });
-    }, 33);
+    let rafId = 0;
+    let lastFrameMs = performance.now();
+    let lastSendMs = 0;
+    let lastDiagMs = 0;
+
+    const frame = (now: number) => {
+      rafId = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - lastFrameMs) / 1000);
+      lastFrameMs = now;
+
+      if (room?.phase === "playing") {
+        const k = keysRef.current;
+        const moveX =
+          (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) -
+          (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0);
+        const moveZ =
+          (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) -
+          (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0);
+        const fire = k.has("Space") || k.has("Enter");
+        const shield = k.has("ShiftLeft") || k.has("ShiftRight");
+
+        // Send input at 30 Hz AND apply immediately to local prediction!
+        if (now - lastSendMs >= 33 && socketRef.current?.connected) {
+          const sendDt = lastSendMs === 0 ? 0.033 : Math.min(0.06, (now - lastSendMs) / 1000);
+          lastSendMs = now;
+          seqRef.current += 1;
+          netEngineRef.current.recordLocalInput(seqRef.current, moveX, moveZ, sendDt);
+          socketRef.current.emit("bounceduel:input", {
+            seq: seqRef.current,
+            moveX,
+            moveZ,
+            fire,
+            shield,
+          });
+        }
+
+        // Advance smooth interpolated + predicted state IN-PLACE for Three.js (zero React re-render!)
+        const updated = netEngineRef.current.buildRenderState(stateRef.current, dt, now);
+        if (updated) {
+          // Only refresh React HUD when HUD-visible fields actually change!
+          const s = stateRef.current;
+          const sig = `${s.phase}|${s.pickups.length}|${s.balls
+            .map(
+              (b) =>
+                `${b.id}:${b.hearts}:${b.weapon ?? ""}:${b.weaponAmmo}:${Math.ceil(b.shieldActiveTimer * 2)}:${Math.ceil(b.shieldCooldown)}:${b.shieldCharges}`
+            )
+            .join(",")}`;
+          if (sig !== lastHudSigRef.current) {
+            lastHudSigRef.current = sig;
+            setHudRefresh((v) => v + 1);
+          }
+        }
+      }
+
+      if (now - lastDiagMs >= 350) {
+        lastDiagMs = now;
+        setDiag(netEngineRef.current.getDiagnostics(now));
+      }
+    };
+
+    rafId = requestAnimationFrame(frame);
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", onBlur);
-      window.clearInterval(timer);
     };
   }, [room?.phase]);
 
@@ -250,13 +327,29 @@ export function BounceDuelOnlineClient() {
         <div className="flex items-center gap-2 text-xs font-bold">
           {connected ? (
             <span className="inline-flex items-center gap-1.5 text-emerald-400">
-              <Wifi className="h-4 w-4" /> Online Server Connected
+              <Wifi className="h-4 w-4" /> Online ({diag.pingMs}ms)
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-amber-400">
               <WifiOff className="h-4 w-4" /> Server Offline — start `npm run dev:server` or play Solo Mode
             </span>
           )}
+          {connected && (diag.pingMs > 180 || (room?.phase === "playing" && diag.stalledMs > 450)) && (
+            <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-black text-amber-300">
+              High Latency
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowDiagnostics((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold ${
+              showDiagnostics
+                ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                : "border-slate-700 bg-slate-900 text-slate-300"
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" /> Net Diagnostics
+          </button>
         </div>
         <Link
           href="/games/bounce-duel"
@@ -269,6 +362,19 @@ export function BounceDuelOnlineClient() {
       {errorMsg && (
         <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-bold text-rose-200">
           {errorMsg}
+        </div>
+      )}
+
+      {showDiagnostics && (
+        <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-cyan-500/30 bg-slate-950/90 p-3 text-[11px] font-mono text-cyan-200 sm:grid-cols-4">
+          <div>FPS: <strong>{diag.fps}</strong></div>
+          <div>Ping / RTT: <strong>{diag.pingMs} ms</strong></div>
+          <div>Snapshots: <strong>{diag.snapshotRateHz} Hz</strong></div>
+          <div>Buffer: <strong>{diag.bufferSize} snaps</strong></div>
+          <div>Server Tick: <strong>{diag.serverTickRate} Hz</strong></div>
+          <div>Interp Delay: <strong>{diag.interpolationDelayMs} ms</strong></div>
+          <div>Corrections: <strong>{diag.predictionCorrections}</strong></div>
+          <div>Dropped Stale: <strong>{diag.droppedOutOfOrder}</strong></div>
         </div>
       )}
 
