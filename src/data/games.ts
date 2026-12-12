@@ -1143,13 +1143,13 @@ export const BOUNCE_DUEL_GAME: GameMeta = {
 };
 
 const TOP_SHOWCASE_GAMES: GameMeta[] = [
+  ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   ...(FEATURE_FLAGS.bounceDuel ? [BOUNCE_DUEL_GAME] : []),
   ...(FEATURE_FLAGS.crease ? [CREASE_GAME] : []),
-  LAST_SPARK_GAME,
-  ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   LAGSTEP_GAME,
   SHADOW_PUZZLE_GAME,
   HALFSIGHT_GAME,
+  LAST_SPARK_GAME,
   ...(FEATURE_FLAGS.hollowOrbit ? [HOLLOW_ORBIT_GAME] : []),
 ];
 
