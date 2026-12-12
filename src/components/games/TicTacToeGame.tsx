@@ -7,6 +7,8 @@ import { Bot, RotateCcw, User, Users } from "lucide-react";
 import {
   chooseAiMove,
   evaluateBoard,
+  getWinLength,
+  type BoardSize,
   type CellValue,
   type Difficulty,
   type GameMode,
@@ -35,25 +37,31 @@ interface Scoreboard {
 }
 
 const SCORE_STORAGE_KEY = "playgrid_ttt_scores_v1";
-const CELL_STEP = 1.68;
 
-function cellToWorld(index: number): [number, number] {
-  const row = Math.floor(index / 3);
-  const col = index % 3;
-  return [(col - 1) * CELL_STEP, (row - 1) * CELL_STEP];
+function getCellStep(size: BoardSize): number {
+  return size === 3 ? 1.68 : size === 4 ? 1.32 : 1.08;
+}
+
+function cellToWorld(index: number, size: BoardSize): [number, number] {
+  const step = getCellStep(size);
+  const half = (size - 1) / 2;
+  const row = Math.floor(index / size);
+  const col = index % size;
+  return [(col - half) * step, (row - half) * step];
 }
 
 export function TicTacToeGame() {
+  const [boardSize, setBoardSize] = useState<BoardSize>(5);
   const [mode, setMode] = useState<GameMode>("ai");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [board, setBoard] = useState<CellValue[]>(Array(9).fill(null));
+  const [board, setBoard] = useState<CellValue[]>(() => Array(25).fill(null));
   const [currentTurn, setCurrentTurn] = useState<Mark>("X");
   const [scores, setScores] = useState<Scoreboard>({ X: 0, O: 0, draws: 0 });
   const { recordBestScore } = useArcadeStorage();
   const audio = useGameAudio("tic-tac-toe");
   const outcomeTimerRef = useRef<number | null>(null);
 
-  const { winner, line } = evaluateBoard(board);
+  const { winner, line } = evaluateBoard(board, boardSize);
   const isAiThinking = mode === "ai" && winner === null && currentTurn === "O";
 
   const boardRef = useRef<CellValue[]>(board);
@@ -129,7 +137,7 @@ export function TicTacToeGame() {
         audio.play("placeO");
       }
 
-      const res = evaluateBoard(nextBoard);
+      const res = evaluateBoard(nextBoard, boardSize);
       if (res.winner === "X") {
         winTriggerRef.current = performance.now();
         persistScores({ ...scores, X: scores.X + 1 });
@@ -158,14 +166,14 @@ export function TicTacToeGame() {
     if (!isAiThinking) return;
 
     const timeout = window.setTimeout(() => {
-      const aiIndex = chooseAiMove(board, difficulty, "O");
+      const aiIndex = chooseAiMove(board, difficulty, "O", boardSize);
       if (aiIndex !== null) {
         applyMove(aiIndex, "O", board, true);
       }
     }, 320);
 
     return () => window.clearTimeout(timeout);
-  }, [isAiThinking, board, difficulty, applyMove]);
+  }, [isAiThinking, board, difficulty, boardSize, applyMove]);
 
   const handleCellClick = useCallback(
     (index: number) => {
@@ -180,49 +188,59 @@ export function TicTacToeGame() {
     clickHandlerRef.current = handleCellClick;
   }, [handleCellClick]);
 
-  const resetBoard = () => {
+  const resetBoard = (nextSize: BoardSize = boardSize) => {
     if (outcomeTimerRef.current !== null) {
       window.clearTimeout(outcomeTimerRef.current);
       outcomeTimerRef.current = null;
     }
     placedTimestampsRef.current = {};
     winTriggerRef.current = null;
-    setBoard(Array(9).fill(null));
+    setBoard(Array(nextSize * nextSize).fill(null));
     setCurrentTurn("X");
+  };
+
+  const handleBoardSizeChange = (nextSize: BoardSize) => {
+    setBoardSize(nextSize);
+    resetBoard(nextSize);
   };
 
   const handleModeChange = (nextMode: GameMode) => {
     setMode(nextMode);
-    resetBoard();
+    resetBoard(boardSize);
   };
 
   const handleDifficultyChange = (nextDiff: Difficulty) => {
     setDifficulty(nextDiff);
-    resetBoard();
+    resetBoard(boardSize);
   };
 
   const resetScoreboard = () => {
     persistScores({ X: 0, O: 0, draws: 0 });
-    resetBoard();
+    resetBoard(boardSize);
   };
 
-  // Three.js 3D Tabletop Setup
+  // Three.js 3D Tabletop Setup (scales cleanly for 3x3, 4x4, and 5x5)
   const setupScene = useCallback((ctx: ThreeStageContext) => {
     const { scene, renderer, camera, container, profile, onFrame } = ctx;
+    const totalCells = boardSize * boardSize;
+    const step = getCellStep(boardSize);
+    const boardSpan = step * boardSize;
+    const frameSpan = boardSpan + 0.76;
+    const pieceScale = boardSize === 3 ? 1 : boardSize === 4 ? 0.78 : 0.64;
 
     setupStudioScene(scene, renderer, profile, {
       backgroundColor: 0xeef2f7,
-      shadowBounds: 7,
+      shadowBounds: 7.5,
       keyPosition: [5.5, 11, 6.5],
       keyIntensity: 1.45,
     });
 
-    camera.position.set(0, 7.6, 5.1);
+    camera.position.set(0, boardSize === 5 ? 8.3 : 7.6, boardSize === 5 ? 5.6 : 5.1);
     camera.lookAt(0, -0.1, 0.15);
 
-    // Sculpted 3D tabletop board base (warm satin wood-slate frame)
+    // Sculpted 3D tabletop board base
     const frameBase = new THREE.Mesh(
-      createRoundedBoxGeometry(5.8, 0.56, 5.8, 0.36, 0.08, 6),
+      createRoundedBoxGeometry(frameSpan, 0.56, frameSpan, 0.36, 0.08, 6),
       createSatinMaterial(0xdbe3ee, { roughness: 0.44, clearcoat: 0.22 })
     );
     frameBase.position.y = -0.28;
@@ -240,15 +258,19 @@ export function TicTacToeGame() {
     tablePlane.receiveShadow = true;
     scene.add(tablePlane);
 
-    // Grid divider rails
+    // Grid divider rails (boardSize - 1 rails in each axis)
     const railMat = createSatinMaterial(0x9fb0c6, {
       roughness: 0.36,
       clearcoat: 0.25,
     });
-    const railGeoH = createRoundedBoxGeometry(5.1, 0.14, 0.14, 0.04, 0.02, 4);
-    const railGeoV = createRoundedBoxGeometry(0.14, 0.14, 5.1, 0.04, 0.02, 4);
+    const railLen = boardSpan + 0.08;
+    const railThick = boardSize === 5 ? 0.09 : 0.12;
+    const railGeoH = createRoundedBoxGeometry(railLen, 0.12, railThick, 0.03, 0.02, 4);
+    const railGeoV = createRoundedBoxGeometry(railThick, 0.12, railLen, 0.03, 0.02, 4);
+    const half = (boardSize - 1) / 2;
 
-    for (const offset of [-CELL_STEP / 2, CELL_STEP / 2]) {
+    for (let k = 0; k < boardSize - 1; k++) {
+      const offset = (k - half + 0.5) * step;
       const rh = new THREE.Mesh(railGeoH, railMat);
       rh.position.set(0, 0.05, offset);
       rh.castShadow = true;
@@ -262,13 +284,14 @@ export function TicTacToeGame() {
       scene.add(rv);
     }
 
-    // 9 Interactive 3D Tile Pads
+    // Interactive 3D Tile Pads (totalCells)
     const padMeshes: THREE.Mesh[] = [];
     const padMaterials: THREE.MeshPhysicalMaterial[] = [];
-    const padGeo = createRoundedBoxGeometry(1.42, 0.14, 1.42, 0.16, 0.03, 5);
+    const padSize = step * 0.84;
+    const padGeo = createRoundedBoxGeometry(padSize, 0.14, padSize, 0.12, 0.03, 5);
 
-    for (let i = 0; i < 9; i++) {
-      const [x, z] = cellToWorld(i);
+    for (let i = 0; i < totalCells; i++) {
+      const [x, z] = cellToWorld(i, boardSize);
       const mat = createSatinMaterial(0xffffff, {
         roughness: 0.35,
         clearcoat: 0.3,
@@ -282,11 +305,11 @@ export function TicTacToeGame() {
       padMaterials.push(mat);
     }
 
-    // Pre-build reusable 3D X and O piece pools (9 of each)
+    // Pre-build reusable 3D X and O piece pools
     const xMeshes: THREE.Group[] = [];
     const oMeshes: THREE.Group[] = [];
-    for (let i = 0; i < 9; i++) {
-      const [x, z] = cellToWorld(i);
+    for (let i = 0; i < totalCells; i++) {
+      const [x, z] = cellToWorld(i, boardSize);
       const xm = createTicTacToeX();
       xm.position.set(x, 0.1, z);
       xm.visible = false;
@@ -302,7 +325,7 @@ export function TicTacToeGame() {
 
     // 3D Winning Line Sweep Bar
     const winBar = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.095, 1.0, 8, 16),
+      new THREE.CapsuleGeometry(0.085, 1.0, 8, 16),
       createMetallicMaterial(0xe5a432, { roughness: 0.22, metalness: 0.72 })
     );
     winBar.visible = false;
@@ -359,12 +382,11 @@ export function TicTacToeGame() {
       const winLine = winLineRef.current;
       const now = performance.now();
 
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < totalCells; i++) {
         const val = currBoard[i];
         const isHovered = hoveredCellRef.current === i && val === null;
         const isWinCell = winLine?.includes(i) ?? false;
 
-        // Subtle pad hover elevation & win highlight tint
         const targetPadY = isHovered ? 0.08 : 0.02;
         padMeshes[i].position.y += (targetPadY - padMeshes[i].position.y) * Math.min(1, dt * 14);
         padMaterials[i].color.setHex(
@@ -381,29 +403,28 @@ export function TicTacToeGame() {
           const placedAt = placedTimestampsRef.current[i] ?? 0;
           const age = Math.min(1, (now - placedAt) / 360);
 
-          // Elastic drop-and-bounce curve
           const bounce =
             age < 1
               ? 1 - Math.pow(2, -9 * age) * Math.cos(age * Math.PI * 2.5)
               : 1;
           const dropY = age < 1 ? (1 - age) * (1 - age) * 1.15 : 0;
-          const winBob = isWinCell ? Math.sin(elapsed * 5 + i) * 0.08 + 0.1 : 0;
+          const winBob = isWinCell ? Math.sin(elapsed * 5 + i) * 0.07 + 0.08 : 0;
 
           activePiece.position.y = 0.09 + dropY + winBob;
-          const s = Math.max(0.01, bounce);
+          const s = Math.max(0.01, bounce) * pieceScale;
           activePiece.scale.set(s, s, s);
           activePiece.rotation.y = isWinCell ? Math.sin(elapsed * 2.5) * 0.14 : 0;
         }
       }
 
-      // 3D Winning Bar Sweep & Confetti Celebration
-      if (winLine && winLine.length === 3) {
-        const [x0, z0] = cellToWorld(winLine[0]);
-        const [x2, z2] = cellToWorld(winLine[2]);
-        const cx = (x0 + x2) / 2;
-        const cz = (z0 + z2) / 2;
-        const dist = Math.hypot(x2 - x0, z2 - z0) + 0.9;
-        const angle = Math.atan2(x2 - x0, z2 - z0);
+      // 3D Winning Bar Sweep & Confetti Celebration (works for 3-in-a-row or 4-in-a-row!)
+      if (winLine && winLine.length >= 3) {
+        const [x0, z0] = cellToWorld(winLine[0], boardSize);
+        const [xEnd, zEnd] = cellToWorld(winLine[winLine.length - 1], boardSize);
+        const cx = (x0 + xEnd) / 2;
+        const cz = (z0 + zEnd) / 2;
+        const dist = Math.hypot(xEnd - x0, zEnd - z0) + step * 0.55;
+        const angle = Math.atan2(xEnd - x0, zEnd - z0);
 
         const winAge = winTriggerRef.current
           ? Math.min(1, (now - winTriggerRef.current) / 340)
@@ -411,7 +432,7 @@ export function TicTacToeGame() {
         const ease = 1 - Math.pow(1 - winAge, 3);
 
         winBar.visible = true;
-        winBar.position.set(cx, 0.72, cz);
+        winBar.position.set(cx, 0.68, cz);
         winBar.rotation.set(Math.PI / 2, 0, -angle);
         winBar.scale.set(1, Math.max(0.05, dist * ease), 1);
 
@@ -438,7 +459,7 @@ export function TicTacToeGame() {
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
     };
-  }, []);
+  }, [boardSize]);
 
   const statusText = (() => {
     if (winner === "draw") return "Round ended in a draw.";
@@ -483,6 +504,29 @@ export function TicTacToeGame() {
             <Users className="h-4 w-4" />
             2 Players Local
           </button>
+        </div>
+
+        {/* Board Size Selector (Default 5×5, selectable 3×3 / 4×4 / 5×5 for Solo & Local 2P) */}
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-1.5">
+          <span className="pl-2 text-xs font-medium text-[var(--text-secondary)]">
+            Board ({getWinLength(boardSize)} in a row)
+          </span>
+          <div className="flex gap-1">
+            {([3, 4, 5] as BoardSize[]).map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => handleBoardSizeChange(sz)}
+                className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  boardSize === sz
+                    ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {sz}×{sz}
+              </button>
+            ))}
+          </div>
         </div>
 
         {mode === "ai" && (
@@ -579,9 +623,10 @@ export function TicTacToeGame() {
 
       {/* Interactive 3D Board Stage */}
       <ThreeStage
+        key={boardSize}
         setup={setupScene}
         fov={38}
-        ariaLabel="3D Tic Tac Toe tabletop board"
+        ariaLabel={`3D ${boardSize}x${boardSize} Tic Tac Toe tabletop board`}
         className="mx-auto aspect-[4/3.6] w-full max-w-[440px] rounded-[12px] border border-[var(--border-strong)] bg-[#EEF2F7] shadow-sm"
       />
 
@@ -603,7 +648,7 @@ export function TicTacToeGame() {
       <div className="mt-5 flex items-center justify-center gap-2.5">
         <button
           type="button"
-          onClick={resetBoard}
+          onClick={() => resetBoard()}
           className="tile-3d inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]"
         >
           <RotateCcw className="h-4 w-4" />
