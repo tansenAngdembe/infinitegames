@@ -1,6 +1,10 @@
 export interface BaghChalSettings {
   quality: "low" | "medium" | "high";
   muted: boolean;
+  masterVolume: number;
+  movementVolume: number;
+  captureVolume: number;
+  /** Legacy field preserved for backward compatibility */
   sfxVolume: number;
   topDownView: boolean;
 }
@@ -25,7 +29,10 @@ export const DEFAULT_BAGH_CHAL_SAVE: BaghChalSaveData = {
   settings: {
     quality: "high",
     muted: false,
-    sfxVolume: 0.75,
+    masterVolume: 0.8,
+    movementVolume: 0.78,
+    captureVolume: 0.85,
+    sfxVolume: 0.8,
     topDownView: false,
   },
 };
@@ -36,13 +43,31 @@ export function loadBaghChalSave(): BaghChalSaveData {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_BAGH_CHAL_SAVE;
     const parsed = JSON.parse(raw) as Partial<BaghChalSaveData>;
+    const ps = (parsed.settings ?? {}) as Partial<BaghChalSettings>;
+    const legacyMaster =
+      typeof ps.masterVolume === "number"
+        ? ps.masterVolume
+        : typeof ps.sfxVolume === "number"
+          ? ps.sfxVolume
+          : DEFAULT_BAGH_CHAL_SAVE.settings.masterVolume;
+
     return {
       ...DEFAULT_BAGH_CHAL_SAVE,
       ...parsed,
       completedLevels: parsed.completedLevels ?? {},
       settings: {
         ...DEFAULT_BAGH_CHAL_SAVE.settings,
-        ...(parsed.settings ?? {}),
+        ...ps,
+        masterVolume: legacyMaster,
+        sfxVolume: legacyMaster,
+        movementVolume:
+          typeof ps.movementVolume === "number"
+            ? ps.movementVolume
+            : DEFAULT_BAGH_CHAL_SAVE.settings.movementVolume,
+        captureVolume:
+          typeof ps.captureVolume === "number"
+            ? ps.captureVolume
+            : DEFAULT_BAGH_CHAL_SAVE.settings.captureVolume,
       },
     };
   } catch {

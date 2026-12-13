@@ -15,6 +15,7 @@ import {
   Loader2,
   LogOut,
   RotateCcw,
+  Settings,
   Shield,
   Swords,
   Trophy,
@@ -35,7 +36,10 @@ import {
   type BaghChalSide,
 } from "@/lib/baghchal/engine";
 import { getBaghChalLevel } from "@/lib/baghchal/levels";
+import { CAPTURE_TOTAL_SEC } from "@/lib/baghchal/animation";
+import { nodeToRowCol } from "@/lib/baghchal/board";
 import { baghChalAudio } from "@/lib/baghchal/audio";
+import { loadBaghChalSave, writeBaghChalSave } from "@/lib/baghchal/storage";
 import type {
   BaghChalClientToServerEvents,
   BaghChalRoomState,
@@ -82,11 +86,56 @@ export function BaghChalOnlineClient() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [masterVol, setMasterVol] = useState(0.8);
+  const [movementVol, setMovementVol] = useState(0.78);
+  const [captureVol, setCaptureVol] = useState(0.85);
+  const [showAudioSettings, setShowAudioSettings] = useState(false);
+  const [animBusy, setAnimBusy] = useState(false);
   const [topDown, setTopDown] = useState(false);
   const [cameraResetSignal, setCameraResetSignal] = useState(0);
   const [showRules, setShowRules] = useState(false);
 
-  const prevMoveCountRef = useRef<number>(0);
+  const prevMoveCountRef = useRef<number>(-1);
+  const animTimerRef = useRef<number | null>(null);
+
+  // Sync saved audio preferences on mount
+  useEffect(() => {
+    const saved = loadBaghChalSave();
+    setMuted(saved.settings.muted);
+    setMasterVol(saved.settings.masterVolume);
+    setMovementVol(saved.settings.movementVolume);
+    setCaptureVol(saved.settings.captureVolume);
+    baghChalAudio.configure({
+      muted: saved.settings.muted,
+      masterVolume: saved.settings.masterVolume,
+      movementVolume: saved.settings.movementVolume,
+      captureVolume: saved.settings.captureVolume,
+    });
+    return () => {
+      if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
+    };
+  }, []);
+
+  const persistAudioPatch = useCallback(
+    (patch: {
+      muted?: boolean;
+      masterVolume?: number;
+      movementVolume?: number;
+      captureVolume?: number;
+    }) => {
+      baghChalAudio.configure(patch);
+      const current = loadBaghChalSave();
+      writeBaghChalSave({
+        ...current,
+        settings: {
+          ...current.settings,
+          ...patch,
+          sfxVolume: patch.masterVolume ?? current.settings.masterVolume,
+        },
+      });
+    },
+    []
+  );
 
   // Establish Socket.IO connection to /baghchal namespace
   useEffect(() => {
@@ -163,17 +212,55 @@ export function BaghChalOnlineClient() {
     };
   }, []);
 
-  // Audio feedback when synchronized moves arrive from server
+  // Synchronized audio & animation-lock feedback when validated moves arrive from server
   useEffect(() => {
     if (!room) {
-      prevMoveCountRef.current = 0;
+      prevMoveCountRef.current = -1;
+      setAnimBusy(false);
       return;
     }
     const gs = room.gameState;
-    if (gs.moveCount > prevMoveCountRef.current && gs.lastMove) {
-      if (gs.lastMove.type === "place") baghChalAudio.playPlaceWood();
-      else if (gs.lastMove.type === "capture") baghChalAudio.playCapture();
-      else baghChalAudio.playGoatStep();
+    if (gs.moveCount === 0) {
+      baghChalAudio.resetMatchEventCache();
+      prevMoveCountRef.current = 0;
+      setAnimBusy(false);
+      return;
+    }
+
+    // Play synchronized audio ONLY on single-ply authoritative transitions (skips mid-game reconnect bursts)
+    if (prevMoveCountRef.current >= 0 && gs.moveCount === prevMoveCountRef.current + 1 && gs.lastMove) {
+      const lm = gs.lastMove;
+      const eventKey = `${room.roomCode}_m${gs.moveCount}`;
+      const actingSide: BaghChalSide = gs.turn === "goat" ? "tiger" : "goat";
+      let lockMs = 0;
+
+      if (lm.type === "place") {
+        baghChalAudio.playPlaceWood(eventKey);
+        lockMs = 180;
+      } else if (lm.type === "capture") {
+        baghChalAudio.playTigerCaptureSequence(eventKey);
+        lockMs = Math.round(CAPTURE_TOTAL_SEC * 1000) + 40;
+      } else {
+        const a = nodeToRowCol(lm.from);
+        const b = nodeToRowCol(lm.to);
+        const isDiag = Math.abs(b.row - a.row) === 1 && Math.abs(b.col - a.col) === 1;
+        if (actingSide === "tiger") {
+          baghChalAudio.playTigerWalk(eventKey, isDiag);
+          lockMs = isDiag ? 660 : 540;
+        } else {
+          baghChalAudio.playGoatWalk(eventKey, isDiag);
+          lockMs = isDiag ? 600 : 500;
+        }
+      }
+
+      if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
+      if (lockMs > 0) {
+        setAnimBusy(true);
+        animTimerRef.current = window.setTimeout(() => {
+          setAnimBusy(false);
+          animTimerRef.current = null;
+        }, lockMs);
+      }
     }
     prevMoveCountRef.current = gs.moveCount;
   }, [room]);
@@ -325,6 +412,8 @@ export function BaghChalOnlineClient() {
     (node: number) => {
       if (!room || !me) return;
       if (room.phase !== "playing" || room.gameState.winner !== null) return;
+      if (animBusy) return;
+      baghChalAudio.preload();
       if (room.gameState.turn !== me.side) {
         baghChalAudio.playInvalid();
         setErrorMsg("Wait for your opponent's turn.");
@@ -372,7 +461,7 @@ export function BaghChalOnlineClient() {
         submitMove(chosen);
       }
     },
-    [legalTargetMoves, me, room, selectedNode, submitMove]
+    [animBusy, legalTargetMoves, me, room, selectedNode, submitMove]
   );
 
   const copyRoomCode = () => {
@@ -661,7 +750,7 @@ export function BaghChalOnlineClient() {
               quality="high"
               topDown={topDown}
               cameraResetSignal={cameraResetSignal}
-              canInteract={isMyTurn}
+              canInteract={isMyTurn && !animBusy}
               onSelectIntersection={handleSelectIntersection}
             />
 
@@ -704,11 +793,20 @@ export function BaghChalOnlineClient() {
                   onClick={() => {
                     const next = !muted;
                     setMuted(next);
-                    baghChalAudio.setSettings(0.75, next);
+                    persistAudioPatch({ muted: next });
                   }}
+                  title={muted ? "Unmute Audio" : "Mute Audio"}
                   className="rounded-xl border border-white/15 bg-black/60 p-2 text-amber-100 backdrop-blur hover:bg-black/80"
                 >
                   {muted ? <VolumeX className="h-4 w-4 text-rose-400" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAudioSettings((s) => !s)}
+                  title="Audio Volume Settings"
+                  className="rounded-xl border border-white/15 bg-black/60 p-2 text-amber-100 backdrop-blur hover:bg-black/80"
+                >
+                  <Settings className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -720,6 +818,86 @@ export function BaghChalOnlineClient() {
                 </button>
               </div>
             </div>
+
+            {showAudioSettings && (
+              <div className="absolute top-14 right-3 z-20 w-64 rounded-xl border border-amber-500/30 bg-[#1B140F]/95 p-3.5 text-xs shadow-2xl backdrop-blur">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="font-bold text-amber-300">Audio & Foley Settings</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !muted;
+                      setMuted(next);
+                      persistAudioPatch({ muted: next });
+                    }}
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                      muted
+                        ? "bg-rose-500/20 text-rose-300"
+                        : "bg-emerald-500/20 text-emerald-300"
+                    }`}
+                  >
+                    {muted ? "Sound OFF" : "Sound ON"}
+                  </button>
+                </div>
+
+                <label className="mt-2 block">
+                  <div className="flex justify-between text-[11px] text-amber-100/80">
+                    <span>Master Volume</span>
+                    <span>{Math.round(masterVol * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(masterVol * 100)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value) / 100;
+                      setMasterVol(val);
+                      persistAudioPatch({ masterVolume: val });
+                    }}
+                    className="mt-1 w-full accent-amber-500"
+                  />
+                </label>
+
+                <label className="mt-2 block">
+                  <div className="flex justify-between text-[11px] text-amber-100/80">
+                    <span>Movement (Hooves & Paws)</span>
+                    <span>{Math.round(movementVol * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(movementVol * 100)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value) / 100;
+                      setMovementVol(val);
+                      persistAudioPatch({ movementVolume: val });
+                    }}
+                    className="mt-1 w-full accent-amber-500"
+                  />
+                </label>
+
+                <label className="mt-2 block">
+                  <div className="flex justify-between text-[11px] text-amber-100/80">
+                    <span>Capture (Pounce & Impact)</span>
+                    <span>{Math.round(captureVol * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(captureVol * 100)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value) / 100;
+                      setCaptureVol(val);
+                      persistAudioPatch({ captureVolume: val });
+                    }}
+                    className="mt-1 w-full accent-amber-500"
+                  />
+                </label>
+              </div>
+            )}
           </div>
 
           {/* Right Player & Counter Sidebar */}
@@ -792,8 +970,8 @@ export function BaghChalOnlineClient() {
             </div>
           </aside>
 
-          {/* Online Result & Rematch Overlay */}
-          {room.gameState.winner !== null && (
+          {/* Online Result & Rematch Overlay (waits for winning capture animation to finish!) */}
+          {room.gameState.winner !== null && !animBusy && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
               <div className="w-full max-w-md rounded-2xl border border-amber-400/40 bg-[#1B130E] p-6 text-center shadow-2xl">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400">

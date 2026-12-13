@@ -42,6 +42,8 @@ import {
 } from "@/lib/baghchal/engine";
 import { chooseBaghChalAiMove, type BaghChalAiDifficulty } from "@/lib/baghchal/ai";
 import { BAGH_CHAL_LEVELS, getBaghChalLevel } from "@/lib/baghchal/levels";
+import { CAPTURE_TOTAL_SEC } from "@/lib/baghchal/animation";
+import { nodeToRowCol } from "@/lib/baghchal/board";
 import { baghChalAudio } from "@/lib/baghchal/audio";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import {
@@ -94,12 +96,26 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
   const [elapsedSec, setElapsedSec] = useState(0);
   const [cameraResetSignal, setCameraResetSignal] = useState(0);
   const [aiThinking, setAiThinking] = useState(false);
+  const [animBusy, setAnimBusy] = useState(false);
+  const matchEpochRef = useRef(1);
+  const animTimerRef = useRef<number | null>(null);
 
   // Load persisted progress/settings
   useEffect(() => {
     const loaded = loadBaghChalSave();
     setSave(loaded);
-    baghChalAudio.setSettings(loaded.settings.sfxVolume, loaded.settings.muted);
+    baghChalAudio.configure({
+      muted: loaded.settings.muted,
+      masterVolume: loaded.settings.masterVolume,
+      movementVolume: loaded.settings.movementVolume,
+      captureVolume: loaded.settings.captureVolume,
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
+    };
   }, []);
 
   // Track fullscreen changes
@@ -113,7 +129,12 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
     setSave((prev) => {
       const next = updater(prev);
       writeBaghChalSave(next);
-      baghChalAudio.setSettings(next.settings.sfxVolume, next.settings.muted);
+      baghChalAudio.configure({
+        muted: next.settings.muted,
+        masterVolume: next.settings.masterVolume,
+        movementVolume: next.settings.movementVolume,
+        captureVolume: next.settings.captureVolume,
+      });
       return next;
     });
   }, []);
@@ -153,6 +174,11 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
 
       const resolvedDiff = useCustom ? customDifficulty : lvl.difficulty;
 
+      matchEpochRef.current += 1;
+      baghChalAudio.preload();
+      baghChalAudio.resetMatchEventCache();
+      if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
+      setAnimBusy(false);
       setSelectedLevelId(lvlId);
       setIsCustomMatch(useCustom);
       setPlayerSide(resolvedSide);
@@ -175,12 +201,41 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
     [customDifficulty, isCustomMatch, selectedLevelId, sideChoice]
   );
 
-  const playMoveSound = useCallback((move: BaghChalMove, movingSide: BaghChalSide) => {
-    if (move.type === "place") baghChalAudio.playPlaceWood();
-    else if (move.type === "capture") baghChalAudio.playCapture();
-    else if (movingSide === "tiger") baghChalAudio.playTigerStep();
-    else baghChalAudio.playGoatStep();
-  }, []);
+  const triggerMoveFeedback = useCallback(
+    (move: BaghChalMove, movingSide: BaghChalSide, moveNumber: number) => {
+      const eventKey = `solo_${matchEpochRef.current}_m${moveNumber}`;
+      let lockMs = 0;
+
+      if (move.type === "place") {
+        baghChalAudio.playPlaceWood(eventKey);
+        lockMs = 180;
+      } else if (move.type === "capture") {
+        baghChalAudio.playTigerCaptureSequence(eventKey);
+        lockMs = Math.round(CAPTURE_TOTAL_SEC * 1000) + 40;
+      } else {
+        const a = nodeToRowCol(move.from);
+        const b = nodeToRowCol(move.to);
+        const isDiag = Math.abs(b.row - a.row) === 1 && Math.abs(b.col - a.col) === 1;
+        if (movingSide === "tiger") {
+          baghChalAudio.playTigerWalk(eventKey, isDiag);
+          lockMs = isDiag ? 660 : 540;
+        } else {
+          baghChalAudio.playGoatWalk(eventKey, isDiag);
+          lockMs = isDiag ? 600 : 500;
+        }
+      }
+
+      if (animTimerRef.current) window.clearTimeout(animTimerRef.current);
+      if (lockMs > 0) {
+        setAnimBusy(true);
+        animTimerRef.current = window.setTimeout(() => {
+          setAnimBusy(false);
+          animTimerRef.current = null;
+        }, lockMs);
+      }
+    },
+    []
+  );
 
   const handleVictoryPersistence = useCallback(
     (finished: BaghChalState, humanSide: BaghChalSide, customMode: boolean, lvlId: number) => {
@@ -222,6 +277,14 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
     }
 
     setAiThinking(true);
+    const prevMoveType = gameState.lastMove?.type;
+    const aiWaitMs =
+      prevMoveType === "capture"
+        ? Math.round(CAPTURE_TOTAL_SEC * 1000) + 120
+        : prevMoveType === "move"
+          ? 700
+          : 440;
+
     const timer = window.setTimeout(() => {
       const aiMove = chooseBaghChalAiMove(gameState, aiDifficulty);
       if (!aiMove) {
@@ -231,13 +294,16 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
       const res = applyBaghChalMove(gameState, aiMove);
       setAiThinking(false);
       if (res.ok) {
-        playMoveSound(aiMove, gameState.turn);
+        triggerMoveFeedback(aiMove, gameState.turn, res.next.moveCount);
         setGameState(res.next);
         if (res.next.winner !== null) {
-          handleVictoryPersistence(res.next, playerSide, isCustomMatch, selectedLevelId);
+          const delayWinSfx = aiMove.type === "capture" ? Math.round(CAPTURE_TOTAL_SEC * 1000) : 250;
+          window.setTimeout(() => {
+            handleVictoryPersistence(res.next, playerSide, isCustomMatch, selectedLevelId);
+          }, delayWinSfx);
         }
       }
-    }, 430);
+    }, aiWaitMs);
 
     return () => window.clearTimeout(timer);
   }, [
@@ -246,10 +312,10 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
     handleVictoryPersistence,
     isCustomMatch,
     paused,
-    playMoveSound,
     playerSide,
     screen,
     selectedLevelId,
+    triggerMoveFeedback,
   ]);
 
   // Compute legal highlighted target moves for the human player
@@ -272,6 +338,8 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
   const handleSelectIntersection = useCallback(
     (node: number) => {
       if (screen !== "playing" || paused || gameState.winner !== null) return;
+      if (animBusy) return;
+      baghChalAudio.preload();
       if (gameState.turn !== playerSide) {
         showToast("Wait for your opponent's move.");
         return;
@@ -297,7 +365,7 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
           return;
         }
         setUndoStack((s) => [...s, gameState]);
-        playMoveSound({ type: "place", to: node }, "goat");
+        triggerMoveFeedback({ type: "place", to: node }, "goat", res.next.moveCount);
         setGameState(res.next);
         if (res.next.winner !== null) {
           handleVictoryPersistence(res.next, playerSide, isCustomMatch, selectedLevelId);
@@ -339,10 +407,14 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
         }
         setUndoStack((s) => [...s, gameState]);
         setSelectedNode(null);
-        playMoveSound(chosenMove, playerSide);
+        triggerMoveFeedback(chosenMove, playerSide, res.next.moveCount);
         setGameState(res.next);
         if (res.next.winner !== null) {
-          handleVictoryPersistence(res.next, playerSide, isCustomMatch, selectedLevelId);
+          const delayWinSfx =
+            chosenMove.type === "capture" ? Math.round(CAPTURE_TOTAL_SEC * 1000) : 250;
+          window.setTimeout(() => {
+            handleVictoryPersistence(res.next, playerSide, isCustomMatch, selectedLevelId);
+          }, delayWinSfx);
         }
         return;
       }
@@ -355,17 +427,18 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
       );
     },
     [
+      animBusy,
       gameState,
       handleVictoryPersistence,
       isCustomMatch,
       legalTargetMoves,
       paused,
-      playMoveSound,
       playerSide,
       screen,
       selectedLevelId,
       selectedNode,
       showToast,
+      triggerMoveFeedback,
     ]
   );
 
@@ -643,7 +716,7 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
               quality={save.settings.quality}
               topDown={save.settings.topDownView}
               cameraResetSignal={cameraResetSignal}
-              canInteract={!paused && gameState.winner === null && gameState.turn === playerSide}
+              canInteract={!paused && !animBusy && gameState.winner === null && gameState.turn === playerSide}
               onSelectIntersection={handleSelectIntersection}
             />
 
@@ -783,9 +856,9 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
               </div>
             </div>
 
-            {/* Settings Popover */}
+            {/* Settings & Audio Controls Popover */}
             {showSettings && (
-              <div className="absolute top-14 right-3 z-20 w-56 rounded-xl border border-amber-500/30 bg-[#1B140F]/95 p-3.5 text-xs shadow-2xl backdrop-blur">
+              <div className="absolute top-14 right-3 z-20 w-64 rounded-xl border border-amber-500/30 bg-[#1B140F]/95 p-3.5 text-xs shadow-2xl backdrop-blur">
                 <div className="mb-2 font-bold text-amber-300">3D Graphics Quality</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(["low", "medium", "high"] as const).map((q) => (
@@ -808,7 +881,93 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] text-amber-200/70">
+
+                <div className="mt-3.5 border-t border-white/10 pt-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="font-bold text-amber-300">Audio & Foley SFX</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSave((p) => ({
+                          ...p,
+                          settings: { ...p.settings, muted: !p.settings.muted },
+                        }))
+                      }
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                        save.settings.muted
+                          ? "bg-rose-500/20 text-rose-300"
+                          : "bg-emerald-500/20 text-emerald-300"
+                      }`}
+                    >
+                      {save.settings.muted ? "Sound OFF" : "Sound ON"}
+                    </button>
+                  </div>
+
+                  <label className="mt-2 block">
+                    <div className="flex justify-between text-[11px] text-amber-100/80">
+                      <span>Master Volume</span>
+                      <span>{Math.round(save.settings.masterVolume * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(save.settings.masterVolume * 100)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) / 100;
+                        updateSave((p) => ({
+                          ...p,
+                          settings: { ...p.settings, masterVolume: val, sfxVolume: val },
+                        }));
+                      }}
+                      className="mt-1 w-full accent-amber-500"
+                    />
+                  </label>
+
+                  <label className="mt-2 block">
+                    <div className="flex justify-between text-[11px] text-amber-100/80">
+                      <span>Movement (Hooves & Paws)</span>
+                      <span>{Math.round(save.settings.movementVolume * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(save.settings.movementVolume * 100)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) / 100;
+                        updateSave((p) => ({
+                          ...p,
+                          settings: { ...p.settings, movementVolume: val },
+                        }));
+                      }}
+                      className="mt-1 w-full accent-amber-500"
+                    />
+                  </label>
+
+                  <label className="mt-2 block">
+                    <div className="flex justify-between text-[11px] text-amber-100/80">
+                      <span>Capture (Pounce & Impact)</span>
+                      <span>{Math.round(save.settings.captureVolume * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(save.settings.captureVolume * 100)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) / 100;
+                        updateSave((p) => ({
+                          ...p,
+                          settings: { ...p.settings, captureVolume: val },
+                        }));
+                      }}
+                      className="mt-1 w-full accent-amber-500"
+                    />
+                  </label>
+                </div>
+
+                <p className="mt-2.5 text-[11px] text-amber-200/70">
                   Drag to orbit camera • Pinch/Scroll to zoom.
                 </p>
               </div>
@@ -1010,8 +1169,8 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
             </div>
           )}
 
-          {/* Match Result Overlay */}
-          {gameState.winner !== null && (
+          {/* Match Result Overlay (waits for final capture animation to finish!) */}
+          {gameState.winner !== null && !animBusy && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
               <div className="w-full max-w-md rounded-2xl border border-amber-400/40 bg-[#1B130E] p-6 text-center shadow-2xl">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400">

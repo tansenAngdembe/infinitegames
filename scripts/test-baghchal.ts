@@ -21,6 +21,13 @@ import {
   type BaghChalState,
 } from "../src/lib/baghchal/engine";
 import { chooseBaghChalAiMove } from "../src/lib/baghchal/ai";
+import {
+  CAPTURE_TOTAL_SEC,
+  GoatAnimationMachine,
+  TigerAnimationMachine,
+  type TigerAnimState,
+} from "../src/lib/baghchal/animation";
+import { baghChalAudio } from "../src/lib/baghchal/audio";
 import { attachBaghChalNamespace } from "../server/src/baghchal/BaghChalSocketHandlers";
 import type {
   BaghChalClientToServerEvents,
@@ -263,6 +270,209 @@ async function runTests() {
     }
   });
 
+  // 11. Animation State Machine & Synchronized Foley Verification
+  console.log("\n--- 3D Character Animation State Machine & Audio Verification ---");
+
+  check("Goat normal movement uses WALKING (y === 0, no jumping/teleporting), rotates toward path, and returns to IDLE", () => {
+    const goat = new GoatAnimationMachine(-2.5, -2.5, true);
+    assert.equal(goat.state, "IDLE");
+
+    goat.enqueueWalk({
+      moveId: 1,
+      type: "walk",
+      fromX: -2.5,
+      fromZ: -2.5,
+      toX: -1.25,
+      toZ: -2.5,
+    });
+    assert.equal(goat.state, "WALKING");
+
+    // Step mid-walk: must smoothly interpolate along X while remaining strictly grounded (y === 0)
+    let midPose = goat.step(0.05);
+    for (let i = 0; i < 4; i++) {
+      midPose = goat.step(0.05);
+      assert.equal(midPose.state, "WALKING");
+      assert.equal(midPose.y, 0);
+    }
+    assert(midPose.x > -2.45 && midPose.x < -1.3, "Goat must interpolate smoothly, not teleport");
+
+    // Finish walk -> returns to IDLE at exact destination
+    for (let i = 0; i < 12; i++) goat.step(0.05);
+    assert.equal(goat.state, "IDLE");
+    assert.equal(goat.x, -1.25);
+    assert.equal(goat.z, -2.5);
+    assert.equal(goat.y, 0);
+  });
+
+  check("Tiger normal movement (both orthogonal and diagonal) strictly uses WALKING (y === 0, zero jump, zero capture impact)", () => {
+    const tiger = new TigerAnimationMachine(-2.5, -2.5);
+
+    // Orthogonal walk (-2.5, -2.5) -> (-1.25, -2.5)
+    tiger.enqueueCommand({
+      moveId: 2,
+      type: "walk",
+      fromX: -2.5,
+      fromZ: -2.5,
+      toX: -1.25,
+      toZ: -2.5,
+    });
+    for (let i = 0; i < 15; i++) {
+      const p = tiger.step(0.05);
+      assert.notEqual(p.state, "JUMP_CAPTURE");
+      assert.equal(p.y, 0);
+      assert.equal(p.justImpacted, false);
+    }
+    assert.equal(tiger.state, "IDLE");
+    assert.equal(tiger.x, -1.25);
+
+    // Diagonal walk (-1.25, -1.25) -> (0, 0) (distance 1.768 > 1.7 — MUST STILL WALK, NEVER JUMP!)
+    tiger.enqueueCommand({
+      moveId: 3,
+      type: "walk",
+      fromX: -1.25,
+      fromZ: -1.25,
+      toX: 0,
+      toZ: 0,
+    });
+    let sawWalking = false;
+    for (let i = 0; i < 18; i++) {
+      const p = tiger.step(0.05);
+      if (p.state === "WALKING") sawWalking = true;
+      assert.notEqual(p.state, "JUMP_CAPTURE");
+      assert.equal(p.y, 0);
+      assert.equal(p.justImpacted, false);
+    }
+    assert.equal(sawWalking, true);
+    assert.equal(tiger.state, "IDLE");
+    assert.equal(tiger.x, 0);
+    assert.equal(tiger.z, 0);
+  });
+
+  check("Tiger capture runs full 4-stage state machine (ANTICIPATION -> JUMP_CAPTURE -> LANDING -> FEEDING -> IDLE) & single impact burst", () => {
+    const tiger = new TigerAnimationMachine(-2.5, -2.5);
+    tiger.enqueueCommand({
+      moveId: 4,
+      type: "capture",
+      fromX: -2.5,
+      fromZ: -2.5,
+      overX: -1.25,
+      overZ: -1.25,
+      toX: 0,
+      toZ: 0,
+    });
+
+    const observedStates: TigerAnimState[] = [];
+    let impactCount = 0;
+    let maxLeapY = 0;
+
+    const totalSteps = Math.ceil((CAPTURE_TOTAL_SEC + 0.25) / 0.04);
+    for (let i = 0; i < totalSteps; i++) {
+      const p = tiger.step(0.04);
+      if (observedStates[observedStates.length - 1] !== p.state) {
+        observedStates.push(p.state);
+      }
+      if (p.justImpacted) impactCount++;
+      if (p.y > maxLeapY) maxLeapY = p.y;
+    }
+
+    assert.deepEqual(observedStates, [
+      "ANTICIPATION",
+      "JUMP_CAPTURE",
+      "LANDING",
+      "FEEDING",
+      "IDLE",
+    ]);
+    assert.equal(impactCount, 1, "Red capture particle burst must trigger exactly once on impact");
+    assert(maxLeapY > 0.6, "Tiger pounce leap must reach full parabolic height");
+    assert.equal(tiger.x, 0);
+    assert.equal(tiger.z, 0);
+    assert.equal(tiger.y, 0);
+
+    // Re-enqueuing the same moveId must NOT replay capture
+    tiger.enqueueCommand({
+      moveId: 4,
+      type: "capture",
+      fromX: -2.5,
+      fromZ: -2.5,
+      overX: -1.25,
+      overZ: -1.25,
+      toX: 0,
+      toZ: 0,
+    });
+    assert.equal(tiger.state, "IDLE");
+  });
+
+  check("Captured Goat transitions IDLE -> CAPTURED, tumbles on impact, and permanently disposes without reappearing", () => {
+    const victim = new GoatAnimationMachine(-1.25, -1.25, true);
+    victim.triggerCaptured();
+    assert.equal(victim.state, "CAPTURED");
+
+    // During Tiger anticipation (t < 0.46s), Goat is still visible on board
+    const preImpact = victim.step(0.05);
+    assert.equal(preImpact.disposed, false);
+    assert.equal(preImpact.scale, 1);
+
+    // Step past 0.78s -> Goat finishes fall/fade and permanently marks disposed = true
+    for (let i = 0; i < 20; i++) victim.step(0.05);
+    const after = victim.step(0.05);
+    assert.equal(after.disposed, true);
+    assert.equal(after.scale, 0);
+
+    // Subsequent snap or walk calls must NEVER revive a captured Goat
+    victim.snapTo(0, 0);
+    assert.equal(victim.step(0.05).disposed, true);
+  });
+
+  check("Consecutive move arriving during active capture queues cleanly without interrupting FEEDING", () => {
+    const tiger = new TigerAnimationMachine(-2.5, -2.5);
+    tiger.enqueueCommand({
+      moveId: 10,
+      type: "capture",
+      fromX: -2.5,
+      fromZ: -2.5,
+      overX: -1.25,
+      overZ: -1.25,
+      toX: 0,
+      toZ: 0,
+    });
+    tiger.step(0.05); // Inside ANTICIPATION
+
+    // Queue follow-up walk while capture is active
+    tiger.enqueueCommand({
+      moveId: 11,
+      type: "walk",
+      fromX: 0,
+      fromZ: 0,
+      toX: 1.25,
+      toZ: 0,
+    });
+    assert.equal(tiger.state, "ANTICIPATION", "Capture must not be interrupted mid-sequence");
+
+    // Step through full capture + queued walk -> ends cleanly at (1.25, 0) in IDLE
+    for (let i = 0; i < 55; i++) tiger.step(0.04);
+    assert.equal(tiger.state, "IDLE");
+    assert.equal(tiger.x, 1.25);
+    assert.equal(tiger.z, 0);
+  });
+
+  check("Audio engine supports separate Master/Movement/Capture volume channels and deduplicates move event keys", () => {
+    baghChalAudio.resetMatchEventCache();
+    baghChalAudio.configure({
+      muted: false,
+      masterVolume: 0.7,
+      movementVolume: 0.6,
+      captureVolume: 0.9,
+    });
+    const cfg = baghChalAudio.getConfig();
+    assert.equal(cfg.masterVolume, 0.7);
+    assert.equal(cfg.movementVolume, 0.6);
+    assert.equal(cfg.captureVolume, 0.9);
+
+    assert.equal(baghChalAudio.claimEventKey("ROOM1_m4"), true);
+    assert.equal(baghChalAudio.claimEventKey("ROOM1_m4"), false, "Duplicate event key rejected");
+    assert.equal(baghChalAudio.claimEventKey("ROOM1_m5"), true);
+  });
+
   // 11. Live Socket.IO Multiplayer Integration Tests
   console.log("\n--- Live Socket.IO /baghchal Multiplayer Verification ---");
   const httpServer = http.createServer();
@@ -361,6 +571,28 @@ async function runTests() {
     assert.equal(staleRes.code, "DUPLICATE_OR_STALE_MOVE");
     console.log("  ✓ Duplicate / stale move count rejected cleanly");
 
+    // Valid Tiger Jump-Capture over Goat at node 6 -> node 12 synchronizes capture event to both clients!
+    let p1CaptureView: BaghChalRoomState | null = null;
+    c1.once("baghchal:room_updated", ({ room }) => {
+      p1CaptureView = room;
+    });
+    const capRes = await new Promise<{ ok: boolean }>((resolve) =>
+      c2.emit(
+        "baghchal:move",
+        { move: { type: "capture", from: 0, over: 6, to: 12 }, expectedMoveCount: 1 },
+        resolve
+      )
+    );
+    assert.equal(capRes.ok, true);
+    await new Promise((r) => setTimeout(r, 40));
+    assert(p1CaptureView !== null && latestP2Room !== null);
+    assert.equal((p1CaptureView as BaghChalRoomState).gameState.goatsCaptured, 1);
+    assert.equal((p1CaptureView as BaghChalRoomState).gameState.board[6], null);
+    assert.equal((p1CaptureView as BaghChalRoomState).gameState.board[12], "T");
+    assert.equal((p1CaptureView as BaghChalRoomState).gameState.lastMove?.type, "capture");
+    assert.equal((latestP2Room as BaghChalRoomState).gameState.lastMove?.type, "capture");
+    console.log("  ✓ Authoritative Tiger jump-capture synchronized identically across both multiplayer clients");
+
     // Disconnect c1 and reconnect with token within 30s grace period
     c1.disconnect();
     await new Promise((r) => setTimeout(r, 40));
@@ -376,7 +608,8 @@ async function runTests() {
     );
     assert.equal(reconRes.ok, true);
     if (reconRes.ok) {
-      assert.equal(reconRes.room.gameState.moveCount, 1);
+      assert.equal(reconRes.room.gameState.moveCount, 2);
+      assert.equal(reconRes.room.gameState.goatsCaptured, 1);
     }
     console.log("  ✓ 30-second disconnect grace period & session reconnect verified");
 
