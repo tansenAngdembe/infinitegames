@@ -1012,5 +1012,115 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
           </g>
         </svg>
       );
+
+    case "bagh-chal":
+      return (
+        <svg
+          viewBox="0 0 320 180"
+          role="img"
+          aria-label="Bagh-Chal 3D Nepali Tigers and Goats wooden board preview"
+          className={`h-full w-full ${className}`}
+        >
+          <defs>
+            <linearGradient id="bcWood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#7C4D2B" />
+              <stop offset="100%" stopColor="#4A2B16" />
+            </linearGradient>
+            <radialGradient id="bcGlow" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stopColor="#3B2314" />
+              <stop offset="100%" stopColor="#120B07" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="url(#bcGlow)" />
+
+          {/* Perspective Carved Nepali Walnut Bagh-Chal Board */}
+          <polygon
+            points="72,34 248,34 286,154 34,154"
+            fill="#9A6238"
+            stroke="#D4AF37"
+            strokeWidth="2"
+          />
+          <polygon
+            points="82,42 238,42 270,144 50,144"
+            fill="url(#bcWood)"
+            stroke="#271409"
+            strokeWidth="2"
+          />
+
+          {/* Carved 5x5 Grid & Traditional Bagh-Chal Diagonals */}
+          <g stroke="#241207" strokeWidth="2" opacity="0.9">
+            {/* Horizontal lines */}
+            <line x1="74" y1="66" x2="246" y2="66" />
+            <line x1="66" y1="92" x2="254" y2="92" />
+            <line x1="58" y1="118" x2="262" y2="118" />
+            {/* Vertical lines */}
+            <line x1="121" y1="42" x2="105" y2="144" />
+            <line x1="160" y1="42" x2="160" y2="144" />
+            <line x1="199" y1="42" x2="215" y2="144" />
+            {/* Corner-to-corner & Diamond Diagonals */}
+            <line x1="82" y1="42" x2="270" y2="144" />
+            <line x1="238" y1="42" x2="50" y2="144" />
+            <line x1="160" y1="42" x2="254" y2="92" />
+            <line x1="254" y1="92" x2="160" y2="144" />
+            <line x1="160" y1="144" x2="66" y2="92" />
+            <line x1="66" y1="92" x2="160" y2="42" />
+          </g>
+
+          {/* Gold Hub Medallions */}
+          {[
+            [82, 42],
+            [160, 42],
+            [238, 42],
+            [160, 92],
+            [50, 144],
+            [160, 144],
+            [270, 144],
+          ].map(([cx, cy], idx) => (
+            <circle key={idx} cx={cx} cy={cy} r="3.6" fill="#EAB308" stroke="#241207" strokeWidth="1" />
+          ))}
+
+          {/* Red Capture Target Ring */}
+          <ellipse cx="160" cy="92" rx="14" ry="7" fill="rgba(244,63,94,0.28)" stroke="#F43F5E" strokeWidth="2" />
+
+          {/* 3D Stylized Bengal Tiger (Left Foreground) */}
+          <g transform="translate(106, 102)">
+            <ellipse cx="0" cy="18" rx="22" ry="7" fill="#120904" opacity="0.65" />
+            {/* Curving Striped Tail */}
+            <path d="M-18 4 Q-30 -8 -24 -18" fill="none" stroke="#EA580C" strokeWidth="5" strokeLinecap="round" />
+            {/* Legs */}
+            <rect x="-14" y="6" width="6" height="12" rx="3" fill="#D97706" />
+            <rect x="6" y="6" width="6" height="12" rx="3" fill="#EA580C" />
+            {/* Muscular Orange Torso + Stripes */}
+            <rect x="-18" y="-8" width="34" height="18" rx="9" fill="#EA580C" stroke="#FDBA74" strokeWidth="1" />
+            <path d="M-8 -7 L-6 6 M0 -8 L2 6 M8 -7 L9 5" stroke="#1C1917" strokeWidth="2.4" strokeLinecap="round" />
+            {/* Tiger Head, Ears, White Muzzle & Glowing Amber Eyes */}
+            <circle cx="17" cy="-9" r="11" fill="#F97316" />
+            <circle cx="11" cy="-18" r="4" fill="#EA580C" />
+            <circle cx="22" cy="-18" r="4" fill="#EA580C" />
+            <ellipse cx="21" cy="-5" rx="6" ry="4.5" fill="#FEF3C7" />
+            <circle cx="16" cy="-11" r="2" fill="#FDE047" />
+            <circle cx="23" cy="-11" r="2" fill="#FDE047" />
+          </g>
+
+          {/* 3D Himalayan Goats (Center & Right Formation) */}
+          {[
+            { x: 198, y: 84, sc: 0.92 },
+            { x: 222, y: 112, sc: 1.02 },
+          ].map((g, idx) => (
+            <g key={idx} transform={`translate(${g.x}, ${g.y}) scale(${g.sc})`}>
+              <ellipse cx="0" cy="16" rx="16" ry="5.5" fill="#120904" opacity="0.55" />
+              <rect x="-9" y="5" width="4.5" height="10" rx="2" fill="#CBD5E1" />
+              <rect x="5" y="5" width="4.5" height="10" rx="2" fill="#E2E8F0" />
+              {/* Woolly Cream Body */}
+              <rect x="-12" y="-7" width="25" height="15" rx="7.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1" />
+              {/* Head + Curved Slate Horns */}
+              <circle cx="-13" cy="-10" r="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <path d="M-13 -16 Q-5 -25 2 -18" fill="none" stroke="#475569" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M-10 -17 Q-2 -23 4 -16" fill="none" stroke="#64748B" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="-16" cy="-11" r="1.6" fill="#0F172A" />
+            </g>
+          ))}
+        </svg>
+      );
   }
 }

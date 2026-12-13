@@ -8,4 +8,5 @@ export const FEATURE_FLAGS = {
   lagstepMultiplayer: process.env.NEXT_PUBLIC_ENABLE_LAGSTEP_MULTIPLAYER !== "false",
   crease: process.env.NEXT_PUBLIC_ENABLE_CREASE !== "false",
   bounceDuel: process.env.NEXT_PUBLIC_ENABLE_BOUNCE_DUEL !== "false",
+  baghChal: process.env.NEXT_PUBLIC_ENABLE_BAGH_CHAL !== "false",
 } as const;

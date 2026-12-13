@@ -1142,6 +1142,73 @@ export const BOUNCE_DUEL_GAME: GameMeta = {
   relatedSlugs: ["crease", "lagstep", "last-spark", "echo-heist"],
 };
 
+export const BAGH_CHAL_GAME: GameMeta = {
+  slug: "bagh-chal",
+  title: "Bagh-Chal 3D",
+  shortTitle: "Bagh-Chal",
+  tagline: "Nepal's traditional 3D strategy clash of 4 prowling Tigers against 20 Goats.",
+  shortDescription:
+    "Play traditional Nepali Bagh-Chal (Tigers and Goats) in interactive 3D! Outsmart 4 AI tiers across 5 heritage courtyards, master the 7-lesson tutorial, or duel friends in 2-player online rooms.",
+  category: "Classic Games",
+  tags: ["strategy", "traditional", "nepali", "board", "3d", "multiplayer"],
+  popular: true,
+  featured: true,
+  difficulty: "Variable",
+  estimatedTime: "4–12 min",
+  scoreLabel: "Wins",
+  accentColor: "#D97706",
+  seoTitle: "Play Bagh-Chal 3D Online Free – Traditional Nepali Tigers & Goats Game",
+  seoDescription:
+    "Play Bagh-Chal (Tigers and Goats), Nepal's iconic asymmetric strategy board game, in 3D right in your browser. Play Solo vs 4 AI engines or challenge friends in live 2-player online rooms.",
+  keywords: [
+    "play bagh chal online",
+    "baghchal 3d game",
+    "tigers and goats board game",
+    "nepali traditional board game",
+    "bagh chal multiplayer",
+  ],
+  overview: [
+    "Bagh-Chal (बाघचाल — 'Moving Tigers') is Nepal's celebrated asymmetric two-player strategy board game played on a 5×5 intersection grid with carved orthogonal and diagonal lines. Four Bengal Tigers start on the four corners while twenty Himalayan Goats enter the board one turn at a time.",
+    "This 3D browser edition brings traditional carved Nepali walnut, teak, and Patan Durbar ebony boards to life with articulated 3D Tiger and Goat models, a 7-lesson interactive tutorial, 5 progressive solo levels powered by Alpha-Beta and Iterative-Deepening AI, and server-authoritative 2-player online rooms.",
+  ],
+  howToPlay: [
+    "Goats always move first. During Phase 1 (Placement), place 1 Goat per turn from your 20-Goat reserve onto any empty intersection.",
+    "Tigers move 1 step along a carved board line to an adjacent empty point, or leap over an adjacent Goat in a straight connected line into an empty point directly beyond to capture it.",
+    "Once all 20 Goats have been placed, Phase 2 (Movement) begins and Goats slide 1 step along any connected board line.",
+    "Tigers win immediately upon capturing 5 Goats; Goats win by surrounding and immobilizing all 4 Tigers so none can make a legal move.",
+  ],
+  controls: [
+    { input: "Click / Tap Intersection", action: "Place a Goat (Phase 1) or select your 3D Tiger / Goat" },
+    { input: "Click / Tap Green or Red Ring", action: "Slide to an empty point or leap-capture an adjacent Goat" },
+    { input: "Drag Board / Pinch & Scroll", action: "Orbit and zoom the 3D Nepali courtyard camera" },
+    { input: "Eye / Camera Icons", action: "Toggle Top-Down view or reset the 3D camera angle" },
+    { input: "Undo Button (Solo Mode)", action: "Step back your last turn against the AI" },
+  ],
+  tips: [
+    "As Goats, secure outer border points in pairs so the landing spot behind every Goat is occupied or off the edge of the board.",
+    "Watch the gold diagonal hub intersections (corners, center C3, and even-parity points)—pieces can only move or jump diagonally along visible carved lines!",
+    "As Tigers, leave the corners early to claim C3 and the inner diamond where 8 connected lines give maximum fork threats.",
+  ],
+  faq: [
+    {
+      question: "What are the authentic rules of Bagh-Chal?",
+      answer:
+        "Bagh-Chal pits 4 Tigers starting on the 4 corners against 20 Goats starting off-board. Goats place 1 piece per turn until all 20 are placed, then slide 1 step along connected lines. Tigers can move 1 step or jump-capture 1 adjacent Goat along a straight connected line during both phases. Tigers win by capturing 5 Goats; Goats win by trapping all 4 Tigers.",
+    },
+    {
+      question: "Can I play Bagh-Chal online with a friend?",
+      answer:
+        "Yes! Open Online Multiplayer to create a private room (choose Tigers or Goats and share your 6-character code or invite link), join a friend's room code, or enter Quick Match to pair automatically with another online player.",
+    },
+    {
+      question: "Does Bagh-Chal 3D include a tutorial for beginners?",
+      answer:
+        "Yes. Click Interactive Tutorial on the game menu to play through 7 hands-on lessons covering the 25-point board lines, Tiger jump captures, safe Goat blocking, Placement Phase, Movement Phase, and winning strategies.",
+    },
+  ],
+  relatedSlugs: ["tic-tac-toe", "crease", "shadow-puzzle", "echo-heist"],
+};
+
 const TOP_SHOWCASE_GAMES: GameMeta[] = [
   ...(FEATURE_FLAGS.echoHeist ? [ECHO_HEIST_GAME] : []),
   ...(FEATURE_FLAGS.bounceDuel ? [BOUNCE_DUEL_GAME] : []),
@@ -1150,6 +1217,7 @@ const TOP_SHOWCASE_GAMES: GameMeta[] = [
   SHADOW_PUZZLE_GAME,
   HALFSIGHT_GAME,
   LAST_SPARK_GAME,
+  ...(FEATURE_FLAGS.baghChal ? [BAGH_CHAL_GAME] : []),
   ...(FEATURE_FLAGS.hollowOrbit ? [HOLLOW_ORBIT_GAME] : []),
 ];
 
@@ -1161,6 +1229,7 @@ GAMES.unshift(...TOP_SHOWCASE_GAMES);
 
 export const GAMES_BY_SLUG: Record<GameSlug, GameMeta> = [
   ...GAMES,
+  ...(FEATURE_FLAGS.baghChal ? [] : [BAGH_CHAL_GAME]),
   ...(FEATURE_FLAGS.bounceDuel ? [] : [BOUNCE_DUEL_GAME]),
   ...(FEATURE_FLAGS.crease ? [] : [CREASE_GAME]),
   ...(FEATURE_FLAGS.echoHeist ? [] : [ECHO_HEIST_GAME]),

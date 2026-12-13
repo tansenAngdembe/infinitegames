@@ -22,6 +22,23 @@ export interface MultiplayerGameEntry {
  */
 export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
+    id: "bagh-chal-multiplayer",
+    title: "Bagh-Chal Online (Tigers & Goats)",
+    subtitle: "2p Traditional Nepali 3D Strategy Board Game",
+    description:
+      "Play Nepal's iconic asymmetric strategy clash live online! Command 4 prowling 3D Tigers to capture 5 Goats, or unite 20 Himalayan Goats to surround and trap every Tiger.",
+    href: "/games/bagh-chal/multiplayer",
+    thumbnailSlug: "bagh-chal",
+    playersLabel: "2 Players Online",
+    modeTag: "Private Rooms · Quick Match",
+    status: "live-online",
+    highlights: [
+      "Authoritative 25-point Nepali Bagh-Chal rule validation on server",
+      "Create private room (choose Tigers or Goats) with 6-char code & invite link",
+      "Instant Quick Match queue, 30s reconnect recovery & side-swap rematches",
+    ],
+  },
+  {
     id: "bounce-duel-multiplayer",
     title: "Bounce Duel Online",
     subtitle: "2–4p Free-For-All 3D Neon Ball Arena",

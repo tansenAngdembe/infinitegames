@@ -113,6 +113,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/games/bagh-chal/multiplayer`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/games/flappy-multiplayer`,
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",

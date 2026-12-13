@@ -895,6 +895,15 @@ export const SOUND_REGISTRY: Record<SoundId, SoundAssetSpec> = {
     cooldownMs: 80,
     maxConcurrent: 2,
   },
+  "bagh-chal:uiClick": {
+    id: "bagh-chal:uiClick",
+    group: "bagh-chal",
+    src: sfxSources("ui", "click"),
+    volume: 0.5,
+    preload: "lazy",
+    cooldownMs: 80,
+    maxConcurrent: 2,
+  },
 };
 
 export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
@@ -1023,6 +1032,13 @@ export const MUSIC_REGISTRY: Record<MusicTrackId, MusicTrackSpec> = {
     mood: "Upbeat Electronic Arena",
     src: musicSources("word-guess"),
     volume: 0.35,
+  },
+  "bagh-chal": {
+    id: "bagh-chal",
+    title: "Bagh-Chal Himalayan Courtyard (Web Audio Synth)",
+    mood: "Traditional Nepali Strategy",
+    src: musicSources("word-guess"),
+    volume: 0.32,
   },
 };
 

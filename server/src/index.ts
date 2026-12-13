@@ -26,6 +26,7 @@ import { attachTttNamespace } from "./ttt/TttSocketHandlers";
 import { attachHalfsightNamespace } from "./halfsight/HalfsightSocketHandlers";
 import { attachLagstepNamespace } from "./lagstep/LagstepSocketHandlers";
 import { attachBounceDuelNamespace } from "./bounceduel/BounceDuelSocketHandlers";
+import { attachBaghChalNamespace } from "./baghchal/BaghChalSocketHandlers";
 
 const config = loadServerConfig();
 const sessions = new PlayerSessionManager();
@@ -79,6 +80,7 @@ const httpServer = http.createServer((req, res) => {
       halfsight: halfsightRuntime.getStats(),
       lagstep: lagstepRuntime.getStats(),
       bounceduel: bounceDuelRuntime.getStats(),
+      baghchal: baghChalRuntime.getStats(),
     });
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(body);
@@ -116,6 +118,7 @@ const tttRuntime = attachTttNamespace(io, config);
 const halfsightRuntime = attachHalfsightNamespace(io);
 const lagstepRuntime = attachLagstepNamespace(io);
 const bounceDuelRuntime = attachBounceDuelNamespace(io);
+const baghChalRuntime = attachBaghChalNamespace(io);
 
 const gameEngine = new FlappyGameEngine(config, {
   onCountdown: (roomCode, matchId, secondsLeft) => {

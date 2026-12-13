@@ -23,7 +23,8 @@ export type GameSlug =
   | "lagstep"
   | "last-spark"
   | "crease"
-  | "bounce-duel";
+  | "bounce-duel"
+  | "bagh-chal";
 
 export interface GameControl {
   input: string;
