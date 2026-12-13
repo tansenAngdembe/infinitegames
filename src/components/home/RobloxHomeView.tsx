@@ -7,7 +7,6 @@ import {
   BookOpen,
   Play,
   Radio,
-  Search,
   Shuffle,
   Trash2,
   Users,
@@ -20,7 +19,6 @@ import {
   getPopularGames,
 } from "@/data/games";
 import { MULTIPLAYER_GAMES } from "@/data/multiplayerGames";
-import type { GameCategory } from "@/types/game";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
 import { AdBanner } from "@/components/ads/AdBanner";
@@ -29,9 +27,6 @@ import { CarouselRow } from "@/components/ui/library/CarouselRow";
 import {
   LibraryBadge,
   LibraryCard,
-  LibraryEmptyState,
-  LibraryTabs,
-  type LibraryTabItem,
 } from "@/components/ui/library/LibraryUI";
 
 const CAROUSEL_TILE_WIDTH =
@@ -40,8 +35,6 @@ const CAROUSEL_TILE_WIDTH =
 export function RobloxHomeView() {
   const router = useRouter();
   const { state, hydrated, clearHistory } = useArcadeStorage();
-  const [selectedCategory, setSelectedCategory] = useState<GameCategory | "All">("All");
-  const [searchTerm, setSearchTerm] = useState("");
 
   const featuredGames = getFeaturedGames();
   const [activeFeaturedIndex, setActiveFeaturedIndex] = useState(0);
@@ -78,33 +71,6 @@ export function RobloxHomeView() {
       })).filter((row) => row.games.length > 0),
     []
   );
-
-  const categoryTabs: LibraryTabItem<GameCategory | "All">[] = useMemo(
-    () => [
-      { id: "All", label: "All Experiences", count: GAMES.length },
-      ...GAME_CATEGORIES.map((cat) => ({
-        id: cat,
-        label: cat,
-        count: GAMES.filter((g) => g.category === cat).length,
-      })),
-    ],
-    []
-  );
-
-  const filteredDirectory = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return GAMES.filter((game) => {
-      const matchesCategory =
-        selectedCategory === "All" || game.category === selectedCategory;
-      const matchesQuery =
-        !q ||
-        game.title.toLowerCase().includes(q) ||
-        game.category.toLowerCase().includes(q) ||
-        game.shortDescription.toLowerCase().includes(q) ||
-        game.tags.some((t) => t.toLowerCase().includes(q));
-      return matchesCategory && matchesQuery;
-    });
-  }, [selectedCategory, searchTerm]);
 
   const handleRandomGame = () => {
     const pick = GAMES[Math.floor(Math.random() * GAMES.length)];
@@ -336,78 +302,22 @@ export function RobloxHomeView() {
       <AdBanner placement="home-mid" format="horizontal" />
 
       {/* ======================= CATEGORY SHELVES ======================= */}
-      {categoryRows.map(({ category, games }) => (
-        <CarouselRow
-          key={category}
-          title={category}
-          seeAllHref={`/games?category=${encodeURIComponent(category)}`}
-          seeAllLabel={`All ${category}`}
-        >
-          {games.map((game) => (
-            <div key={game.slug} className={CAROUSEL_TILE_WIDTH}>
-              <GameTile game={game} />
-            </div>
-          ))}
-        </CarouselRow>
-      ))}
-
-      {/* ======================= ALL GAMES DIRECTORY ======================= */}
-      <section id="categories" className="scroll-mt-20 pt-2">
-        <div id="all-games" className="scroll-mt-20">
-          <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-            <div>
-              <h2 className="text-[clamp(1.25rem,1.8vw,1.5rem)] font-black tracking-tight text-white">
-                All Experiences ({GAMES.length})
-              </h2>
-              <p className="mt-0.5 text-sm text-[#9AA8BE]">
-                Filter by genre or search across every solo and multiplayer title.
-              </p>
-            </div>
-
-            <div className="relative w-full md:w-72">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E9CB2]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Filter games by keyword..."
-                aria-label="Filter games by keyword"
-                className="h-10 w-full rounded-full border border-[#2B344A] bg-[#1C212E] pl-10 pr-4 text-sm font-semibold text-[#F8FAFC] placeholder:text-[#8E9CB2] focus:border-[#10B981] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="mb-5">
-            <LibraryTabs
-              items={categoryTabs}
-              activeId={selectedCategory}
-              onChange={setSelectedCategory}
-              ariaLabel="Game categories"
-            />
-          </div>
-
-          {filteredDirectory.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filteredDirectory.map((game) => (
-                <GameTile key={game.slug} game={game} />
-              ))}
-            </div>
-          ) : (
-            <LibraryEmptyState
-              title="No matching experiences found"
-              description="Try clearing your search filter or switching back to All Experiences."
-              actionLabel="Reset Filters"
-              onAction={() => {
-                setSelectedCategory("All");
-                setSearchTerm("");
-              }}
-            />
-          )}
-        </div>
-      </section>
+      <div id="categories" className="space-y-9 scroll-mt-20">
+        {categoryRows.map(({ category, games }) => (
+          <CarouselRow
+            key={category}
+            title={category}
+            seeAllHref={`/games?category=${encodeURIComponent(category)}`}
+            seeAllLabel={`All ${category}`}
+          >
+            {games.map((game) => (
+              <div key={game.slug} className={CAROUSEL_TILE_WIDTH}>
+                <GameTile game={game} />
+              </div>
+            ))}
+          </CarouselRow>
+        ))}
+      </div>
 
       {/* ======================= CRAWLABLE SEO OVERVIEW ======================= */}
       <LibraryCard level={1} className="p-6 sm:p-8">
