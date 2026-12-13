@@ -9,6 +9,7 @@ import {
   SITE_NAME,
 } from "@/lib/seo";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { LastSparkGame } from "@/components/lastSpark/LastSparkGame";
 
 const game = LAST_SPARK_GAME;
@@ -73,6 +74,7 @@ export default function LastSparkPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="last-spark" />
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"

@@ -135,9 +135,9 @@ export function GameFullscreenStage({
           <button
             type="button"
             onClick={handlePlayWithCountdown}
-            className="mt-5 inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-7 text-sm font-bold text-[var(--accent-foreground)] shadow-lg transition-transform hover:scale-[1.03] hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            className="mt-5 inline-flex min-h-[48px] items-center gap-2.5 rounded-[14px] bg-[#10B981] px-8 text-base font-black text-[#04150F] shadow-[0_4px_0_0_#059669] transition-all hover:bg-[#34D399] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]"
           >
-            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+            <Play className="h-5 w-5 fill-current" aria-hidden="true" />
             <span>Play Game</span>
           </button>
         </div>

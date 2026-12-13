@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Nunito } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { UiModeProvider } from "@/components/layout/UiModeProvider";
+import { AppShell } from "@/components/layout/roblox/AppShell";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { ViewportDebugOverlay } from "@/components/ui/ViewportDebugOverlay";
 import {
@@ -24,6 +23,13 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono-code",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
   display: "swap",
 });
 
@@ -76,7 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${nunito.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-[100dvh] flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text-primary)]">
@@ -86,16 +92,10 @@ export default function RootLayout({
         />
         <AdSenseScript />
         <ThemeProvider>
-          <Suspense
-            fallback={
-              <div className="h-16 border-b border-[var(--border)] bg-[var(--surface)]" />
-            }
-          >
-            <Header />
-          </Suspense>
-          <main className="flex-1 min-w-0">{children}</main>
-          <Footer />
-          <ViewportDebugOverlay />
+          <UiModeProvider>
+            <AppShell>{children}</AppShell>
+            <ViewportDebugOverlay />
+          </UiModeProvider>
         </ThemeProvider>
       </body>
     </html>

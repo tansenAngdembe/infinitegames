@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 // import { AdBanner } from "@/components/ads/AdBanner";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { HalfsightLauncher } from "@/components/halfsight/HalfsightLauncher";
 
 const game = HALFSIGHT_GAME;
@@ -69,6 +70,7 @@ export default function HalfsightPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="halfsight" />
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"

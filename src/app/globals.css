@@ -8,6 +8,8 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --bg: #f7f8fa;
+  --bg-primary: #f7f8fa;
+  --bg-secondary: #ffffff;
   --surface: #ffffff;
   --surface-subtle: #edf2f7;
   --text-primary: #20242c;
@@ -26,6 +28,8 @@
 
 .dark {
   --bg: #0b1020;
+  --bg-primary: #0b1020;
+  --bg-secondary: #151c30;
   --surface: #151c30;
   --surface-subtle: #1c2640;
   --text-primary: #f1f5f9;
@@ -40,6 +44,95 @@
   --success: #34a36e;
   --warning: #e09f3e;
   --danger: #e05a5a;
+}
+
+/* ==========================================================================
+   PlayGrid Game-Library Design System ("newUI" Roblox-inspired dark shell)
+   Scoped to [data-ui-shell="roblox"] so Classic UI stays 100% preserved.
+   ========================================================================== */
+:root[data-ui-shell="roblox"],
+[data-ui-shell="roblox"] {
+  /* 4px-base spacing, radii, z-index & elevation tokens */
+  --pg-radius-card: 16px;
+  --pg-radius-btn: 12px;
+  --pg-radius-pill: 9999px;
+  --pg-topbar-h: 60px;
+  --pg-sidebar-w: 240px;
+  --pg-sidebar-rail-w: 72px;
+  --pg-bottombar-h: 64px;
+
+  /* Deep charcoal-navy 3-level elevation surfaces */
+  --pg-bg-0: #0f1117;
+  --pg-bg-1: #161922;
+  --pg-bg-2: #1c212e;
+  --pg-bg-3: #262d3f;
+
+  /* High-contrast WCAG AAA/AA colors (>=4.8:1 even on muted text) */
+  --pg-text-1: #f8fafc;
+  --pg-text-2: #c0cadb;
+  --pg-text-3: #8e9cb2;
+
+  /* Primary Emerald Play Accent + Secondary Warm Badge Accent */
+  --pg-accent: #10b981;
+  --pg-accent-hover: #34d399;
+  --pg-accent-fg: #04150f;
+  --pg-warm: #f59e0b;
+  --pg-warm-fg: #1c1302;
+  --pg-focus-ring: #38bdf8;
+
+  --pg-border: #272f42;
+  --pg-border-strong: #3a4663;
+  --pg-shadow-1: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  --pg-shadow-2: 0 12px 28px -8px rgba(0, 0, 0, 0.62);
+  --pg-shadow-glow: 0 10px 26px -6px rgba(16, 185, 129, 0.35);
+
+  /* Remap legacy semantic tokens inside New UI so every route & subpage harmonizes */
+  --bg: var(--pg-bg-0);
+  --bg-primary: var(--pg-bg-1);
+  --bg-secondary: var(--pg-bg-2);
+  --surface: var(--pg-bg-2);
+  --surface-subtle: var(--pg-bg-3);
+  --text-primary: var(--pg-text-1);
+  --text-secondary: var(--pg-text-2);
+  --text-muted: var(--pg-text-3);
+  --accent: var(--pg-accent);
+  --accent-hover: var(--pg-accent-hover);
+  --accent-foreground: var(--pg-accent-fg);
+  --accent-soft: #14332a;
+  --border: var(--pg-border);
+  --border-strong: var(--pg-border-strong);
+  font-family: var(--font-nunito), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-ui-shell="roblox"] *:focus-visible {
+  outline: 3px solid var(--pg-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars cleanly on horizontal snap carousels while preserving touch/wheel scroll */
+.pg-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pg-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes pgShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.pg-skeleton {
+  background: linear-gradient(90deg, #1c212e 25%, #2a3246 50%, #1c212e 75%);
+  background-size: 200% 100%;
+  animation: pgShimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-skeleton {
+    animation: none !important;
+  }
 }
 
 @theme inline {

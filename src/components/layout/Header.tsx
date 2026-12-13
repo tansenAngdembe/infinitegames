@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Gamepad2,
+  LayoutGrid,
   Menu,
   Moon,
   Search,
@@ -17,11 +18,13 @@ import type { GameSlug } from "@/types/game";
 import { SoundToggle } from "@/components/audio/SoundToggle";
 import { AudioSettingsPanel } from "@/components/audio/AudioSettingsPanel";
 import { useTheme } from "./ThemeProvider";
+import { useUiMode } from "./UiModeProvider";
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const { toggleUiMode } = useUiMode();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -218,6 +221,19 @@ export function Header() {
           {/* Audio Mute & Settings Icon */}
           <SoundToggle />
           <AudioSettingsPanel activeGame={activeGameSlug} />
+
+          {/* Switch back to New Game-Library UI */}
+          <button
+            type="button"
+            data-testid="toggle-ui-mode"
+            onClick={toggleUiMode}
+            aria-label="Switch to new game library UI"
+            title="Switch to new game library UI"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
+          >
+            <LayoutGrid className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span className="hidden sm:inline">New UI</span>
+          </button>
 
           {/* Theme Toggle */}
           <button

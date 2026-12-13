@@ -22,6 +22,7 @@ import {
 } from "@/lib/seo";
 import { AdBanner } from "@/components/ads/AdBanner";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { EchoHeistLauncher } from "@/components/echoheist/EchoHeistLauncher";
 
 const game = ECHO_HEIST_GAME;
@@ -103,6 +104,7 @@ export default function EchoHeistPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="echo-heist" />
         {/* Server-rendered Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"

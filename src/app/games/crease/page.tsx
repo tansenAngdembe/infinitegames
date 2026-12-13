@@ -21,6 +21,7 @@ import {
   SITE_NAME,
 } from "@/lib/seo";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { CreaseLauncher } from "@/components/crease/CreaseLauncher";
 
 const game = CREASE_GAME;
@@ -101,6 +102,7 @@ export default function CreasePage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="crease" />
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"

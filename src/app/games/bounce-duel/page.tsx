@@ -22,6 +22,7 @@ import {
   SITE_NAME,
 } from "@/lib/seo";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { BounceDuelLauncher } from "@/components/bounceduel/BounceDuelLauncher";
 
 const game = BOUNCE_DUEL_GAME;
@@ -102,6 +103,7 @@ export default function BounceDuelPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="bounce-duel" />
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"

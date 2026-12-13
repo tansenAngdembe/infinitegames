@@ -21,6 +21,7 @@ import {
   SITE_NAME,
 } from "@/lib/seo";
 import { GameCard } from "@/components/games/GameCard";
+import { RobloxGameDetailBar } from "@/components/games/RobloxGameDetailBar";
 import { HollowOrbitLauncher } from "@/components/hollowOrbit/HollowOrbitLauncher";
 
 const game = HOLLOW_ORBIT_GAME;
@@ -101,6 +102,7 @@ export default function HollowOrbitPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <RobloxGameDetailBar slug="hollow-orbit" />
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Heart, Trophy } from "lucide-react";
 import type { GameMeta } from "@/types/game";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
+import { useUiMode } from "@/components/layout/UiModeProvider";
+import { GameTile } from "@/components/ui/library/GameTile";
 import { GameThumbnail } from "./GameThumbnail";
 
 interface GameCardProps {
@@ -12,10 +14,15 @@ interface GameCardProps {
 }
 
 export function GameCard({ game, compact = false }: GameCardProps) {
+  const { isNewUI } = useUiMode();
   const { hydrated, isFavorite, getBestScore, toggleFavorite } =
     useArcadeStorage();
   const favored = hydrated && isFavorite(game.slug);
   const bestScore = hydrated ? getBestScore(game.slug) : undefined;
+
+  if (isNewUI) {
+    return <GameTile game={game} />;
+  }
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm motion-reduce:transition-none motion-reduce:hover:translate-y-0">

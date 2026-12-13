@@ -9,4 +9,5 @@ export const FEATURE_FLAGS = {
   crease: process.env.NEXT_PUBLIC_ENABLE_CREASE !== "false",
   bounceDuel: process.env.NEXT_PUBLIC_ENABLE_BOUNCE_DUEL !== "false",
   baghChal: process.env.NEXT_PUBLIC_ENABLE_BAGH_CHAL !== "false",
+  newUI: process.env.NEXT_PUBLIC_ENABLE_NEW_UI !== "false",
 } as const;

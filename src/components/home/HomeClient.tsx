@@ -24,8 +24,11 @@ import { useArcadeStorage } from "@/hooks/useArcadeStorage";
 import { GameCard } from "@/components/games/GameCard";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
 import { AdBanner } from "@/components/ads/AdBanner";
+import { useUiMode } from "@/components/layout/UiModeProvider";
+import { RobloxHomeView } from "./RobloxHomeView";
 
 export function HomeClient() {
+  const { isNewUI } = useUiMode();
   const router = useRouter();
   const { state, hydrated, clearHistory } = useArcadeStorage();
   const [selectedCategory, setSelectedCategory] = useState<GameCategory | "All">(
@@ -78,6 +81,10 @@ export function HomeClient() {
     const pick = GAMES[Math.floor(Math.random() * GAMES.length)];
     router.push(`/games/${pick.slug}`);
   };
+
+  if (isNewUI) {
+    return <RobloxHomeView />;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
+import { LibraryInfoLayout } from "@/components/layout/LibraryInfoLayout";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About Us – PlayGrid Online Mini Games Arcade",
@@ -11,9 +12,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-      <article className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+    <LibraryInfoLayout activeSection="about">
+      <article>
+        <h1 className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
           About PlayGrid
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
@@ -77,6 +78,6 @@ export default function AboutPage() {
           </Link>
         </div>
       </article>
-    </div>
+    </LibraryInfoLayout>
   );
 }

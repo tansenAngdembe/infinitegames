@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo";
+import { LibraryInfoLayout } from "@/components/layout/LibraryInfoLayout";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy & Cookie Information – PlayGrid",
@@ -11,9 +12,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-      <article className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+    <LibraryInfoLayout activeSection="privacy">
+      <article>
+        <h1 className="text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
           Privacy Policy &amp; Cookie Information
         </h1>
         <p className="mt-2 text-xs text-[var(--text-muted)]">
@@ -146,6 +147,6 @@ export default function PrivacyPolicyPage() {
           </section>
         </div>
       </article>
-    </div>
+    </LibraryInfoLayout>
   );
 }
