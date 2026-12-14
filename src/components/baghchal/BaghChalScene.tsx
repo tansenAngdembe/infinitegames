@@ -76,6 +76,144 @@ interface CapturedGoatGhost {
   moveId: number;
 }
 
+interface TrackerSnapshot {
+  sourceState: BaghChalState;
+  moveCount: number;
+  activePieces: PieceTracker[];
+  capturedGoats: CapturedGoatGhost[];
+  disposedMoveIds: number[];
+}
+
+function buildFreshPiecesFromBoard(board: BaghChalState["board"], tagPrefix = ""): PieceTracker[] {
+  const fresh: PieceTracker[] = [];
+  let tIdx = 1;
+  let gIdx = 1;
+  board.forEach((cell, node) => {
+    if (cell === "T") {
+      fresh.push({ uid: `T_${tIdx++}`, kind: "T", node, moveCommand: null });
+    } else if (cell === "G") {
+      fresh.push({
+        uid: `G_${tagPrefix}${gIdx++}`,
+        kind: "G",
+        node,
+        moveCommand: null,
+        skipSpawnPop: true,
+      });
+    }
+  });
+  return fresh;
+}
+
+function advanceTrackerSnapshot(prev: TrackerSnapshot, state: BaghChalState): TrackerSnapshot {
+  if (state.moveCount === 0 || prev.activePieces.length === 0) {
+    return {
+      sourceState: state,
+      moveCount: state.moveCount,
+      activePieces: buildFreshPiecesFromBoard(state.board),
+      capturedGoats: [],
+      disposedMoveIds: [],
+    };
+  }
+
+  if (state.moveCount === prev.moveCount) {
+    const disposedSet = new Set(prev.disposedMoveIds);
+    return {
+      ...prev,
+      sourceState: state,
+      capturedGoats: prev.capturedGoats.filter((g) => !disposedSet.has(g.moveId)),
+    };
+  }
+
+  const disposedSet = new Set(prev.disposedMoveIds);
+  const isSequentialStep = state.moveCount === prev.moveCount + 1;
+  const lm = state.lastMove;
+  const nextPieces = prev.activePieces.map((p) => ({ ...p }));
+  let nextCaptured = [...prev.capturedGoats];
+
+  if (isSequentialStep && lm) {
+    if (lm.type === "place") {
+      if (!nextPieces.some((p) => p.node === lm.to)) {
+        nextPieces.push({
+          uid: `G_p${state.moveCount}_${lm.to}`,
+          kind: "G",
+          node: lm.to,
+          moveCommand: null,
+          skipSpawnPop: false,
+        });
+      }
+    } else if (lm.type === "move") {
+      const mover = nextPieces.find((p) => p.node === lm.from);
+      if (mover) {
+        const [fromX, fromZ] = nodeToWorld(lm.from);
+        const [toX, toZ] = nodeToWorld(lm.to);
+        mover.node = lm.to;
+        mover.moveCommand = {
+          moveId: state.moveCount,
+          type: "walk",
+          fromX,
+          fromZ,
+          toX,
+          toZ,
+        };
+      }
+    } else if (lm.type === "capture") {
+      const capIdx = nextPieces.findIndex((p) => p.node === lm.over && p.kind === "G");
+      if (capIdx !== -1) {
+        const [capturedGoat] = nextPieces.splice(capIdx, 1);
+        if (!disposedSet.has(state.moveCount)) {
+          nextCaptured = [
+            ...nextCaptured.filter((g) => g.moveId !== state.moveCount),
+            {
+              uid: capturedGoat.uid,
+              node: lm.over,
+              moveId: state.moveCount,
+            },
+          ];
+        }
+      }
+      const mover = nextPieces.find((p) => p.node === lm.from && p.kind === "T");
+      if (mover) {
+        const [fromX, fromZ] = nodeToWorld(lm.from);
+        const [overX, overZ] = nodeToWorld(lm.over);
+        const [toX, toZ] = nodeToWorld(lm.to);
+        mover.node = lm.to;
+        mover.moveCommand = {
+          moveId: state.moveCount,
+          type: "capture",
+          fromX,
+          fromZ,
+          toX,
+          toZ,
+          overX,
+          overZ,
+        };
+      }
+    }
+  }
+
+  const check: Array<"T" | "G" | null> = Array(BOARD_NODES).fill(null);
+  for (const p of nextPieces) check[p.node] = p.kind;
+  const matchesBoard = check.every((c, idx) => c === state.board[idx]);
+
+  if (!matchesBoard) {
+    return {
+      sourceState: state,
+      moveCount: state.moveCount,
+      activePieces: buildFreshPiecesFromBoard(state.board, `sync${state.moveCount}_`),
+      capturedGoats: [],
+      disposedMoveIds: prev.disposedMoveIds,
+    };
+  }
+
+  return {
+    sourceState: state,
+    moveCount: state.moveCount,
+    activePieces: nextPieces,
+    capturedGoats: nextCaptured.filter((g) => !disposedSet.has(g.moveId)),
+    disposedMoveIds: prev.disposedMoveIds,
+  };
+}
+
 /**
  * Tracks persistent UIDs for the 4 Tigers and up to 20 Goats across authoritative moves:
  * - Normal moves emit a 'walk' PieceMoveCommand (both Goats and Tigers WALK smoothly, never teleport or jump).
@@ -87,171 +225,34 @@ function useTrackedPieces(state: BaghChalState): {
   capturedGoats: CapturedGoatGhost[];
   markCapturedDisposed: (moveId: number) => void;
 } {
-  const prevPiecesRef = useRef<PieceTracker[]>([]);
-  const prevMoveCountRef = useRef<number>(-1);
-  const capturedGhostsRef = useRef<CapturedGoatGhost[]>([]);
-  const disposedMoveIdsRef = useRef<Set<number>>(new Set());
-  const [, forceGhostCleanupTick] = useState(0);
+  const [snapshot, setSnapshot] = useState<TrackerSnapshot>(() => ({
+    sourceState: state,
+    moveCount: state.moveCount,
+    activePieces: buildFreshPiecesFromBoard(state.board),
+    capturedGoats: [],
+    disposedMoveIds: [],
+  }));
+
+  if (snapshot.sourceState !== state) {
+    setSnapshot((prev) => advanceTrackerSnapshot(prev, state));
+  }
 
   const markCapturedDisposed = useCallback((moveId: number) => {
-    disposedMoveIdsRef.current.add(moveId);
-    capturedGhostsRef.current = capturedGhostsRef.current.filter((g) => g.moveId !== moveId);
-    forceGhostCleanupTick((n) => n + 1);
+    setSnapshot((prev) => {
+      const nextDisposed = prev.disposedMoveIds.includes(moveId)
+        ? prev.disposedMoveIds
+        : [...prev.disposedMoveIds, moveId];
+      return {
+        ...prev,
+        disposedMoveIds: nextDisposed,
+        capturedGoats: prev.capturedGoats.filter((g) => g.moveId !== moveId),
+      };
+    });
   }, []);
 
-  const tracked = useMemo(() => {
-    // Case A: Fresh match or board reset
-    if (state.moveCount === 0 || prevPiecesRef.current.length === 0) {
-      const fresh: PieceTracker[] = [];
-      let tIdx = 1;
-      let gIdx = 1;
-      state.board.forEach((cell, node) => {
-        if (cell === "T") {
-          fresh.push({ uid: `T_${tIdx++}`, kind: "T", node, moveCommand: null });
-        } else if (cell === "G") {
-          fresh.push({
-            uid: `G_${gIdx++}`,
-            kind: "G",
-            node,
-            moveCommand: null,
-            skipSpawnPop: true,
-          });
-        }
-      });
-      prevPiecesRef.current = fresh;
-      prevMoveCountRef.current = state.moveCount;
-      capturedGhostsRef.current = [];
-      disposedMoveIdsRef.current.clear();
-      return {
-        activePieces: fresh,
-        capturedGoats: [],
-      };
-    }
-
-    // Case B: Re-render at the exact same moveCount -> preserve current trackers & active moveCommands
-    if (state.moveCount === prevMoveCountRef.current) {
-      return {
-        activePieces: prevPiecesRef.current,
-        capturedGoats: capturedGhostsRef.current.filter(
-          (g) => !disposedMoveIdsRef.current.has(g.moveId)
-        ),
-      };
-    }
-
-    // Case C: Sequential single validated ply (Solo or Online Multiplayer move sync)
-    const isSequentialStep = state.moveCount === prevMoveCountRef.current + 1;
-    const lm = state.lastMove;
-    const nextPieces = prevPiecesRef.current.map((p) => ({ ...p }));
-
-    if (isSequentialStep && lm) {
-      if (lm.type === "place") {
-        if (!nextPieces.some((p) => p.node === lm.to)) {
-          nextPieces.push({
-            uid: `G_p${state.moveCount}_${lm.to}`,
-            kind: "G",
-            node: lm.to,
-            moveCommand: null,
-            skipSpawnPop: false,
-          });
-        }
-      } else if (lm.type === "move") {
-        const mover = nextPieces.find((p) => p.node === lm.from);
-        if (mover) {
-          const [fromX, fromZ] = nodeToWorld(lm.from);
-          const [toX, toZ] = nodeToWorld(lm.to);
-          mover.node = lm.to;
-          mover.moveCommand = {
-            moveId: state.moveCount,
-            type: "walk",
-            fromX,
-            fromZ,
-            toX,
-            toZ,
-          };
-        }
-      } else if (lm.type === "capture") {
-        const capIdx = nextPieces.findIndex((p) => p.node === lm.over && p.kind === "G");
-        if (capIdx !== -1) {
-          const [capturedGoat] = nextPieces.splice(capIdx, 1);
-          if (!disposedMoveIdsRef.current.has(state.moveCount)) {
-            capturedGhostsRef.current = [
-              ...capturedGhostsRef.current.filter((g) => g.moveId !== state.moveCount),
-              {
-                uid: capturedGoat.uid,
-                node: lm.over,
-                moveId: state.moveCount,
-              },
-            ];
-          }
-        }
-        const mover = nextPieces.find((p) => p.node === lm.from && p.kind === "T");
-        if (mover) {
-          const [fromX, fromZ] = nodeToWorld(lm.from);
-          const [overX, overZ] = nodeToWorld(lm.over);
-          const [toX, toZ] = nodeToWorld(lm.to);
-          mover.node = lm.to;
-          mover.moveCommand = {
-            moveId: state.moveCount,
-            type: "capture",
-            fromX,
-            fromZ,
-            toX,
-            toZ,
-            overX,
-            overZ,
-          };
-        }
-      }
-    }
-
-    // Verify logical board consistency (handles Undo or mid-match online Reconnect cleanly)
-    const matchesBoard = (() => {
-      const check: Array<"T" | "G" | null> = Array(BOARD_NODES).fill(null);
-      for (const p of nextPieces) check[p.node] = p.kind;
-      return check.every((c, idx) => c === state.board[idx]);
-    })();
-
-    if (!matchesBoard) {
-      const rebuilt: PieceTracker[] = [];
-      let tIdx = 1;
-      let gIdx = 1;
-      state.board.forEach((cell, node) => {
-        if (cell === "T") {
-          rebuilt.push({ uid: `T_${tIdx++}`, kind: "T", node, moveCommand: null });
-        } else if (cell === "G") {
-          rebuilt.push({
-            uid: `G_sync${state.moveCount}_${gIdx++}`,
-            kind: "G",
-            node,
-            moveCommand: null,
-            skipSpawnPop: true,
-          });
-        }
-      });
-      prevPiecesRef.current = rebuilt;
-      prevMoveCountRef.current = state.moveCount;
-      capturedGhostsRef.current = [];
-      return {
-        activePieces: rebuilt,
-        capturedGoats: [],
-      };
-    }
-
-    prevPiecesRef.current = nextPieces;
-    prevMoveCountRef.current = state.moveCount;
-    return {
-      activePieces: nextPieces,
-      capturedGoats: capturedGhostsRef.current.filter(
-        (g) => !disposedMoveIdsRef.current.has(g.moveId)
-      ),
-    };
-  }, [state]);
-
   return {
-    activePieces: tracked.activePieces,
-    capturedGoats: tracked.capturedGoats.filter(
-      (g) => !disposedMoveIdsRef.current.has(g.moveId)
-    ),
+    activePieces: snapshot.activePieces,
+    capturedGoats: snapshot.capturedGoats,
     markCapturedDisposed,
   };
 }
@@ -368,16 +369,17 @@ function BaghChalBoardContent({
       <fog attach="fog" args={[theme.bgColor, 15, 32]} />
 
       {/* Warm Nepali Courtyard Studio Lighting */}
-      <ambientLight intensity={0.62} color={theme.ambientTint} />
+      <ambientLight intensity={0.68} color={theme.ambientTint} />
+      <hemisphereLight args={["#FFF8EE", "#4A3222", 0.5]} />
       <directionalLight
         position={[5.5, 10.5, 6.5]}
-        intensity={1.7}
+        intensity={1.75}
         color="#FFF7ED"
         castShadow={quality !== "low"}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <directionalLight position={[-6, 5, -5]} intensity={0.55} color="#BAE6FD" />
+      <directionalLight position={[-6, 5.5, -5]} intensity={0.65} color="#BAE6FD" />
 
       {/* Traditional Stone / Courtyard Platform */}
       <mesh position={[0, -0.46, 0]} receiveShadow>
@@ -504,52 +506,58 @@ function BaghChalBoardContent({
         <ContactShadows position={[0, 0.005, 0]} opacity={0.48} scale={12} blur={1.7} far={2.0} />
       )}
 
-      {/* Active Animated 3D Bengal Tigers & 3D Himalayan Goats */}
-      {activePieces.map((piece, idx) => {
-        const [wx, wz] = nodeToWorld(piece.node);
-        const isSel = selectedNode === piece.node;
-        if (piece.kind === "T") {
+      {/* Active Animated 3D Bengal Tigers & 3D Himalayan Goats (GLB Skinned Meshes) */}
+      <React.Suspense fallback={null}>
+        {activePieces.map((piece, idx) => {
+          const [wx, wz] = nodeToWorld(piece.node);
+          const isSel = selectedNode === piece.node;
+          const enableShadows = quality !== "low";
+          if (piece.kind === "T") {
+            return (
+              <TigerModel3D
+                key={piece.uid}
+                targetX={wx}
+                targetZ={wz}
+                moveCommand={piece.moveCommand}
+                isSelected={isSel}
+                isVictory={state.winner === "tiger"}
+                seedOffset={idx * 1.3}
+                castShadow={enableShadows}
+                onCaptureImpact={handleCaptureImpact}
+              />
+            );
+          }
           return (
-            <TigerModel3D
+            <GoatModel3D
               key={piece.uid}
               targetX={wx}
               targetZ={wz}
               moveCommand={piece.moveCommand}
+              skipSpawnPop={piece.skipSpawnPop}
               isSelected={isSel}
-              isVictory={state.winner === "tiger"}
-              seedOffset={idx * 1.3}
-              onCaptureImpact={handleCaptureImpact}
+              isVictory={state.winner === "goat"}
+              seedOffset={idx * 0.9}
+              castShadow={enableShadows}
             />
           );
-        }
-        return (
-          <GoatModel3D
-            key={piece.uid}
-            targetX={wx}
-            targetZ={wz}
-            moveCommand={piece.moveCommand}
-            skipSpawnPop={piece.skipSpawnPop}
-            isSelected={isSel}
-            isVictory={state.winner === "goat"}
-            seedOffset={idx * 0.9}
-          />
-        );
-      })}
+        })}
 
-      {/* Captured Goats Completing Their Impact-Fall Disappearance Animation */}
-      {capturedGoats.map((cg) => {
-        const [wx, wz] = nodeToWorld(cg.node);
-        return (
-          <GoatModel3D
-            key={`${cg.uid}_cap_${cg.moveId}`}
-            targetX={wx}
-            targetZ={wz}
-            isCaptured={true}
-            skipSpawnPop={true}
-            onCapturedDisposed={() => markCapturedDisposed(cg.moveId)}
-          />
-        );
-      })}
+        {/* Captured Goats Completing Their Impact-Fall Disappearance Animation */}
+        {capturedGoats.map((cg) => {
+          const [wx, wz] = nodeToWorld(cg.node);
+          return (
+            <GoatModel3D
+              key={`${cg.uid}_cap_${cg.moveId}`}
+              targetX={wx}
+              targetZ={wz}
+              isCaptured={true}
+              skipSpawnPop={true}
+              castShadow={quality !== "low"}
+              onCapturedDisposed={() => markCapturedDisposed(cg.moveId)}
+            />
+          );
+        })}
+      </React.Suspense>
 
       {/* Pooled Stylized Red Capture Particle Burst (fires ONLY on Tiger capture impact!) */}
       <CaptureParticles3D burst={captureBurst} />

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import http from "node:http";
 import { Server } from "socket.io";
 import { io as createClient, type Socket as ClientSocket } from "socket.io-client";
@@ -471,6 +473,49 @@ async function runTests() {
     assert.equal(baghChalAudio.claimEventKey("ROOM1_m4"), true);
     assert.equal(baghChalAudio.claimEventKey("ROOM1_m4"), false, "Duplicate event key rejected");
     assert.equal(baghChalAudio.claimEventKey("ROOM1_m5"), true);
+  });
+
+  check("Rigged Bengal Tiger & Himalayan Goat GLB assets exist with WebP PBR textures, armatures, and all required skeletal animation clips", () => {
+    const parseGlbJson = (relPath: string) => {
+      const full = path.join(process.cwd(), relPath);
+      assert.equal(fs.existsSync(full), true, `Missing GLB asset: ${relPath}`);
+      const buf = fs.readFileSync(full);
+      assert.equal(buf.toString("ascii", 0, 4), "glTF", `${relPath} must have valid glTF 2.0 magic header`);
+      assert.equal(buf.readUInt32LE(4), 2, `${relPath} must be glTF version 2`);
+      const jsonLen = buf.readUInt32LE(12);
+      return JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8"));
+    };
+
+    const tigerGlb = parseGlbJson("public/models/bagh-chal/bengal_tiger.glb");
+    assert((tigerGlb.skins?.length ?? 0) >= 1, "Tiger GLB must include skeletal skin/armature");
+    assert(
+      tigerGlb.images?.every((img: { mimeType?: string }) => img.mimeType === "image/webp"),
+      "Tiger GLB textures must be WebP-compressed"
+    );
+    const tigerAnims = new Set((tigerGlb.animations ?? []).map((a: { name: string }) => a.name));
+    for (const reqClip of [
+      "IDLE",
+      "WALKING",
+      "RUNNING",
+      "ANTICIPATION",
+      "JUMP_CAPTURE",
+      "LANDING",
+      "FEEDING",
+      "VICTORY",
+    ]) {
+      assert.equal(tigerAnims.has(reqClip), true, `Tiger GLB missing clip ${reqClip}`);
+    }
+
+    const goatGlb = parseGlbJson("public/models/bagh-chal/himalayan_goat.glb");
+    assert((goatGlb.skins?.length ?? 0) >= 1, "Goat GLB must include skeletal skin/armature");
+    assert(
+      goatGlb.images?.every((img: { mimeType?: string }) => img.mimeType === "image/webp"),
+      "Goat GLB textures must be WebP-compressed"
+    );
+    const goatAnims = new Set((goatGlb.animations ?? []).map((a: { name: string }) => a.name));
+    for (const reqClip of ["IDLE", "WALKING", "RUNNING", "SMALL_JUMP", "CAPTURED", "VICTORY"]) {
+      assert.equal(goatAnims.has(reqClip), true, `Goat GLB missing clip ${reqClip}`);
+    }
   });
 
   // 11. Live Socket.IO Multiplayer Integration Tests
