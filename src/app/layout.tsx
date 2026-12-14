@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Nunito } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import { UiModeProvider } from "@/components/layout/UiModeProvider";
 import { AppShell } from "@/components/layout/roblox/AppShell";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
 import { ViewportDebugOverlay } from "@/components/ui/ViewportDebugOverlay";
@@ -82,7 +81,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${nunito.variable} h-full antialiased`}
+      className={`dark ${inter.variable} ${jetbrainsMono.variable} ${nunito.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-[100dvh] flex-col overflow-x-clip bg-[var(--bg)] text-[var(--text-primary)]">
@@ -92,10 +91,8 @@ export default function RootLayout({
         />
         <AdSenseScript />
         <ThemeProvider>
-          <UiModeProvider>
-            <AppShell>{children}</AppShell>
-            <ViewportDebugOverlay />
-          </UiModeProvider>
+          <AppShell>{children}</AppShell>
+          <ViewportDebugOverlay />
         </ThemeProvider>
       </body>
     </html>

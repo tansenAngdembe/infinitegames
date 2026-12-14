@@ -2,56 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+:root,
+.dark {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-  --bg: #f7f8fa;
-  --bg-primary: #f7f8fa;
-  --bg-secondary: #ffffff;
-  --surface: #ffffff;
-  --surface-subtle: #edf2f7;
-  --text-primary: #20242c;
-  --text-secondary: #687080;
-  --text-muted: #7a8394;
-  --accent: #526b8a;
-  --accent-hover: #425874;
-  --accent-foreground: #ffffff;
-  --accent-soft: #edf2f7;
-  --border: #e5e7eb;
-  --border-strong: #cbd5e1;
-  --success: #2f7d57;
-  --warning: #c2782e;
-  --danger: #c44545;
-}
 
-.dark {
-  --bg: #0b1020;
-  --bg-primary: #0b1020;
-  --bg-secondary: #151c30;
-  --surface: #151c30;
-  --surface-subtle: #1c2640;
-  --text-primary: #f1f5f9;
-  --text-secondary: #a1aec2;
-  --text-muted: #7f8fa8;
-  --accent: #7c5cfc;
-  --accent-hover: #6b4af0;
-  --accent-foreground: #ffffff;
-  --accent-soft: #1f2947;
-  --border: #24304d;
-  --border-strong: #36456b;
-  --success: #34a36e;
-  --warning: #e09f3e;
-  --danger: #e05a5a;
-}
-
-/* ==========================================================================
-   PlayGrid Game-Library Design System ("newUI" Roblox-inspired dark shell)
-   Scoped to [data-ui-shell="roblox"] so Classic UI stays 100% preserved.
-   ========================================================================== */
-:root[data-ui-shell="roblox"],
-[data-ui-shell="roblox"] {
   /* 4px-base spacing, radii, z-index & elevation tokens */
   --pg-radius-card: 16px;
   --pg-radius-btn: 12px;
@@ -86,7 +43,7 @@
   --pg-shadow-2: 0 12px 28px -8px rgba(0, 0, 0, 0.62);
   --pg-shadow-glow: 0 10px 26px -6px rgba(16, 185, 129, 0.35);
 
-  /* Remap legacy semantic tokens inside New UI so every route & subpage harmonizes */
+  /* Semantic tokens across every route & subpage */
   --bg: var(--pg-bg-0);
   --bg-primary: var(--pg-bg-1);
   --bg-secondary: var(--pg-bg-2);
@@ -101,10 +58,13 @@
   --accent-soft: #14332a;
   --border: var(--pg-border);
   --border-strong: var(--pg-border-strong);
+  --success: #34a36e;
+  --warning: #e09f3e;
+  --danger: #e05a5a;
   font-family: var(--font-nunito), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-[data-ui-shell="roblox"] *:focus-visible {
+*:focus-visible {
   outline: 3px solid var(--pg-focus-ring);
   outline-offset: 2px;
 }

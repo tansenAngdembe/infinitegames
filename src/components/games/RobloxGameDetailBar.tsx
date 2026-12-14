@@ -6,20 +6,15 @@ import { ArrowLeft, Check, Heart, Share2, Trophy } from "lucide-react";
 import type { GameSlug } from "@/types/game";
 import { GAMES_BY_SLUG } from "@/data/games";
 import { useArcadeStorage } from "@/hooks/useArcadeStorage";
-import { useUiMode } from "@/components/layout/UiModeProvider";
 import { SoundToggle } from "@/components/audio/SoundToggle";
 import { AudioSettingsPanel } from "@/components/audio/AudioSettingsPanel";
 
 /**
  * Compact Roblox-style in-game mini-bar for standalone 3D game pages.
- * Renders ONLY when `isNewUI` is active; returns null in Classic UI.
  */
 export function RobloxGameDetailBar({ slug }: { slug: GameSlug }) {
-  const { isNewUI } = useUiMode();
   const { hydrated, isFavorite, getBestScore, toggleFavorite } = useArcadeStorage();
   const [copied, setCopied] = useState(false);
-
-  if (!isNewUI) return null;
 
   const game = GAMES_BY_SLUG[slug];
   if (!game) return null;

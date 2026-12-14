@@ -13,7 +13,6 @@ import {
   Home,
   Info,
   Joystick,
-  Layers,
   Mail,
   Menu,
   PanelLeftClose,
@@ -31,9 +30,6 @@ import type { GameCategory, GameSlug } from "@/types/game";
 import { SoundToggle } from "@/components/audio/SoundToggle";
 import { AudioSettingsPanel } from "@/components/audio/AudioSettingsPanel";
 import { GameThumbnail } from "@/components/games/GameThumbnail";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { useUiMode } from "@/components/layout/UiModeProvider";
 
 function categoryIcon(cat: GameCategory) {
   switch (cat) {
@@ -233,7 +229,6 @@ function RobloxTopBar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { toggleUiMode } = useUiMode();
 
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -409,18 +404,6 @@ function RobloxTopBar({
 
           <SoundToggle />
           <AudioSettingsPanel activeGame={activeGameSlug} />
-
-          <button
-            type="button"
-            data-testid="toggle-ui-mode"
-            onClick={toggleUiMode}
-            aria-label="Switch to Classic UI"
-            title="Switch back to Classic UI anytime"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#2D364D] bg-[#1C212E] px-3 text-xs font-extrabold text-[#C0CADB] transition-colors hover:border-[#475577] hover:bg-[#252C3D] hover:text-white"
-          >
-            <Layers className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
-            <span className="hidden sm:inline">Classic UI</span>
-          </button>
 
           <button
             type="button"
@@ -817,21 +800,5 @@ function RobloxShellFrame({ children }: { children: ReactNode }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { isNewUI } = useUiMode();
-
-  if (!isNewUI) {
-    return (
-      <>
-        <Suspense
-          fallback={<div className="h-16 border-b border-[var(--border)] bg-[var(--surface)]" />}
-        >
-          <Header />
-        </Suspense>
-        <main className="flex-1 min-w-0">{children}</main>
-        <Footer />
-      </>
-    );
-  }
-
   return <RobloxShellFrame>{children}</RobloxShellFrame>;
 }

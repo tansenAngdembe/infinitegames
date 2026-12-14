@@ -2,8 +2,7 @@
 
 import React, { type ReactNode } from "react";
 import Link from "next/link";
-import { Info, Layers, Mail, ShieldCheck, Volume2, VolumeX } from "lucide-react";
-import { useUiMode } from "@/components/layout/UiModeProvider";
+import { Info, Mail, ShieldCheck, Volume2, VolumeX } from "lucide-react";
 import { useAudioSettings } from "@/lib/audio/AudioSettings";
 import { AudioManager } from "@/lib/audio/AudioManager";
 import { LibraryCard } from "@/components/ui/library/LibraryUI";
@@ -15,18 +14,7 @@ export function LibraryInfoLayout({
   activeSection: "about" | "contact" | "privacy";
   children: ReactNode;
 }) {
-  const { isNewUI, toggleUiMode } = useUiMode();
   const { settings, update } = useAudioSettings();
-
-  if (!isNewUI) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-          {children}
-        </div>
-      </div>
-    );
-  }
 
   const navItems = [
     { id: "about" as const, href: "/about", label: "About PlayGrid", icon: Info },
@@ -70,30 +58,13 @@ export function LibraryInfoLayout({
           </ul>
         </LibraryCard>
 
-        {/* Quick Platform Preferences Card (Same localStorage state & handlers) */}
+        {/* Quick Platform Preferences Card */}
         <LibraryCard level={2} className="p-4">
           <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#8E9CB2]">
             Quick Preferences
           </p>
 
           <div className="space-y-3.5 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 font-bold text-[#F8FAFC]">
-                <Layers className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
-                Game-Library UI
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isNewUI}
-                aria-label="Toggle new game-library UI"
-                onClick={toggleUiMode}
-                className="relative inline-flex h-6 w-11 items-center rounded-full bg-[#10B981]"
-              >
-                <span className="inline-block h-4 w-4 translate-x-6 rounded-full bg-[#04150F] transition-transform" />
-              </button>
-            </div>
-
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-bold text-[#F8FAFC]">
                 {settings.masterEnabled ? (
