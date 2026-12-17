@@ -7,7 +7,7 @@ import { buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Crease Worlds – All 8 Paper Worlds & 48 Levels",
   description:
-    "Explore all 8 tactile 3D paper worlds in Crease: Notebook, Origami Garden, Newspaper City, Treasure Map, Blueprint, Wrapping Paper, Comic Book, and Gold Foil.",
+    "Explore all 8 tactile paper worlds in Crease: Notebook, Origami Garden, Newspaper City, Treasure Map, Blueprint, Wrapping Paper, Comic Book, and Gold Foil.",
   alternates: { canonical: `${getSiteUrl()}/games/crease/worlds` },
 };
 

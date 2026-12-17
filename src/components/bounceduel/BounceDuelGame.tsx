@@ -469,15 +469,15 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
         <div className="flex h-full flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_top,#172554_0%,#070B16_68%)] p-5 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-xs font-extrabold tracking-wider text-cyan-200 uppercase">
             <Swords className="h-3.5 w-3.5" />
-            <span>Neon 3D Physics Arena · 11 Weapons · 6 Balls</span>
+            <span>Neon Physics Arena · 11 Weapons · 6 Balls</span>
           </span>
 
           <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">
             BOUNCE DUEL
           </h2>
           <p className="mt-1.5 max-w-md text-xs text-slate-300 sm:text-sm">
-            Steer your expressive 3D ball in Solo duels, survive Endless Waves,
-            battle Local 2-Player, or fight 2–4 players online!
+            Steer your expressive ball in Solo duels, survive Endless Waves,
+ battle Local 2-Player, or fight 2–4 players online!
           </p>
 
           {/* Stats Bar */}
@@ -715,7 +715,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
           <div className="space-y-4">
             <h2 className="text-2xl font-black">Settings &amp; Accessibility</h2>
             <div>
-              <label className="text-xs font-bold text-slate-300">3D Graphics Quality</label>
+              <label className="text-xs font-bold text-slate-300">Graphics Quality</label>
               <div className="mt-1.5 flex gap-2">
                 {(["low", "medium", "high"] as const).map((q) => (
                   <button
@@ -985,7 +985,7 @@ export function BounceDuelGame({ initialMode }: BounceDuelGameProps) {
                 </button>
               </div>
               <p className="mt-1.5 text-slate-300">
-                Race to the center <strong>3D Minigun</strong> and <strong>Shield</strong> pickups!
+                Race to the center <strong>Minigun</strong> and <strong>Shield</strong> pickups!
                 Move with <strong>WASD</strong>, shoot with <strong>Space</strong>, and activate your shield with <strong>Left Shift</strong>.
               </p>
             </div>

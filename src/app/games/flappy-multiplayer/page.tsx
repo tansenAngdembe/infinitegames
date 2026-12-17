@@ -12,7 +12,7 @@ import { FlappyMultiplayerClient } from "@/components/flappy-multiplayer/FlappyM
 
 const PAGE_TITLE = `Flappy Multiplayer – Play with Friends Online | ${SITE_NAME}`;
 const PAGE_DESCRIPTION =
-  "Play Flappy Multiplayer online with up to four players. Choose your 3D bird, create a private room, invite friends or compete against random opponents in this free browser game.";
+  "Play Flappy Multiplayer online with up to four players. Choose your bird, create a private room, invite friends or compete against random opponents in this free browser game.";
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   keywords: [
     "flappy multiplayer",
     "play flappy online with friends",
-    "3d flappy browser game",
+    "Flappy browser game",
     "4 player browser game",
     "free online multiplayer mini game",
   ],
@@ -124,15 +124,15 @@ export default function FlappyMultiplayerPage() {
                 2–4 Players Live
               </span>
               <span className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                3D Real-Time Arcade
+                Real-Time Arcade
               </span>
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              Flappy Multiplayer – 3D Online Bird Race
+              Flappy Multiplayer – Online Bird Race
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)] sm:text-base">
-              Pick from 10 original 3D birds, enter your nickname, and compete
-              live against friends or online opponents with zero registration.
+              Pick from 10 original birds, enter your nickname, and compete
+ live against friends or online opponents with zero registration.
             </p>
           </div>
 
@@ -167,8 +167,8 @@ export default function FlappyMultiplayerPage() {
               <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
                 <li>
                   Enter any custom nickname (2 to 16 characters) and select one
-                  of the 10 stylized 3D bird characters in the character preview
-                  stage.
+ of the 10 stylized bird characters in the character preview
+ stage.
                 </li>
                 <li>
                   Click <strong>Create Private Room</strong> to get a
@@ -182,16 +182,16 @@ export default function FlappyMultiplayerPage() {
                 </li>
                 <li>
                   Tap, click, or press Space / Up Arrow to guide your bird
-                  through the shared 3D sky pillars. Every player faces the
-                  exact same obstacle sequence and physics—highest validated
-                  score wins!
+ through the shared sky pillars. Every player faces the
+ exact same obstacle sequence and physics—highest validated
+ score wins!
                 </li>
               </ol>
             </div>
 
             <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
               <h2 className="mb-3 text-lg font-semibold text-[var(--text-primary)]">
-                Meet All 10 Original 3D Bird Characters
+                Meet All 10 Original Bird Characters
               </h2>
               <p className="mb-4 text-sm leading-relaxed text-[var(--text-secondary)]">
                 Every character is purely cosmetic with identical gravity, flap
@@ -227,10 +227,10 @@ export default function FlappyMultiplayerPage() {
                     Do I need an account or login to play Flappy Multiplayer?
                   </dt>
                   <dd className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    No. Just pick a display nickname and your favorite 3D bird
-                    to start or join a match immediately. Temporary session
-                    tokens keep you reconnected automatically if your Wi-Fi
-                    blips.
+                    No. Just pick a display nickname and your favorite bird
+ to start or join a match immediately. Temporary session
+ tokens keep you reconnected automatically if your Wi-Fi
+ blips.
                   </dd>
                 </div>
                 <div>
@@ -281,8 +281,8 @@ export default function FlappyMultiplayerPage() {
                 Want to Practice Solo?
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Warm up your timing in our single-player 3D Sky Hopper mode
-                using the exact same flight physics.
+                Warm up your timing in our single-player Sky Hopper mode
+ using the exact same flight physics.
               </p>
               <Link
                 href="/games/flappy-game"

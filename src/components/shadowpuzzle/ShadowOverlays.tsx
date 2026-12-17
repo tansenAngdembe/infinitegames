@@ -649,12 +649,12 @@ export function ShadowOverlays({
               30 Puzzles · Movable Lantern &amp; Hazards
             </div>
             <h2 className="mt-2.5 text-3xl font-black tracking-tight text-white">
-              SHADOW PUZZLE 3D
+              SHADOW PUZZLE
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-purple-200/85">
-              Rotate floating 3D heirlooms in the lantern&apos;s glow to cast
-              walkable shadow bridges and guide your tiny luminous companion to
-              the golden door.
+              Rotate floating heirlooms in the lantern&apos;s glow to cast
+ walkable shadow bridges and guide your tiny luminous companion to
+ the golden door.
             </p>
 
             {totalStars > 0 && (
@@ -853,7 +853,7 @@ export function ShadowOverlays({
             </div>
             <ol className="list-decimal space-y-2.5 pl-4 text-xs leading-relaxed text-purple-100">
               <li>
-                <strong className="text-amber-300">Rotate 3D Objects:</strong>{" "}
+                <strong className="text-amber-300">Rotate Objects:</strong>{" "}
                 Click/touch and drag any glowing heirloom (or use the{" "}
                 <kbd className="rounded bg-purple-900 px-1">Q</kbd>/
                 <kbd className="rounded bg-purple-900 px-1">E</kbd> keys) to
@@ -954,9 +954,9 @@ export function ShadowOverlays({
               </label>
 
               <div className="flex items-center justify-between">
-                <span>3D Quality</span>
+                <span>Graphics Quality</span>
                 <select
-                  aria-label="3D graphics quality"
+                  aria-label="Graphics quality"
                   value={save.settings.quality}
                   onChange={(e) =>
                     updateSettings({

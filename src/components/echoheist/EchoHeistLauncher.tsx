@@ -12,7 +12,7 @@ const EchoHeistGame = dynamic(() => import("./EchoHeistGame"), {
     <div className="flex aspect-[16/10] min-h-[440px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#060B18] text-slate-200 sm:aspect-[16/9]">
       <div className="h-9 w-9 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
       <p className="text-sm font-semibold tracking-wide text-cyan-200">
-        Initializing 3D Stealth Vault...
+        Initializing Stealth Vault...
       </p>
       <p className="text-xs text-slate-400">
         100% browser-based · Zero downloads · Local save only
@@ -40,7 +40,7 @@ export function EchoHeistLauncher() {
     <div className="relative aspect-[16/10] min-h-[440px] max-h-[76vh] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#060B18] shadow-lg sm:aspect-[16/9]">
       <Image
         src="/images/echo-heist-poster.jpg"
-        alt="Echo Heist 3D top-down neo-noir stealth vault showing a glowing cyan thief behind a pillar while purple, orange, and pink holographic ghost Echo guards patrol with sweeping vision cones near amber gems and a glowing green exit portal"
+        alt="Echo Heist top-down neo-noir stealth vault showing a glowing cyan thief behind a pillar while purple, orange, and pink holographic ghost Echo guards patrol with sweeping vision cones near amber gems and a glowing green exit portal"
         fill
         priority
         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 92vw, 1100px"
@@ -56,7 +56,7 @@ export function EchoHeistLauncher() {
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 py-6 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/50 bg-slate-950/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
           <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-          3D Solo Stealth-Heist · Instant Browser Play
+          Solo Stealth-Heist · Instant Browser Play
         </span>
 
         <h2 className="mt-3 text-3xl font-black tracking-tight text-white drop-shadow-sm sm:text-4xl">

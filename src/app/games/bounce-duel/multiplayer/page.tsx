@@ -7,7 +7,7 @@ import { BounceDuelOnlineClient } from "@/components/bounceduel/BounceDuelOnline
 export const metadata: Metadata = {
   title: "Bounce Duel Online Multiplayer – 2 to 4 Player Free-For-All",
   description:
-    "Play Bounce Duel online with 2 to 4 players in your browser! Create a private room code or join Quick Match, lock a unique 3D ball character, and fight to be the last ball standing.",
+    "Play Bounce Duel online with 2 to 4 players in your browser! Create a private room code or join Quick Match, lock a unique ball character, and fight to be the last ball standing.",
   alternates: { canonical: `${getSiteUrl()}/games/bounce-duel/multiplayer` },
 };
 

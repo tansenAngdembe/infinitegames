@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Crease — 3D Paper Folding Puzzle Game";
+export const alt = "Crease — Paper Folding Puzzle Game";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function CreaseOpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>PLAYGRID ORIGINAL 3D</span>
+          <span>PLAYGRID ORIGINAL</span>
           <span>·</span>
           <span>8 PAPER WORLDS · 48 LEVELS</span>
         </div>
@@ -43,7 +43,7 @@ export default function CreaseOpenGraphImage() {
             CREASE
           </div>
           <div style={{ fontSize: "30px", color: "#FDE68A", lineHeight: 1.35 }}>
-            Fold a 3D sheet of paper to bridge gaps, hide spikes, and reach the exit flag.
+            Fold a sheet of paper to bridge gaps, hide spikes, and reach the exit flag.
           </div>
         </div>
 

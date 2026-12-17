@@ -10,10 +10,10 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   title: "Lagstep Characters — Ember, Frost, Moss, Volt & Shade",
   description:
-    "Meet all 5 playable 3D Lagstep runners: Ember, Frost, Moss, Volt, and Shade. Each features a unique accent color, orb trail, victory pose, and server-locked multiplayer uniqueness.",
+    "Meet all 5 playable Lagstep runners: Ember, Frost, Moss, Volt, and Shade. Each features a unique accent color, orb trail, victory pose, and server-locked multiplayer uniqueness.",
   alternates: { canonical: `${siteUrl}/games/lagstep/characters` },
   openGraph: {
-    title: "Lagstep Characters — 5 Unique 3D Runners",
+    title: "Lagstep Characters — 5 Unique Runners",
     description: "Explore Ember, Frost, Moss, Volt, and Shade for Lagstep Solo & 2–4p Multiplayer.",
     url: `${siteUrl}/games/lagstep/characters`,
     siteName: SITE_NAME,
@@ -49,8 +49,8 @@ export default function LagstepCharactersPage() {
               Lagstep Character Roster
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
-              Five stylized 3D runners with unique outfits, orb tints, trail colors, and colorblind
-              shape icons. All cosmetic—zero pay-to-win advantages.
+              Five stylized runners with unique outfits, orb tints, trail colors, and colorblind
+ shape icons. All cosmetic—zero pay-to-win advantages.
             </p>
           </div>
           <Link
@@ -84,7 +84,7 @@ export default function LagstepCharactersPage() {
 
         <section>
           <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
-            Interactive 3D Studio Preview (Ember)
+            Interactive Studio Preview (Ember)
           </h2>
           <CharacterViewerClient />
         </section>

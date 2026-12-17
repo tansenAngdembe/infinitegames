@@ -17,7 +17,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Snake arcade arena preview"
+          aria-label="Snake arcade arena preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -90,7 +90,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Tic Tac Toe tabletop board preview"
+          aria-label="Tic Tac Toe tabletop board preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -164,7 +164,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D 2048 glossy number cubes preview"
+          aria-label="2048 glossy number cubes preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#F3EDE4" />
@@ -208,7 +208,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Memory Card Match preview"
+          aria-label="Memory Card Match preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#ECF3F6" />
@@ -251,7 +251,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Rock Paper Scissors hands arena preview"
+          aria-label="Rock Paper Scissors hands arena preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -296,7 +296,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Brick Breaker arcade arena preview"
+          aria-label="Brick Breaker arcade arena preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -342,7 +342,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Sudoku board preview"
+          aria-label="Sudoku board preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#EEF2F7" />
@@ -389,7 +389,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Sliding Puzzle tiles preview"
+          aria-label="Sliding Puzzle tiles preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#ECF3EF" />
@@ -431,7 +431,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Word Guess letter blocks preview"
+          aria-label="Word Guess letter blocks preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#EFF1F7" />
@@ -486,7 +486,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="3D Sky Hopper songbird flight preview"
+          aria-label="Sky Hopper songbird flight preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -548,7 +548,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Echo Heist 3D neo-noir stealth vault preview"
+          aria-label="Echo Heist neo-noir stealth vault preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -607,7 +607,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Shadow Puzzle 3D magical attic preview"
+          aria-label="Shadow Puzzle magical attic preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -656,7 +656,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Halfsight 3D dual-perspective maze preview"
+          aria-label="Halfsight dual-perspective maze preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -748,7 +748,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Lagstep 3D isometric vault preview"
+          aria-label="Lagstep isometric vault preview"
           className={`h-full w-full ${className}`}
         >
           <rect width="320" height="180" fill="#0B0F1A" />
@@ -791,7 +791,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Last Spark 3D chibi robot adventure preview"
+          aria-label="Last Spark chibi robot adventure preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -841,7 +841,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Crease 3D paper folding puzzle preview"
+          aria-label="Crease paper folding puzzle preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -923,7 +923,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Bounce Duel 3D neon arena ball battle preview"
+          aria-label="Bounce Duel neon arena ball battle preview"
           className={`h-full w-full ${className}`}
         >
           <defs>
@@ -1018,7 +1018,7 @@ export function GameThumbnail({ slug, className = "" }: GameThumbnailProps) {
         <svg
           viewBox="0 0 320 180"
           role="img"
-          aria-label="Bagh-Chal 3D Nepali Tigers and Goats wooden board preview"
+          aria-label="Bagh-Chal Nepali Tigers and Goats wooden board preview"
           className={`h-full w-full ${className}`}
         >
           <defs>

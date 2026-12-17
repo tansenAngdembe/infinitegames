@@ -14,7 +14,7 @@ import { getSiteUrl, SITE_NAME } from "@/lib/seo";
 export const metadata: Metadata = {
   title: `Game Comics — Original Stories from ${SITE_NAME}`,
   description:
-    "Read original PlayGrid Game Comics including ECHO HEIST Issue #1 (Chapters 1–6) and upcoming graphic stories from Halfsight, Shadow Puzzle 3D, and Sky Hopper.",
+    "Read original PlayGrid Game Comics including ECHO HEIST Issue #1 (Chapters 1–6) and upcoming graphic stories from Halfsight, Shadow Puzzle, and Sky Hopper.",
   alternates: {
     canonical: `${getSiteUrl()}/comics`,
   },

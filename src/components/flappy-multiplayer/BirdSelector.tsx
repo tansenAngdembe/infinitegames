@@ -81,7 +81,7 @@ export function BirdSelector({
       {/* 10 Bird Selection Grid */}
       <div
         role="radiogroup"
-        aria-label="Choose your 3D bird character"
+        aria-label="Choose your bird character"
         className={`grid gap-2 ${
           compact
             ? "grid-cols-2 xs:grid-cols-3 sm:grid-cols-5"

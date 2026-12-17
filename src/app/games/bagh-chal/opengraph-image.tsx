@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Bagh-Chal 3D — Traditional Nepali Tigers & Goats Strategy Game";
+export const alt = "Bagh-Chal — Traditional Nepali Tigers & Goats Strategy Game";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function BaghChalOpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>NEPALI HERITAGE 3D</span>
+          <span>NEPALI HERITAGE</span>
           <span>·</span>
           <span>4 TIGERS VS 20 GOATS</span>
           <span>·</span>
@@ -42,10 +42,10 @@ export default function BaghChalOpenGraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "860px" }}>
           <div style={{ fontSize: "86px", fontWeight: 900, lineHeight: 1.0 }}>
-            BAGH-CHAL 3D
+            BAGH-CHAL
           </div>
           <div style={{ fontSize: "30px", color: "#FDE68A", lineHeight: 1.35 }}>
-            Carved 25-point wooden courtyard board, 3D Tigers & Goats, 7-lesson interactive tutorial, 4 AI tiers, and live 2-player online rooms.
+            Carved 25-point wooden courtyard board, Tigers & Goats, 7-lesson interactive tutorial, 4 AI tiers, and live 2-player online rooms.
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Hollow Orbit — 3D Inside-Out Hollow Planet Gravity Game";
+export const alt = "Hollow Orbit — Inside-Out Hollow Planet Gravity Game";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function HollowOrbitOpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>PLAYGRID ORIGINAL 3D</span>
+          <span>PLAYGRID ORIGINAL</span>
           <span>·</span>
           <span>8 WORLDS · 40 LEVELS</span>
         </div>

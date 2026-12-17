@@ -186,8 +186,8 @@ export function MatchSettingsSelector({
                 )}
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Animated 3D flame obstacles adapted to each country theme, with
-                wider safe passages, gradual level scaling, and 3 lives.
+                Animated flame obstacles adapted to each country theme, with
+ wider safe passages, gradual level scaling, and 3 lives.
               </p>
             </div>
           </button>

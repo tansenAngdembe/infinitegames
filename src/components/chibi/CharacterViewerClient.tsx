@@ -9,7 +9,7 @@ const CharacterViewer = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-[460px] w-full items-center justify-center rounded-2xl border border-white/10 bg-[#17191F] text-sm text-slate-400 sm:h-[520px]">
-        Loading 3D Character Studio...
+        Loading Character Studio...
       </div>
     ),
   }

@@ -188,7 +188,7 @@ export function RpsHandStage3D({
       <ThreeStage
         setup={setupScene}
         fov={38}
-        ariaLabel="3D Rock Paper Scissors multiplayer arena"
+        ariaLabel="Rock Paper Scissors multiplayer arena"
         fallback={
           <div className="flex h-full w-full items-center justify-around px-6 py-8 text-center">
             <div>

@@ -139,7 +139,7 @@ export default function BaghChalPage() {
         </header>
 
         {/* Main 3D Game Stage */}
-        <section aria-label="Bagh-Chal 3D Game Stage">
+        <section aria-label="Bagh-Chal Game Stage">
           <BaghChalLauncher />
         </section>
 
@@ -255,7 +255,7 @@ export default function BaghChalPage() {
         {related.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-4 text-lg font-bold text-[var(--text-primary)]">
-              More Strategy & 3D Games
+              More Strategy Games
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

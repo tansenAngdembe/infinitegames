@@ -405,7 +405,7 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
       {screen === "menu" && (
         <div className="flex h-full flex-col items-center justify-center bg-gradient-to-b from-[#2E221B] via-[#1F1712] to-[#140F0C] p-6 text-center">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">
-            <span>3D Paper-Folding Puzzle Platformer</span>
+            <span>Paper-Folding Puzzle Platformer</span>
             <span>•</span>
             <span>{totalStars} / 144 ★</span>
           </div>
@@ -607,7 +607,7 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
               />
             </label>
             <div className="flex items-center justify-between">
-              <span>3D Quality</span>
+              <span>Graphics Quality</span>
               <div className="flex gap-1.5">
                 {(["low", "medium", "high"] as const).map((q) => (
                   <button
@@ -720,7 +720,7 @@ export function CreaseGame({ initialMode, initialWorldSlug }: CreaseGameProps) {
             <Suspense
               fallback={
                 <div className="flex h-full w-full items-center justify-center bg-[#1B1510] text-sm text-amber-300">
-                  Unfolding 3D Paper Sheet...
+                  Unfolding Paper Sheet...
                 </div>
               }
             >

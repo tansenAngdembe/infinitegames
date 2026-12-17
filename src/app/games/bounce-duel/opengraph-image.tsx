@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Bounce Duel — 3D Neon Ball Battle & 2–4 Player Online Arena";
+export const alt = "Bounce Duel — Neon Ball Battle & 2–4 Player Online Arena";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +33,7 @@ export default function BounceDuelOpenGraphImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>3D NEON ARENA</span>
+          <span>NEON ARENA</span>
           <span>·</span>
           <span>6 BALLS</span>
           <span>·</span>
@@ -45,7 +45,7 @@ export default function BounceDuelOpenGraphImage() {
             BOUNCE DUEL
           </div>
           <div style={{ fontSize: "30px", color: "#BAE6FD", lineHeight: 1.35 }}>
-            3D neon arena ball battles with 10 hearts, expressive faces, Solo Survival, Local 2P, and 2–4p Online!
+            Neon arena ball battles with 10 hearts, expressive faces, Solo Survival, Local 2P, and 2–4p Online!
           </div>
         </div>
 

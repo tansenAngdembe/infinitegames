@@ -719,7 +719,7 @@ export function BrickBreakerGame() {
       <ThreeStage
         setup={setupScene}
         fov={42}
-        ariaLabel="3D Brick Breaker arcade arena"
+        ariaLabel="Brick Breaker arcade arena"
         onPointerMove={(e) => movePaddleToClientX(e.clientX)}
         onClick={() => {
           if (
@@ -759,14 +759,14 @@ export function BrickBreakerGame() {
           <div className="absolute inset-0 flex items-center justify-center bg-[#1C2430]/45 p-6 text-center backdrop-blur-[2px]">
             <div className="max-w-xs rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-md">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
-                3D Arcade Court
+                Arcade Court
               </p>
               <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
                 Brick Breaker
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                 Glide with mouse, finger, or Arrow keys to smash all{" "}
-                {TOTAL_LEVELS} glossy 3D brick stages.
+                {TOTAL_LEVELS} glossy brick stages.
               </p>
               <button
                 type="button"
@@ -852,8 +852,8 @@ export function BrickBreakerGame() {
       </ThreeStage>
 
       <p className="mt-3 text-center text-xs text-[var(--text-muted)]">
-        Move your mouse or finger across the 3D arena—or use Left/Right
-        arrows—to steer the paddle. Tap or press Space to launch.
+        Move your mouse or finger across the arena—or use Left/Right
+ arrows—to steer the paddle. Tap or press Space to launch.
       </p>
     </div>
   );

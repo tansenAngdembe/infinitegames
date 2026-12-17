@@ -27,7 +27,7 @@ function buildLagstepJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Puzzle", "Isometric", "3D", "Stealth"],
+    genre: ["Puzzle", "Isometric", "Stealth"],
     gamePlatform: "Web browser",
     playMode: "SinglePlayer",
     applicationCategory: "Game",
@@ -108,7 +108,7 @@ export default function LagstepPage() {
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400">
                 <Gamepad2 className="h-3.5 w-3.5" />
-                {game.category} • 3D Three.js
+                {game.category} Interactive
               </span>
               <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
                 8 Isometric Vaults
@@ -144,16 +144,16 @@ export default function LagstepPage() {
         </header>
 
         {/* Main 3D Playable Game */}
-        <section aria-label="Lagstep 3D Game" className="mb-10">
+        <section aria-label="Lagstep Game" className="mb-10">
           <LagstepGame />
         </section>
 
         {/* Interactive 3D Collectible Chibi Runner Studio */}
-        <section aria-label="3D Chibi Runner Viewer" className="mb-10">
+        <section aria-label="Chibi Runner Viewer" className="mb-10">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-xl font-bold text-[var(--text-primary)]">
-                Inspect Your 3D Chibi Runner
+                Inspect Your Chibi Runner
               </h2>
               <p className="text-xs text-[var(--text-secondary)] sm:text-sm">
                 Drag to rotate, scroll to zoom, switch viewing angles, or preview poses in studio lighting.
@@ -247,7 +247,7 @@ export default function LagstepPage() {
         {related.length > 0 && (
           <section className="mt-12">
             <h2 className="mb-5 text-2xl font-bold text-[var(--text-primary)]">
-              More 3D & Puzzle Games
+              More Puzzle Games
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

@@ -26,7 +26,7 @@ function buildLastSparkJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Puzzle", "Adventure", "3D", "Sci-Fi"],
+    genre: ["Puzzle", "Adventure", "Sci-Fi"],
     gamePlatform: "Web browser",
     playMode: "SinglePlayer",
     applicationCategory: "Game",
@@ -89,7 +89,7 @@ export default function LastSparkPage() {
         <header className="mb-5 border-b border-[var(--border)] pb-5">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400">
-              <Gamepad2 className="h-3.5 w-3.5" /> 3D Puzzle Adventure • Rapier Physics
+              <Gamepad2 className="h-3.5 w-3.5" /> Puzzle Adventure • Rapier Physics
             </span>
             <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
               5 Worlds • 10 Levels
@@ -103,7 +103,7 @@ export default function LastSparkPage() {
           </p>
         </header>
 
-        <section aria-label="Last Spark 3D Game" className="mb-10">
+        <section aria-label="Last Spark Game" className="mb-10">
           <LastSparkGame />
         </section>
 
@@ -175,7 +175,7 @@ export default function LastSparkPage() {
         {related.length > 0 && (
           <section className="mt-12">
             <h2 className="mb-5 text-2xl font-bold text-[var(--text-primary)]">
-              More 3D & Puzzle Games
+              More Puzzle Games
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

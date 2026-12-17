@@ -14,7 +14,7 @@ const CreaseGame = dynamic(
       <div className="flex min-h-[540px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-amber-500/20 bg-[#2b1d12] p-8 text-center text-amber-100">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-amber-400/30 border-t-amber-400" />
         <p className="text-sm font-bold tracking-wide">
-          Unfolding 3D Desk &amp; Paper Engine…
+          Unfolding Desk &amp; Paper Engine…
         </p>
       </div>
     ),
@@ -59,8 +59,8 @@ export function CreaseLauncher({
             CREASE
           </h2>
           <p className="mt-2 max-w-xl text-sm text-amber-100/90 sm:text-base">
-            Fold a 3D sheet of paper on your desk to bridge impossible gaps, cover spikes,
-            and guide your handheld-console explorer to the exit flag.
+            Fold a sheet of paper on your desk to bridge impossible gaps, cover spikes,
+ and guide your handheld-console explorer to the exit flag.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -71,7 +71,7 @@ export function CreaseLauncher({
             >
               <Play className="h-5 w-5 fill-current" />
               <span>
-                {initialMode === "daily" ? "Play Daily Crease" : "Play Crease 3D"}
+                {initialMode === "daily" ? "Play Daily Crease" : "Play Crease"}
               </span>
             </button>
 
@@ -87,7 +87,7 @@ export function CreaseLauncher({
           </div>
 
           <p className="mt-4 text-xs font-medium text-amber-200/75">
-            100% browser-based 3D · Instant play · No download · Saves automatically
+            100% browser-based · Instant play · No download · Saves automatically
           </p>
         </div>
       </div>

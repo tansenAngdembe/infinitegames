@@ -239,7 +239,7 @@ export function ThreeStage({
       {webglFailed ? (
         <div className="flex h-full w-full items-center justify-center bg-[var(--surface-subtle)] p-6 text-center text-sm text-[var(--text-secondary)]">
           {fallback ??
-            "WebGL 3D rendering is unavailable on this browser. Please enable hardware acceleration."}
+            "WebGL rendering is unavailable on this browser. Please enable hardware acceleration."}
         </div>
       ) : (
         <>
@@ -251,7 +251,7 @@ export function ThreeStage({
             >
               <div className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] shadow-xs">
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
-                Loading 3D scene...
+                Loading scene...
               </div>
             </div>
           )}

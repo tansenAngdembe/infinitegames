@@ -479,7 +479,7 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
                 <Crown className="h-3.5 w-3.5" /> Traditional Nepali Strategy Game
               </div>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                BAGH-CHAL <span className="text-amber-400">3D</span>{" "}
+                BAGH-CHAL{" "}
                 <span className="text-base font-medium text-amber-200/75">(Tigers & Goats)</span>
               </h2>
               <p className="mt-1 max-w-2xl text-xs text-amber-100/75 sm:text-sm">
@@ -786,7 +786,7 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
                       settings: { ...p.settings, topDownView: !p.settings.topDownView },
                     }))
                   }
-                  title="Toggle 3D / Top-Down Camera"
+                  title="Toggle Perspective / Top-Down Camera"
                   className={`rounded-xl border p-2 backdrop-blur transition ${
                     save.settings.topDownView
                       ? "border-amber-400 bg-amber-500/30 text-amber-200"
@@ -859,7 +859,7 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
             {/* Settings & Audio Controls Popover */}
             {showSettings && (
               <div className="absolute top-14 right-3 z-20 w-64 rounded-xl border border-amber-500/30 bg-[#1B140F]/95 p-3.5 text-xs shadow-2xl backdrop-blur">
-                <div className="mb-2 font-bold text-amber-300">3D Graphics Quality</div>
+                <div className="mb-2 font-bold text-amber-300">Graphics Quality</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(["low", "medium", "high"] as const).map((q) => (
                     <button
@@ -986,8 +986,8 @@ export function BaghChalGame({ initialTutorial = false }: { initialTutorial?: bo
                   : gameState.turn === playerSide
                     ? selectedNode !== null
                       ? "Click a green ring to move (or red ring for Tiger jump capture)."
-                      : `Click one of your ${playerSide === "tiger" ? "3D Tigers" : "3D Goats"} to view legal lines.`
-                    : "Drag to rotate 3D board • Scroll to zoom"}
+                      : `Click one of your ${playerSide === "tiger" ? "Tigers" : "Goats"} to view legal lines.`
+                    : "Drag to rotate board • Scroll to zoom"}
               </div>
             </div>
           </div>

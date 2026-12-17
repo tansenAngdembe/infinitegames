@@ -228,7 +228,7 @@ export default function ShadowPuzzleGame({
   const lowQuality = save.settings.quality === "low";
 
   return (
-    <WebGLGuard gameTitle="Shadow Puzzle 3D">
+    <WebGLGuard gameTitle="Shadow Puzzle">
     <div
       ref={containerRef}
       onContextMenu={screen === "playing" ? (e) => e.preventDefault() : undefined}

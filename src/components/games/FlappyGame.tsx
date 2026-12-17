@@ -830,7 +830,7 @@ export function FlappyGame() {
             <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[var(--border)] pb-4 md:flex-row md:items-end">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  1. Pick Your 3D Bird &amp; Start Flying
+                  1. Pick Your Bird &amp; Start Flying
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   <strong>{levelCfg.name}</strong> ({levelCfg.difficultyLabel}) ·{" "}
@@ -887,7 +887,7 @@ export function FlappyGame() {
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   Every run starts with a 3-second countdown, 3 lives, and one
-                  of 8 random country 3D worlds.
+ of 8 random country worlds.
                 </p>
               </div>
             </div>
@@ -1055,7 +1055,7 @@ export function FlappyGame() {
           <ThreeStage
             setup={setupScene}
             fov={42}
-            ariaLabel={`3D Sky Hopper — ${envSpec.country} ${envSpec.title}`}
+            ariaLabel={`Sky Hopper — ${envSpec.country} ${envSpec.title}`}
             fallback={
               <SinglePlayerFallback2D
                 engineRef={engineRef}

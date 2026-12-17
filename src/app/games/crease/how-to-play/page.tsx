@@ -42,7 +42,7 @@ export default function CreaseHowToPlayPage() {
             How to Play Crease
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            Master the deterministic 3D paper-folding rules, special paper tiles, and par-fold strategy.
+            Master the deterministic paper-folding rules, special paper tiles, and par-fold strategy.
           </p>
         </header>
 
@@ -56,7 +56,7 @@ export default function CreaseHowToPlayPage() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                <span><strong>Hinged 3D Folds Carry You:</strong> If your explorer is standing on the half of the sheet being folded, they ride the hinge cleanly onto the mirrored destination tile!</span>
+                <span><strong>Hinged Folds Carry You:</strong> If your explorer is standing on the half of the sheet being folded, they ride the hinge cleanly onto the mirrored destination tile!</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />

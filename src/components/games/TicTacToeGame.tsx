@@ -626,7 +626,7 @@ export function TicTacToeGame() {
         key={boardSize}
         setup={setupScene}
         fov={38}
-        ariaLabel={`3D ${boardSize}x${boardSize} Tic Tac Toe tabletop board`}
+        ariaLabel={` ${boardSize}x${boardSize} Tic Tac Toe tabletop board`}
         className="mx-auto aspect-[4/3.6] w-full max-w-[440px] rounded-[12px] border border-[var(--border-strong)] bg-[#EEF2F7] shadow-sm"
       />
 

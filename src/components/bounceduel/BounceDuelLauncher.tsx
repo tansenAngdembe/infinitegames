@@ -14,7 +14,7 @@ const BounceDuelGame = dynamic(
       <div className="flex min-h-[540px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-cyan-500/20 bg-[#070B16] p-8 text-center text-cyan-100">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-400/30 border-t-cyan-400" />
         <p className="text-sm font-bold tracking-wide">
-          Booting Neon 3D Arena &amp; Physics Engine…
+          Booting Neon Arena &amp; Physics Engine…
         </p>
       </div>
     ),
@@ -52,8 +52,8 @@ export function BounceDuelLauncher({
             BOUNCE DUEL
           </h2>
           <p className="mt-2 max-w-xl text-sm text-cyan-100/90 sm:text-base">
-            Glossy 3D balls clash inside a glowing neon ring with 11 weapons, shields,
-            and expressive cartoon faces. Jump into the arena!
+            Glossy balls clash inside a glowing neon ring with 11 weapons, shields,
+ and expressive cartoon faces. Jump into the arena!
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -63,7 +63,7 @@ export function BounceDuelLauncher({
               className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-6 py-3.5 text-base font-black text-slate-950 shadow-lg shadow-cyan-950/60 transition hover:scale-[1.02] hover:bg-cyan-300"
             >
               <Play className="h-5 w-5 fill-current" />
-              <span>Play Bounce Duel 3D</span>
+              <span>Play Bounce Duel</span>
             </button>
 
             <Link
@@ -76,7 +76,7 @@ export function BounceDuelLauncher({
           </div>
 
           <p className="mt-4 text-xs font-medium text-cyan-200/75">
-            Free 3D browser arena · Instant play · No download
+            Free browser arena · Instant play · No download
           </p>
         </div>
       </div>

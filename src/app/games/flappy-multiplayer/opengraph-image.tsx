@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Flappy Multiplayer – 4-Player 3D Online Bird Race on PlayGrid";
+export const alt = "Flappy Multiplayer – 4-Player Online Bird Race on PlayGrid";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -56,7 +56,7 @@ export default function OpenGraphImage() {
               color: "#2F7D57",
             }}
           >
-            Up to 4 Players · 10 Stylized 3D Birds · Free Browser Game
+            Up to 4 Players · 10 Stylized Birds · Free Browser Game
           </div>
           <div
             style={{
@@ -77,7 +77,7 @@ export default function OpenGraphImage() {
             }}
           >
             Create a private room, share an invite link, or join random online
-            opponents in real-time 3D browser matches.
+ opponents in real-time browser matches.
           </div>
         </div>
 

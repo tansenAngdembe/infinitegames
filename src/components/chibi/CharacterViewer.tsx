@@ -64,7 +64,7 @@ export function CharacterViewer({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between p-4">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-            3D Collectible Runner Studio
+            Collectible Runner Studio
           </div>
           <div className="text-sm font-bold text-white sm:text-base">{config.name}</div>
         </div>

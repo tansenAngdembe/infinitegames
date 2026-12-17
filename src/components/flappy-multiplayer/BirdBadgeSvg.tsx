@@ -18,7 +18,7 @@ export function BirdBadgeSvg({ birdId, className = "h-12 w-12" }: BirdBadgeSvgPr
     <svg
       viewBox="0 0 64 64"
       role="img"
-      aria-label={`${b.name} 3D bird`}
+      aria-label={`${b.name} bird`}
       className={className}
     >
       <defs>

@@ -27,7 +27,7 @@ function buildHalfsightJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Puzzle", "Survival", "3D", "Multiplayer"],
+    genre: ["Puzzle", "Survival", "Multiplayer"],
     gamePlatform: "Web browser",
     playMode: ["SinglePlayer", "CoOp", "MultiPlayer"],
     applicationCategory: "Game",
@@ -105,7 +105,7 @@ export default function HalfsightPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[var(--text-primary)]">
-              <Eye className="h-3.5 w-3.5 text-sky-500" /> Dual-Lens 3D
+              <Eye className="h-3.5 w-3.5 text-sky-500" /> Dual-Lens
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[var(--text-primary)]">
               <Users className="h-3.5 w-3.5 text-fuchsia-500" /> Solo · Co-op · Versus
@@ -115,7 +115,7 @@ export default function HalfsightPage() {
 
         {/* <AdBanner placement="game-top" format="horizontal" className="mb-4" /> */}
 
-        <section aria-label="Playable Halfsight 3D Arena" className="mb-8">
+        <section aria-label="Playable Halfsight Arena" className="mb-8">
           <HalfsightLauncher />
         </section>
 
@@ -175,7 +175,7 @@ export default function HalfsightPage() {
         {related.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-black text-[var(--text-primary)]">
-              More Free 3D &amp; Puzzle Games
+              More Free Puzzle Games
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

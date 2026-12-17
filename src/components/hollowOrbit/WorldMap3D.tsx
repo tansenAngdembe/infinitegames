@@ -68,7 +68,7 @@ export function WorldMap3D() {
               <span>Menu</span>
             </button>
             <h2 className="text-lg font-black text-white">
-              3D World Map · 8 Hollow Worlds (40 Levels)
+              World Map · 8 Hollow Worlds (40 Levels)
             </h2>
           </div>
 

@@ -38,7 +38,7 @@ function buildHollowOrbitJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Arcade", "Platformer", "3D", "Sci-Fi"],
+    genre: ["Arcade", "Platformer", "Sci-Fi"],
     gamePlatform: "Web browser",
     playMode: "SinglePlayer",
     applicationCategory: "Game",
@@ -121,7 +121,7 @@ export default function HollowOrbitPage() {
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {game.title} — Inside-Out 3D Hollow Planet Game
+              {game.title} — Inside-Out Hollow Planet Game
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
               {game.tagline} Flip gravity across the central sun, collect golden seeds, and master 8 worlds &amp; 40 levels directly in your browser.
@@ -153,7 +153,7 @@ export default function HollowOrbitPage() {
         </header>
 
         {/* Playable 3D Arena (lazy-loaded behind static poster for fast LCP) */}
-        <section aria-label="Hollow Orbit playable 3D game" className="mb-8">
+        <section aria-label="Hollow Orbit playable game" className="mb-8">
           <HollowOrbitLauncher />
         </section>
 
@@ -268,7 +268,7 @@ export default function HollowOrbitPage() {
         {related.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-black text-[var(--text-primary)]">
-              More Free 3D &amp; Arcade Games
+              More Free Arcade Games
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

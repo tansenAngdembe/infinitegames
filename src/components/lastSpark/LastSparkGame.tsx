@@ -343,7 +343,7 @@ export function LastSparkGame() {
           <div className="flex w-full flex-col justify-center gap-3 border-t border-white/10 bg-[#0B1224]/95 p-6 md:w-80 md:border-l md:border-t-0">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-400">
-                3D Sci-Fi Puzzle Adventure
+                Sci-Fi Puzzle Adventure
               </div>
               <h2 className="mt-1 text-3xl font-black tracking-tight text-white">LAST SPARK</h2>
               <p className="mt-1 text-xs text-slate-400">
@@ -654,8 +654,8 @@ export function LastSparkGame() {
           <div className="max-w-md space-y-3 rounded-2xl border border-white/15 bg-[#111A30] p-6">
             <h2 className="text-2xl font-black text-white">LAST SPARK</h2>
             <p className="text-xs text-slate-300">
-              Built with Three.js, React Three Fiber, Rapier 3D Physics, and Web Audio synthesis
-              for PlayGrid Arcade.
+              Built with Three.js, React Three Fiber, Rapier Physics, and Web Audio synthesis
+ for PlayGrid Arcade.
             </p>
             <p className="text-xs text-cyan-300">
               5 Worlds • 10 Handcrafted Levels • 6 Puzzle Mechanics • 10 Story Collectibles
@@ -755,7 +755,7 @@ export function LastSparkGame() {
             <Suspense
               fallback={
                 <div className="flex h-full w-full items-center justify-center bg-[#080D1A] text-sm text-cyan-300">
-                  Initializing Rapier 3D & Station Sector...
+                  Initializing Physics & Station Sector...
                 </div>
               }
             >

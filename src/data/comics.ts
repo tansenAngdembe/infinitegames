@@ -125,7 +125,7 @@ export const GAME_COMICS: readonly GameComicSeries[] = [
   },
   {
     slug: "shadow-puzzle",
-    title: "SHADOW PUZZLE 3D",
+    title: "SHADOW PUZZLE",
     subtitle: "The Lantern Keeper's Attic",
     issueLabel: "Issue #1 · Planned",
     status: "coming-soon",

@@ -230,7 +230,7 @@ export function RobloxHomeView() {
       {/* ======================= FEATURED 3D EXPERIENCES ======================= */}
       <CarouselRow
         title="Featured Experiences"
-        subtitle="Flagship 3D worlds and tactile browser adventures"
+        subtitle="Flagship worlds and tactile browser adventures"
         seeAllHref="/games"
       >
         {featuredGames.map((game) => (
@@ -342,11 +342,11 @@ export function RobloxHomeView() {
             </p>
           </div>
           <div>
-            <h3 className="font-extrabold text-white">Curated 3D, Multiplayer &amp; Classics</h3>
+            <h3 className="font-extrabold text-white">Curated Multiplayer &amp; Classics</h3>
             <p className="mt-1.5">
-              Switch seamlessly between 3D adventures like Echo Heist, Bagh-Chal 3D,
-              Bounce Duel, Crease, and Last Spark, or timeless brain classics like
-              Sudoku, 2048, Snake, and Word Guess.
+              Switch seamlessly between adventures like Echo Heist, Bagh-Chal,
+ Bounce Duel, Crease, and Last Spark, or timeless brain classics like
+ Sudoku, 2048, Snake, and Word Guess.
             </p>
           </div>
         </div>

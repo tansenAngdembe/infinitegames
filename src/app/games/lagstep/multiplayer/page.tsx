@@ -15,14 +15,14 @@ export const metadata: Metadata = (() => {
   const siteUrl = getSiteUrl();
   const canonical = `${siteUrl}/games/lagstep/multiplayer`;
   return {
-    title: "Lagstep Multiplayer Online — 2–4 Player Race & Co-op 3D Vaults",
+    title: "Lagstep Multiplayer Online — 2–4 Player Race & Co-op Vaults",
     description:
-      "Play Lagstep online with 2–4 players in Race and Co-op modes across huge 42×42–48×48 3D vaults. Pick from 5 unique characters with real-time server locking, no login required.",
+      "Play Lagstep online with 2–4 players in Race and Co-op modes across huge 42×42–48×48 vaults. Pick from 5 unique characters with real-time server locking, no login required.",
     alternates: { canonical },
     openGraph: {
-      title: "Lagstep Multiplayer — 2–4 Player Online 3D Puzzle",
+      title: "Lagstep Multiplayer — 2–4 Player Online Puzzle",
       description:
-        "Steer your cyan Orb while your Runner follows 2 seconds later. Race rivals or team up in Co-op across giant 3D obstacle vaults.",
+        "Steer your cyan Orb while your Runner follows 2 seconds later. Race rivals or team up in Co-op across giant obstacle vaults.",
       url: canonical,
       siteName: SITE_NAME,
       type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = (() => {
     twitter: {
       card: "summary_large_image",
       title: "Lagstep Multiplayer Online",
-      description: "2–4 player online Race & Co-op 3D puzzle vaults — no account required.",
+      description: "2–4 player online Race & Co-op puzzle vaults — no account required.",
     },
   };
 })();
@@ -47,9 +47,9 @@ export default function LagstepMultiplayerPage() {
     "@type": "VideoGame",
     name: "Lagstep Multiplayer",
     description:
-      "2–4 player real-time online 3D isometric puzzle game with Race and Co-op modes, 5 unique characters, and huge deterministic obstacle vaults.",
+      "2–4 player real-time online isometric puzzle game with Race and Co-op modes, 5 unique characters, and huge deterministic obstacle vaults.",
     url: `${siteUrl}/games/lagstep/multiplayer`,
-    genre: ["Puzzle", "Multiplayer", "3D", "Co-op", "Race"],
+    genre: ["Puzzle", "Multiplayer", "Co-op", "Race"],
     gamePlatform: "Web browser",
     playMode: ["MultiPlayer", "CoOp"],
     numberOfPlayers: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4 },
@@ -101,7 +101,7 @@ export default function LagstepMultiplayerPage() {
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
               Create a room, invite friends with a 6-character code, or Quick Match into Last Runner
-              Standing. 3 lives each, orb-triggered Trap Pads, and 5 unique 3D characters!
+ Standing. 3 lives each, orb-triggered Trap Pads, and 5 unique characters!
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
               <Link
@@ -139,14 +139,14 @@ export default function LagstepMultiplayerPage() {
                 5 Playable Unique Characters
               </h2>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Each runner features a unique 3D outfit, accent orb tint, dotted trail, and server-locked room uniqueness.
+                Each runner features a unique outfit, accent orb tint, dotted trail, and server-locked room uniqueness.
               </p>
             </div>
             <Link
               href="/games/lagstep/characters"
               className="text-xs font-semibold text-cyan-400 hover:underline"
             >
-              Inspect in 3D Studio →
+              Inspect Studio →
             </Link>
           </div>
           <Characters3DShowcase />

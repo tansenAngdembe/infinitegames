@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Echo Heist — 3D Solo Stealth Heist Game on PlayGrid";
+export const alt = "Echo Heist — Solo Stealth Heist Game on PlayGrid";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -45,7 +45,7 @@ export default function EchoHeistOpenGraphImage() {
               letterSpacing: "0.14em",
             }}
           >
-            3D NEO-NOIR STEALTH HEIST
+            NEO-NOIR STEALTH HEIST
           </div>
           <div
             style={{

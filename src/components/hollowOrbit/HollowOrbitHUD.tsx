@@ -427,7 +427,7 @@ export function HollowOrbitHUD({
                 className="flex items-center justify-between rounded-xl border border-cyan-400/45 bg-cyan-500/15 p-3.5 text-left text-cyan-100 hover:bg-cyan-500/25"
               >
                 <div>
-                  <div className="text-sm font-black text-cyan-300">3D World Map</div>
+                  <div className="text-sm font-black text-cyan-300">World Map</div>
                   <div className="text-[11px] text-cyan-100/80">
                     8 themed hollow planets · 40 levels
                   </div>

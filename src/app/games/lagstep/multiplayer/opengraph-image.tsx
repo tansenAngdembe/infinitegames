@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Join Lagstep Online Multiplayer — 2–4 Player 3D Puzzle";
+export const alt = "Join Lagstep Online Multiplayer — 2–4 Player Puzzle";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default function LagstepMultiplayerOgImage() {
           </div>
           <div style={{ fontSize: 28, color: "#CBD5E1", maxWidth: 880 }}>
             Your runner follows your orb 2.0 seconds later. Pick a unique character and race
-            or team up across giant 3D obstacle vaults.
+ or team up across giant obstacle vaults.
           </div>
         </div>
 

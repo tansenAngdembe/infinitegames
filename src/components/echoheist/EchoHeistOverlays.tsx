@@ -785,7 +785,7 @@ export function EchoHeistOverlays({
           >
             <div className="text-center">
               <span className="inline-block rounded-full border border-cyan-400/40 bg-cyan-950/70 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">
-                Solo 3D Stealth Arcade
+                Solo Stealth Arcade
               </span>
               <h2 className="mt-2 text-3xl font-black tracking-tight text-white">
                 {t("game.title")}
@@ -1003,7 +1003,7 @@ export function EchoHeistOverlays({
                       : ""}
                   </span>
                   <select
-                    aria-label="3D graphics quality"
+                    aria-label="Graphics quality"
                     value={settings.quality}
                     onChange={(e) =>
                       updateSettings({

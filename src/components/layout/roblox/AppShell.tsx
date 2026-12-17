@@ -524,8 +524,8 @@ function RobloxFooterContent() {
                 <span className="text-base font-black">PlayGrid</span>
               </Link>
               <p className="mt-2.5 text-sm leading-relaxed text-[#9AA8BE]">
-                Free 3D, multiplayer, puzzle, and classic browser experiences. Zero
-                downloads or registration — progress saves locally on your device.
+                Free multiplayer, puzzle, and classic browser experiences. Zero
+ downloads or registration — progress saves locally on your device.
               </p>
             </div>
 

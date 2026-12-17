@@ -24,9 +24,9 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "bagh-chal-multiplayer",
     title: "Bagh-Chal Online (Tigers & Goats)",
-    subtitle: "2p Traditional Nepali 3D Strategy Board Game",
+    subtitle: "2p Traditional Nepali Strategy Board Game",
     description:
-      "Play Nepal's iconic asymmetric strategy clash live online! Command 4 prowling 3D Tigers to capture 5 Goats, or unite 20 Himalayan Goats to surround and trap every Tiger.",
+      "Play Nepal's iconic asymmetric strategy clash live online! Command 4 prowling Tigers to capture 5 Goats, or unite 20 Himalayan Goats to surround and trap every Tiger.",
     href: "/games/bagh-chal/multiplayer",
     thumbnailSlug: "bagh-chal",
     playersLabel: "2 Players Online",
@@ -41,7 +41,7 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "bounce-duel-multiplayer",
     title: "Bounce Duel Online",
-    subtitle: "2–4p Free-For-All 3D Neon Ball Arena",
+    subtitle: "2–4p Free-For-All Neon Ball Arena",
     description:
       "Battle 2 to 4 players online inside a glowing neon ring! Pick a unique expressive ball character, grab 11 wild weapons & shields, and be the last ball standing.",
     href: "/games/bounce-duel/multiplayer",
@@ -75,9 +75,9 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "halfsight-multiplayer",
     title: "Halfsight Online (Co-op & Versus)",
-    subtitle: "3D Dual-Perspective Survival Maze",
+    subtitle: "Dual-Perspective Survival Maze",
     description:
-      "Architect sees walls, Oracle sees traps. Play 2–4p Co-op with a live physics rope & 3D ping wheel, or 2–6p Versus Misdirection where the Omniscient Guide can lie!",
+      "Architect sees walls, Oracle sees traps. Play 2–4p Co-op with a live physics rope & ping wheel, or 2–6p Versus Misdirection where the Omniscient Guide can lie!",
     href: "/games/halfsight",
     thumbnailSlug: "halfsight",
     playersLabel: "2–6 Players Online",
@@ -92,9 +92,9 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "flappy-multiplayer",
     title: "Sky Hopper Multiplayer",
-    subtitle: "3D Online Bird Race",
+    subtitle: "Online Bird Race",
     description:
-      "Race up to 4 real players in real time across 8 random 3D country worlds. Pick from 10 unique 3D birds, choose from 5 levels, toggle Fire Flame Mode, and battle with 3 lives.",
+      "Race up to 4 real players in real time across 8 random country worlds. Pick from 10 unique birds, choose from 5 levels, toggle Fire Flame Mode, and battle with 3 lives.",
     href: "/games/flappy-multiplayer",
     thumbnailSlug: "flappy-game",
     playersLabel: "2–4 Players Online",
@@ -103,13 +103,13 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
     highlights: [
       "Private 6-char room codes & invite links",
       "Random online matchmaking queue",
-      "10 unique 3D birds · 5 levels · Fire Flame Mode",
+      "10 unique birds · 5 levels · Fire Flame Mode",
     ],
   },
   {
     id: "rps-multiplayer",
     title: "Rock Paper Scissors Live",
-    subtitle: "3D Real-Time Hand Duel",
+    subtitle: "Real-Time Hand Duel",
     description:
       "Challenge a friend with a 6-character room code or find an online opponent automatically. Hidden simultaneous reveals, Best of 3 & Best of 5, and instant rematches.",
     href: "/games/rock-paper-scissors-multiplayer",
@@ -120,7 +120,7 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
     highlights: [
       "Private room codes & shareable invite links",
       "Real FIFO random matchmaking queue",
-      "Hidden choices until simultaneous 3D reveal",
+      "Hidden choices until simultaneous reveal",
     ],
   },
   {
@@ -143,9 +143,9 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "snake-multiplayer",
     title: "Snake Arena Online",
-    subtitle: "Competitive 3D Serpent Battle",
+    subtitle: "Competitive Serpent Battle",
     description:
-      "Planned real-time arena where up to 4 snakes race for golden apples and outmaneuver rivals on a shared 3D board.",
+      "Planned real-time arena where up to 4 snakes race for golden apples and outmaneuver rivals on a shared board.",
     href: "/games/snake",
     thumbnailSlug: "snake",
     playersLabel: "2–4 Players",
@@ -158,9 +158,9 @@ export const MULTIPLAYER_GAMES: readonly MultiplayerGameEntry[] = [
   {
     id: "memory-multiplayer",
     title: "Memory Match Versus",
-    subtitle: "Turn-Based 3D Card Race",
+    subtitle: "Turn-Based Card Race",
     description:
-      "Planned turn-based multiplayer card matching where players take turns flipping 3D cards to claim the most pairs.",
+      "Planned turn-based multiplayer card matching where players take turns flipping cards to claim the most pairs.",
     href: "/games/memory-match",
     thumbnailSlug: "memory-match",
     playersLabel: "2–4 Players",

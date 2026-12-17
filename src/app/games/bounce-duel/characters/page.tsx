@@ -5,9 +5,9 @@ import { BALL_CHARACTERS } from "@/lib/bounceduel/characters";
 import { buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Bounce Duel Characters – All 6 Expressive 3D Balls",
+  title: "Bounce Duel Characters – All 6 Expressive Balls",
   description:
-    "Meet all 6 playable 3D balls in Bounce Duel: Red, Blue, Green, Yellow, Purple, and Orange—each with dynamic facial expressions, 3D accessories, and unique online locking.",
+    "Meet all 6 playable balls in Bounce Duel: Red, Blue, Green, Yellow, Purple, and Orange—each with dynamic facial expressions, accessories, and unique online locking.",
   alternates: { canonical: `${getSiteUrl()}/games/bounce-duel/characters` },
 };
 
@@ -43,7 +43,7 @@ export default function BounceDuelCharactersPage() {
               All 6 Bounce Duel Ball Characters
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-              Every ball features glossy 3D shading, a signature accessory, color-blind shape icon, and reactive cartoon expressions during hits, dodges, and KOs.
+              Every ball features glossy shading, a signature accessory, color-blind shape icon, and reactive cartoon expressions during hits, dodges, and KOs.
             </p>
           </div>
           <Link

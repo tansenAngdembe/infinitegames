@@ -463,7 +463,7 @@ export function RockPaperScissorsGame() {
         <ThreeStage
           setup={setupScene}
           fov={38}
-          ariaLabel="3D Rock Paper Scissors animated hands arena"
+          ariaLabel="Rock Paper Scissors animated hands arena"
           className="aspect-[16/9] w-full"
         >
           {/* Subtle Player / CPU labels */}

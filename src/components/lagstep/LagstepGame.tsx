@@ -321,7 +321,7 @@ export function LagstepGame() {
         <Suspense
           fallback={
             <div className="flex h-full w-full items-center justify-center bg-[#0B0F1A] text-sm text-cyan-300">
-              Initializing 3D Vault...
+              Initializing Vault...
             </div>
           }
         >

@@ -7,7 +7,7 @@ import { buildBreadcrumbJsonLd, getSiteUrl, SITE_NAME } from "@/lib/seo";
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Lagstep Arenas — Last Runner Standing Isometric 3D Rooms",
+  title: "Lagstep Arenas — Last Runner Standing Isometric Rooms",
   description:
     "Explore Lagstep's Last Runner Standing multiplayer arenas: Neon Vault, Twin Blades, Trap Core, and Seeded Random Arenas built in the signature neo-noir isometric style.",
   alternates: { canonical: `${siteUrl}/games/lagstep/arenas` },

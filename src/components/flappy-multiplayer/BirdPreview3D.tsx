@@ -124,7 +124,7 @@ export function BirdPreview3D({ birdId, className = "" }: BirdPreview3DProps) {
     <ThreeStage
       setup={setupScene}
       fov={36}
-      ariaLabel={`Interactive 3D preview of ${spec.name}`}
+      ariaLabel={`Interactive preview of ${spec.name}`}
       fallback={
         <div className="flex flex-col items-center justify-center gap-2">
           <BirdBadgeSvg birdId={birdId} className="h-24 w-24" />

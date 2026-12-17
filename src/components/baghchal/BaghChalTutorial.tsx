@@ -121,7 +121,7 @@ const LESSONS: LessonConfig[] = [
       "Tiger Strategy: Move off the corners early toward C3 and the inner diamond so Goats cannot easily wall off corners.",
       "Forks: Position a Tiger where it threatens two separate single Goats simultaneously!",
     ],
-    taskPrompt: "You're ready! Click 'Finish Tutorial' below to enter the 3D courtyard.",
+    taskPrompt: "You're ready! Click'Finish Tutorial'below to enter the courtyard.",
   },
 ];
 

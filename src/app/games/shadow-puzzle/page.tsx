@@ -36,7 +36,7 @@ function buildShadowPuzzleJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Puzzle", "Platformer", "3D"],
+    genre: ["Puzzle", "Platformer"],
     gamePlatform: "Web browser",
     playMode: "SinglePlayer",
     applicationCategory: "Game",
@@ -134,7 +134,7 @@ export default function ShadowPuzzlePage() {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                3D Puzzle Platformer
+                Puzzle Platformer
               </span>
               <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function ShadowPuzzlePage() {
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {game.title} — Rotate 3D Objects, Walk on Their Shadows
+              {game.title} — Rotate Objects, Walk on Their Shadows
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               {game.tagline} Guide your glowing character across real-time cast
@@ -163,7 +163,7 @@ export default function ShadowPuzzlePage() {
         />
 
         <section
-          aria-label="Shadow Puzzle 3D playable game stage"
+          aria-label="Shadow Puzzle playable game stage"
           className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2.5 sm:p-4"
         >
           <ShadowPuzzleLauncher />
@@ -186,7 +186,7 @@ export default function ShadowPuzzlePage() {
                   id="sp-how-heading"
                   className="text-lg font-semibold text-[var(--text-primary)]"
                 >
-                  How to Play Shadow Puzzle 3D
+                  How to Play Shadow Puzzle
                 </h2>
               </div>
               <ol className="list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">

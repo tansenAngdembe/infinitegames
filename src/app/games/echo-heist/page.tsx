@@ -144,7 +144,7 @@ export default function EchoHeistPage() {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                3D Stealth · {game.category}
+                Stealth · {game.category}
               </span>
               <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,7 +156,7 @@ export default function EchoHeistPage() {
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {game.title} — Play Free 3D Stealth Heist Online
+              {game.title} — Play Free Stealth Heist Online
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               {game.tagline} Collect all amber vault loot, unlock the emerald
@@ -175,7 +175,7 @@ export default function EchoHeistPage() {
 
         {/* Reserved-Aspect-Ratio 3D Game Stage (Poster until Play -> zero CLS, fast LCP) */}
         <section
-          aria-label="Echo Heist playable 3D game area"
+          aria-label="Echo Heist playable game area"
           className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2.5 sm:p-4"
         >
           <EchoHeistLauncher />

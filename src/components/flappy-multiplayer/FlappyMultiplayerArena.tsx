@@ -631,7 +631,7 @@ export function FlappyMultiplayerArena({
           <ThreeStage
             setup={setupScene}
             fov={42}
-            ariaLabel={`4-Player 3D Flappy Multiplayer Arena — ${envSpec.country} ${envSpec.title}`}
+            ariaLabel={`4-Player Flappy Multiplayer Arena — ${envSpec.country} ${envSpec.title}`}
             fallback={
               <FallbackCanvas2D
                 stateRef={gameStateRef}

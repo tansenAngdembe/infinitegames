@@ -612,7 +612,7 @@ export function Game2048() {
       <ThreeStage
         setup={setupScene}
         fov={39}
-        ariaLabel="3D 2048 number cubes game board"
+        ariaLabel="2048 number cubes game board"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         className="aspect-square w-full rounded-[12px] border border-[var(--border-strong)] bg-[#F4EFE8] shadow-sm"
@@ -677,8 +677,8 @@ export function Game2048() {
       </ThreeStage>
 
       <p className="mt-3 text-center text-xs text-[var(--text-muted)]">
-        Use Arrow keys, WASD, or swipe across the 3D board to slide and merge
-        cubes.
+        Use Arrow keys, WASD, or swipe across the board to slide and merge
+ cubes.
       </p>
     </div>
   );

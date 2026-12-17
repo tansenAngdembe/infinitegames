@@ -118,7 +118,7 @@ export const EN_STRINGS = {
   // Settings
   "settings.sound": "Sound Effects & Ambience",
   "settings.volume": "Volume",
-  "settings.quality": "3D Quality",
+  "settings.quality": "Graphics Quality",
   "settings.colorBlind": "Color-Blind Symbols (Distinct Echo Shapes)",
   "settings.reducedMotion": "Reduced Motion (Disable Shake & Heavy Swoops)",
   "settings.captions": "Visual Audio Captions",

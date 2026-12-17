@@ -13,7 +13,7 @@ const ShadowPuzzleGame = dynamic(() => import("./ShadowPuzzleGame"), {
         Lighting the Magical Lantern...
       </p>
       <p className="text-xs text-purple-300/80">
-        Loading 3D shadow engine · 20 handcrafted levels
+        Loading shadow engine · 20 handcrafted levels
       </p>
     </div>
   ),
@@ -80,17 +80,17 @@ export function ShadowPuzzleLauncher() {
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 py-6 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-[#1B0E2E]/85 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
           <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-          3D Shadow Platformer · 30 Levels · Movable Lantern &amp; Hazards
+          Shadow Platformer · 30 Levels · Movable Lantern &amp; Hazards
         </span>
 
         <h2 className="mt-3 text-3xl font-black tracking-tight text-white drop-shadow-sm sm:text-4xl">
-          SHADOW PUZZLE 3D
+          SHADOW PUZZLE
         </h2>
 
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-purple-100">
-          Rotate floating 3D objects in the lantern&apos;s glow to cast walkable
-          shadows on the wall—and guide your glowing companion to the exit door
-          before the flame fades.
+          Rotate floating objects in the lantern&apos;s glow to cast walkable
+ shadows on the wall—and guide your glowing companion to the exit door
+ before the flame fades.
         </p>
 
         <button
@@ -100,11 +100,11 @@ export function ShadowPuzzleLauncher() {
           className="mt-5 inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 px-7 text-sm font-extrabold text-slate-950 shadow-[0_0_28px_rgba(251,191,36,0.45)] transition-transform hover:scale-[1.02] hover:from-amber-300 hover:to-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
         >
           <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-          <span>Play Shadow Puzzle 3D</span>
+          <span>Play Shadow Puzzle</span>
         </button>
 
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-purple-200/85">
-          Real-time 3D shadows · Mouse &amp; Touch Drag · LocalStorage Progress
+          Real-time shadows · Mouse &amp; Touch Drag · LocalStorage Progress
         </p>
       </div>
     </div>

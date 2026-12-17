@@ -38,7 +38,7 @@ function buildCreaseJsonLd() {
     name: game.title,
     description: game.seoDescription,
     url: pageUrl,
-    genre: ["Puzzle", "Platformer", "3D", "Origami"],
+    genre: ["Puzzle", "Platformer", "Origami"],
     gamePlatform: "Web browser",
     playMode: "SinglePlayer",
     applicationCategory: "Game",
@@ -121,7 +121,7 @@ export default function CreasePage() {
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {game.title} — 3D Paper Folding Puzzle Game
+              {game.title} — Paper Folding Puzzle Game
             </h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
               {game.tagline} Master 48 handcrafted levels across 8 paper worlds, play Daily Crease,
@@ -154,7 +154,7 @@ export default function CreasePage() {
         </header>
 
         {/* Playable 3D Arena (lazy-loaded behind static poster for fast LCP) */}
-        <section aria-label="Crease playable 3D paper folding game" className="mb-8">
+        <section aria-label="Crease playable paper folding game" className="mb-8">
           <CreaseLauncher />
         </section>
 
@@ -269,7 +269,7 @@ export default function CreasePage() {
         {related.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-extrabold text-[var(--text-primary)]">
-              More 3D Puzzle &amp; Arcade Games
+              More Puzzle &amp; Arcade Games
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((rel) => (

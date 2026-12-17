@@ -521,11 +521,11 @@ export const GAMES: GameMeta[] = [
     title: "Sky Hopper",
     shortTitle: "Sky Hopper",
     tagline:
-      "Soar across 8 3D country worlds with 10 birds, 5 levels, Fire Mode & 4P multiplayer.",
+      "Soar across 8 country worlds with 10 birds, 5 levels, Fire Mode & 4P multiplayer.",
     shortDescription:
-      "3D one-tap arcade flyer featuring 10 sculpted birds, 5 difficulty levels, 8 random country worlds, Fire Flame Mode, 3 lives, and live 4-player multiplayer.",
+      "One-tap arcade flyer featuring 10 sculpted birds, 5 difficulty levels, 8 random country worlds, Fire Flame Mode, 3 lives, and live 4-player multiplayer.",
     category: "Casual Games",
-    tags: ["arcade", "one-tap", "endless", "timing", "multiplayer", "3d"],
+    tags: ["arcade", "one-tap", "endless", "timing", "multiplayer"],
     popular: true,
     featured: true,
     difficulty: "Variable",
@@ -576,33 +576,33 @@ export const ECHO_HEIST_GAME: GameMeta = {
   title: "Echo Heist",
   shortTitle: "Echo Heist",
   tagline:
-    "3D neo-noir stealth heist where your own past runs become the patrolling guards.",
+    "Neo-noir stealth heist where your own past runs become the patrolling guards.",
   shortDescription:
-    "Steal glowing amber gems and reach the exit in a 3D stealth vault—then outsmart neon ghost Echoes replaying your exact previous runs.",
+    "Steal glowing amber gems and reach the exit in a stealth vault—then outsmart neon ghost Echoes replaying your exact previous runs.",
   category: "Arcade",
-  tags: ["stealth", "3d", "heist", "arcade", "daily", "strategy", "solo"],
+  tags: ["stealth", "heist", "arcade", "daily", "strategy", "solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
   estimatedTime: "3–8 min",
   scoreLabel: "Best Score",
   accentColor: "#06B6D4",
-  seoTitle: "Play Echo Heist Online Free – 3D Solo Stealth Heist Game",
+  seoTitle: "Play Echo Heist Online Free – Solo Stealth Heist Game",
   seoDescription:
     "Play Echo Heist free in your browser with no download or account. Steal vault loot and outsmart up to 6 neon ghost Echoes replaying your exact previous runs across Endless, Daily Vault, and Practice modes.",
   keywords: [
     "echo heist game",
     "play echo heist online",
-    "free 3d stealth browser game",
+    "free stealth browser game",
     "time loop stealth game online",
-    "free solo 3d web game",
+    "free solo web game",
   ],
   overview: [
-    "Echo Heist is a stylized low-poly neo-noir 3D stealth-heist game built to run smoothly in any modern browser. In each round, you infiltrate a procedural dark-navy vault, collect every glowing amber gem, and slip through the emerald exit portal.",
+    "Echo Heist is a stylized low-poly neo-noir stealth-heist game built to run smoothly in any modern browser. In each round, you infiltrate a procedural dark-navy vault, collect every glowing amber gem, and slip through the emerald exit portal.",
     "The twist arrives immediately in Round 2: your exact Round 1 run—every turn, pause, and crouch—is replayed deterministically as a neon holographic ghost guard ('Echo') sweeping the corridors with a wall-clipped vision cone. Every round you survive spawns another Echo (up to 6 active), forcing you to outsmart your former selves using cover walls, timing, and single-round vault gadgets.",
   ],
   howToPlay: [
-    "Press Play Echo Heist to launch the 3D vault (first-time players automatically start in a skippable 5-step interactive tutorial).",
+    "Press Play Echo Heist to launch the vault (first-time players automatically start in a skippable 5-step interactive tutorial).",
     "Move with WASD, Arrow keys, a connected Gamepad, or the mobile touch joystick to collect all glowing amber loot gems.",
     "Once every gem is collected, the exit portal turns bright emerald green—reach it to clear the round and lock in your run as a new patrolling Echo.",
     "Stay out of every Echo's vision cone (cover walls block line of sight) and avoid touching Echoes. Pick up Smoke Bombs, Holo Decoys, or Phase Step gadgets to break through tight patrols.",
@@ -647,7 +647,7 @@ export const ECHO_HEIST_GAME: GameMeta = {
     {
       question: "Is Echo Heist accessible for color-blind or reduced-motion players?",
       answer:
-        "Yes. Settings include Color-Blind Symbols (distinct 3D geometric crests above each Echo), Reduced Motion (disables screen shake and heavy camera swoops), Visual Audio Captions, HUD scaling, and a fixed full-map camera toggle.",
+        "Yes. Settings include Color-Blind Symbols (distinct geometric crests above each Echo), Reduced Motion (disables screen shake and heavy camera swoops), Visual Audio Captions, HUD scaling, and a fixed full-map camera toggle.",
     },
   ],
   relatedSlugs: ["snake", "flappy-game", "brick-breaker", "2048"],
@@ -655,14 +655,14 @@ export const ECHO_HEIST_GAME: GameMeta = {
 
 export const SHADOW_PUZZLE_GAME: GameMeta = {
   slug: "shadow-puzzle",
-  title: "Shadow Puzzle 3D",
-  shortTitle: "Shadow Puzzle 3D",
+  title: "Shadow Puzzle",
+  shortTitle: "Shadow Puzzle",
   tagline:
-    "Rotate floating 3D objects to sculpt walkable shadow platforms on the wall.",
+    "Rotate floating objects to sculpt walkable shadow platforms on the wall.",
   shortDescription:
-    "Magical 3D shadow-platformer with 30 handcrafted levels. Rotate floating relics, move the glowing lantern, and dodge falling hazards across real-time cast shadows.",
+    "Magical shadow-platformer with 30 handcrafted levels. Rotate floating relics, move the glowing lantern, and dodge falling hazards across real-time cast shadows.",
   category: "Puzzle",
-  tags: ["3d", "puzzle", "platformer", "shadows", "magic", "solo"],
+  tags: ["puzzle", "platformer", "shadows", "magic", "solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -670,28 +670,28 @@ export const SHADOW_PUZZLE_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#9333EA",
-  seoTitle: "Play Shadow Puzzle 3D Online Free – 3D Shadow Platformer Game",
+  seoTitle: "Play Shadow Puzzle Online Free – Shadow Platformer Game",
   seoDescription:
-    "Play Shadow Puzzle 3D free in your browser. Rotate floating 3D furniture and magical relics to cast walkable shadows on the wall across 20 levels and 5 enchanted realms.",
+    "Play Shadow Puzzle free in your browser. Rotate floating furniture and magical relics to cast walkable shadows on the wall across 20 levels and 5 enchanted realms.",
   keywords: [
-    "shadow puzzle 3d",
+    "shadow puzzle",
     "play shadow puzzle online",
-    "3d shadow platformer browser game",
-    "free 3d puzzle game",
+    "Shadow platformer browser game",
+    "free puzzle game",
     "light and shadow puzzle game",
   ],
   overview: [
-    "Shadow Puzzle 3D is a magical 3D puzzle-platformer built directly for the browser. Floating 3D heirlooms—wooden chairs, ceramic teapots, carved stone columns, enchanted logs, knight's blades, and arcane tomes—hover in front of a lantern-lit wall, casting real-time shadows.",
-    "Drag any floating object to rotate it in 3D space. As its shadow shifts across the wall, an analytical ray-projected collision engine rebuilds the walkable shadow silhouette in sync. Walk and jump your glowing companion across the shadows to reach the golden exit door before your lantern fades.",
+    "Shadow Puzzle is a magical puzzle-platformer built directly for the browser. Floating heirlooms—wooden chairs, ceramic teapots, carved stone columns, enchanted logs, knight's blades, and arcane tomes—hover in front of a lantern-lit wall, casting real-time shadows.",
+    "Drag any floating object to rotate it smoothly. As its shadow shifts across the wall, an analytical ray-projected collision engine rebuilds the walkable shadow silhouette in sync. Walk and jump your glowing companion across the shadows to reach the golden exit door before your lantern fades.",
   ],
   howToPlay: [
-    "Click or touch and drag any floating 3D object to rotate it smoothly (or press Q and E to rotate the selected object in 15° steps).",
+    "Click or touch and drag any floating object to rotate it smoothly (or press Q and E to rotate the selected object in 15° steps).",
     "Watch how the lantern casts the object's shadow onto the wall behind it—connected shadows form solid platforms your glowing character can stand on.",
     "Use A/D or Arrow keys (or the mobile on-screen arrows) to walk, and Space or W/Up to jump across gaps toward the golden Exit Door.",
     "Complete each puzzle with fewer moves and more lantern energy remaining to earn 3 Stars and unlock all 20 levels across 5 realms.",
   ],
   controls: [
-    { input: "Click / Touch & Drag Object", action: "Rotate floating 3D object to sculpt its shadow" },
+    { input: "Click / Touch & Drag Object", action: "Rotate floating object to sculpt its shadow" },
     { input: "Q / E Keys", action: "Rotate selected object left or right by 15°" },
     { input: "A / D or Left / Right", action: "Walk your glowing character along shadow platforms" },
     { input: "Space / W / Up Arrow", action: "Jump across shadow gaps" },
@@ -705,14 +705,14 @@ export const SHADOW_PUZZLE_GAME: GameMeta = {
   ],
   faq: [
     {
-      question: "How do the shadow platforms work in Shadow Puzzle 3D?",
+      question: "How do the shadow platforms work in Shadow Puzzle?",
       answer:
-        "Every floating 3D object is driven by the exact same 3D transform matrix for both Three.js real-time SpotLight shadow maps and an analytical light-to-wall ray projection grid. When you rotate an object, both its visible shadow and its walkable collision update together.",
+        "Every floating object is driven by the exact same transform matrix for both Three.js real-time SpotLight shadow maps and an analytical light-to-wall ray projection grid. When you rotate an object, both its visible shadow and its walkable collision update together.",
     },
     {
       question: "How many levels and realms are included?",
       answer:
-        "Shadow Puzzle 3D ships with 20 verified, solvable levels across 5 themed realms: Magical Attic, Ancient Temple, Enchanted Forest, Ancient Castle, and Magical Library.",
+        "Shadow Puzzle ships with 20 verified, solvable levels across 5 themed realms: Magical Attic, Ancient Temple, Enchanted Forest, Ancient Castle, and Magical Library.",
     },
     {
       question: "Is my level progress and star rating saved?",
@@ -729,9 +729,9 @@ export const HALFSIGHT_GAME: GameMeta = {
   shortTitle: "Halfsight",
   tagline: "One world, two perspectives — Architect sees walls, Oracle sees traps.",
   shortDescription:
-    "3D dual-lens puzzle-survival game. Swap lenses in Solo Flicker, tether together in 2–4p Co-op, or deceive runners in Versus Misdirection.",
+    "Dual-lens puzzle-survival game. Swap lenses in Solo Flicker, tether together in 2–4p Co-op, or deceive runners in Versus Misdirection.",
   category: "Puzzle",
-  tags: ["3D", "Multiplayer", "Co-op", "Maze", "Survival", "Daily"],
+  tags: ["Multiplayer", "Co-op", "Maze", "Survival", "Daily"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -739,19 +739,19 @@ export const HALFSIGHT_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#38BDF8",
-  seoTitle: "Play Halfsight Free Online — 3D Dual-Perspective Co-op & Solo Game",
+  seoTitle: "Play Halfsight Free Online — Dual-Perspective Co-op & Solo Game",
   seoDescription:
-    "Play Halfsight free in your browser: a 3D puzzle-survival maze where Architect sees walls and Oracle sees traps. Includes 12-level campaign, Daily UTC maze, 2–4p Rope Co-op, and 2–6p Versus Misdirection.",
+    "Play Halfsight free in your browser: a puzzle-survival maze where Architect sees walls and Oracle sees traps. Includes 12-level campaign, Daily UTC maze, 2–4p Rope Co-op, and 2–6p Versus Misdirection.",
   keywords: [
     "halfsight game",
-    "3d coop puzzle game browser",
+    "Coop puzzle game browser",
     "dual perspective maze game",
-    "free online 3d puzzle survival",
+    "free online puzzle survival",
   ],
   overview: [
-    "Halfsight drops you into a 3D labyrinth where both walls and deadly traps exist simultaneously, yet no single lens reveals both. The Architect lens exposes blue architectural walls while floors appear completely safe; the Oracle lens reveals crimson spikes, sweeping lasers, rail sweepers, collapsing tiles, and pits while walls fade into mist.",
+    "Halfsight drops you into a labyrinth where both walls and deadly traps exist simultaneously, yet no single lens reveals both. The Architect lens exposes blue architectural walls while floors appear completely safe; the Oracle lens reveals crimson spikes, sweeping lasers, rail sweepers, collapsing tiles, and pits while walls fade into mist.",
     "In Solo Flicker, swap lenses with Q or Tab using regenerating Flicker charges—complete the 3-lesson Tutorial, conquer 12 rising Campaign sectors, climb Endless floors, or race today's deterministic UTC Daily Maze.",
-    "Team up online in 2–4 player Co-op with alternating permanent lenses, a 3D ping wheel, shared lives, and a live physics rope tether—or test your nerve in 2–6 player Versus Misdirection where one Omniscient Guide can lie to trap Runners!",
+    "Team up online in 2–4 player Co-op with alternating permanent lenses, a ping wheel, shared lives, and a live physics rope tether—or test your nerve in 2–6 player Versus Misdirection where one Omniscient Guide can lie to trap Runners!",
   ],
   howToPlay: [
     "Move with WASD or Arrow keys, drag with the mouse to rotate the camera, hold Shift to sprint, and press Space to jump.",
@@ -761,10 +761,10 @@ export const HALFSIGHT_GAME: GameMeta = {
   ],
   controls: [
     { input: "WASD / Arrows", action: "Move explorer" },
-    { input: "Mouse Drag", action: "Rotate 3D camera" },
+    { input: "Mouse Drag", action: "Rotate camera" },
     { input: "Q / Tab", action: "Swap Architect ↔ Oracle lens (Solo)" },
     { input: "Shift / Space", action: "Sprint / Jump" },
-    { input: "Hold C", action: "Open 3D Ping Wheel" },
+    { input: "Hold C", action: "Open Ping Wheel" },
     { input: "V", action: "Toggle 3rd-person / 1st-person camera" },
   ],
   tips: [
@@ -798,9 +798,9 @@ export const HOLLOW_ORBIT_GAME: GameMeta = {
   shortTitle: "Hollow Orbit",
   tagline: "Run inside a hollow planet and flip gravity across the central sun.",
   shortDescription:
-    "3D inside-out gravity-flip adventure across 8 themed hollow worlds and 40 levels. Collect seeds, dodge the core sun, and race your own Time Trial ghost.",
+    "Inside-out gravity-flip adventure across 8 themed hollow worlds and 40 levels. Collect seeds, dodge the core sun, and race your own Time Trial ghost.",
   category: "Arcade",
-  tags: ["3D", "Gravity", "Platformer", "Daily", "Endless", "Solo"],
+  tags: ["Gravity", "Platformer", "Daily", "Endless", "Solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -808,19 +808,19 @@ export const HOLLOW_ORBIT_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#22D3EE",
-  seoTitle: "Play Hollow Orbit Free Online — 3D Inside-Out Hollow Planet Game",
+  seoTitle: "Play Hollow Orbit Free Online — Inside-Out Hollow Planet Game",
   seoDescription:
-    "Play Hollow Orbit free in your browser: flip gravity inside a 3D hollow planet across 8 worlds and 40 levels, Daily Orbit, Endless Descent, Time Trial ghosts, and Blender-style Inspect Mode.",
+    "Play Hollow Orbit free in your browser: flip gravity inside a hollow planet across 8 worlds and 40 levels, Daily Orbit, Endless Descent, Time Trial ghosts, and Blender-style Inspect Mode.",
   keywords: [
     "hollow orbit game",
-    "hollow planet 3d browser game",
+    "hollow planet browser game",
     "gravity flip arcade game",
-    "free 3d web game no download",
+    "free web game no download",
   ],
   overview: [
     "Hollow Orbit places you inside a vast hollow planet where the horizon curves dramatically upward overhead, revealing forests, villages, and ruins upside-down around a glowing miniature sun.",
     "Press Space or tap to flip gravity, launching your explorer across the open core toward the opposite shell. Lightly steer mid-air using the live trajectory arc preview to dodge the sun's heat zone, drifting rocks, wind streams, and unsafe landing patches.",
-    "Master 8 unique worlds and 40 solver-verified levels—from Emerald Canopy and Frost Vault to Neon Ring and Core Forge—plus Daily Orbit, Endless Descent, Time Trial ghosts, and a Blender-style 3D Inspect Mode.",
+    "Master 8 unique worlds and 40 solver-verified levels—from Emerald Canopy and Frost Vault to Neon Ring and Core Forge—plus Daily Orbit, Endless Descent, Time Trial ghosts, and a Blender-style Inspect Mode.",
   ],
   howToPlay: [
     "Run along the curved inner surface with A / D or Left / Right arrow keys (or hold left/right buttons on mobile).",
@@ -833,7 +833,7 @@ export const HOLLOW_ORBIT_GAME: GameMeta = {
     { input: "A / D or ← / →", action: "Run on shell & steer mid-air" },
     { input: "R", action: "Instant level retry" },
     { input: "Esc / P", action: "Pause menu" },
-    { input: "I", action: "Toggle 3D Inspect Mode" },
+    { input: "I", action: "Toggle Inspect Mode" },
     { input: "M", action: "Mute / unmute audio" },
   ],
   tips: [
@@ -869,7 +869,7 @@ export const LAGSTEP_GAME: GameMeta = {
   shortDescription:
     "Solo and 2–4 player online competition. Steer an immune cyan Orb while your Runner follows 2 seconds later—survive lasers & blades in Last Runner Standing.",
   category: "Puzzle",
-  tags: ["3D", "Multiplayer", "Co-op", "Isometric", "Timing", "Solo"],
+  tags: ["Multiplayer", "Co-op", "Isometric", "Timing", "Solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -877,17 +877,17 @@ export const LAGSTEP_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#3AD6E8",
-  seoTitle: "Play Lagstep Free Online — 3D Isometric 2-Second Delay Puzzle Game",
+  seoTitle: "Play Lagstep Free Online — Isometric 2-Second Delay Puzzle Game",
   seoDescription:
-    "Play Lagstep free in your browser: steer a glowing cyan Orb across neo-noir vaults while a 3D Runner follows your exact path 2 seconds behind. Dodge lasers, spinning blades, grab keys, and unlock the exit.",
+    "Play Lagstep free in your browser: steer a glowing cyan Orb across neo-noir vaults while a Runner follows your exact path 2 seconds behind. Dodge lasers, spinning blades, grab keys, and unlock the exit.",
   keywords: [
     "lagstep game",
-    "3d isometric puzzle game",
+    "Isometric puzzle game",
     "delay path puzzle browser game",
-    "free 3d web game no download",
+    "free web game no download",
   ],
   overview: [
-    "Lagstep is a stylized low-poly 3D neo-noir puzzle game with a mind-bending timing twist: you directly steer a glowing cyan Orb, and a human Runner follows your exact recorded footsteps precisely 2.0 seconds later.",
+    "Lagstep is a stylized low-poly neo-noir puzzle game with a mind-bending timing twist: you directly steer a glowing cyan Orb, and a human Runner follows your exact recorded footsteps precisely 2.0 seconds later.",
     "Because the Orb is immune to hazards, you can freely cross laser beams and spinning blades—but your Runner is not. Every turn, pause, and dodge you make with the Orb must be timed 2 seconds ahead so the Runner slips through laser cycles and around whirling floor blades unscathed.",
     "Collect the golden key with your Runner to retract the red security gate, then lead your Runner through the glowing green Exit Portal across 8 handcrafted isometric vault rooms.",
   ],
@@ -935,9 +935,9 @@ export const LAST_SPARK_GAME: GameMeta = {
   shortTitle: "Last Spark",
   tagline: "Guide a cute chibi robot through an abandoned space station to reignite the Central Reactor.",
   shortDescription:
-    "3D chibi puzzle-adventure across 5 themed station worlds and 10 handcrafted levels. Solve energy routing, pressure plates, batteries, mirrors, sequences, and power balancing.",
+    "Chibi puzzle-adventure across 5 themed station worlds and 10 handcrafted levels. Solve energy routing, pressure plates, batteries, mirrors, sequences, and power balancing.",
   category: "Puzzle",
-  tags: ["3D", "Adventure", "Robot", "Physics", "Story", "Solo"],
+  tags: ["Adventure", "Robot", "Physics", "Story", "Solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -945,22 +945,22 @@ export const LAST_SPARK_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#38BDF8",
-  seoTitle: "Play Last Spark Free Online — 3D Chibi Robot Space Station Puzzle Adventure",
+  seoTitle: "Play Last Spark Free Online — Chibi Robot Space Station Puzzle Adventure",
   seoDescription:
-    "Play Last Spark free in your browser: control SPARK, a cute chibi maintenance robot with Rapier 3D physics, across 5 worlds, 10 handcrafted levels, and 6 electrical puzzle mechanics.",
+    "Play Last Spark free in your browser: control SPARK, a cute chibi maintenance robot with Rapier physics, across 5 worlds, 10 handcrafted levels, and 6 electrical puzzle mechanics.",
   keywords: [
     "last spark game",
-    "3d robot puzzle adventure browser",
-    "chibi 3d web game",
-    "free online 3d puzzle game",
+    "Robot puzzle adventure browser",
+    "chibi web game",
+    "free online puzzle game",
   ],
   overview: [
-    "Last Spark is a 3D sci-fi puzzle-adventure where you play as SPARK, a tiny chibi maintenance robot who awakens inside an abandoned, powerless space station.",
+    "Last Spark is a sci-fi puzzle-adventure where you play as SPARK, a tiny chibi maintenance robot who awakens inside an abandoned, powerless space station.",
     "Explore 5 distinct worlds—The Awakening, The Maintenance Wing, The Hydroponic Garden, The Research Lab, and The Core—across 10 handcrafted levels. Manage your internal battery with energy cells and charging docks while mastering 6 unique puzzle mechanics: Energy Routing, Heavy Crates & Pressure Plates, Portable Battery Placement, Solar Light Reflection, Sequence Switches, and Power Balancing.",
     "Collect hidden Memory Fragments, Energy Crystals, Robot Badges, and Station Logs to uncover why the crew evacuated—and reignite the Central Reactor in the emotional finale.",
   ],
   howToPlay: [
-    "Move SPARK with WASD or Arrow Keys, drag the mouse (or swipe on mobile) to orbit the 3D camera, press Space to jump, and hold Shift to run.",
+    "Move SPARK with WASD or Arrow Keys, drag the mouse (or swipe on mobile) to orbit the camera, press Space to jump, and hold Shift to run.",
     "Press E (or tap Use on mobile) near electrical junctions, heavy crates, portable batteries, solar mirrors, sequence switches, or power consoles to interact.",
     "Keep an eye on your battery percentage—collect glowing Energy Cells or stand on blue Station Charging Docks to recharge.",
     "Solve each sector's puzzle to turn the Exit Bulkhead green, then walk through to unlock the next level.",
@@ -1003,11 +1003,11 @@ export const CREASE_GAME: GameMeta = {
   title: "Crease",
   shortTitle: "Crease",
   tagline:
-    "Fold a 3D sheet of paper to bridge impossible gaps, hide spikes, and reach the exit flag.",
+    "Fold a sheet of paper to bridge impossible gaps, hide spikes, and reach the exit flag.",
   shortDescription:
-    "3D paper folding puzzle-platformer with 48 levels across 8 paper worlds, Daily Crease, Endless, and Practice modes—free in your browser, no download.",
+    "Paper folding puzzle-platformer with 48 levels across 8 paper worlds, Daily Crease, Endless, and Practice modes—free in your browser, no download.",
   category: "Puzzle",
-  tags: ["3d", "puzzle", "paper-folding", "origami", "daily", "solo"],
+  tags: ["puzzle", "paper-folding", "origami", "daily", "solo"],
   popular: true,
   featured: true,
   difficulty: "Variable",
@@ -1015,25 +1015,25 @@ export const CREASE_GAME: GameMeta = {
   scoreLabel: "Stars",
   scoreUnit: "★",
   accentColor: "#D97706",
-  seoTitle: "Play Crease Online Free – 3D Paper Folding Puzzle Game",
+  seoTitle: "Play Crease Online Free – Paper Folding Puzzle Game",
   seoDescription:
-    "Play Crease free online with no download. Fold a 3D sheet of paper across 48 handcrafted levels in 8 paper worlds, tackle Daily Crease, or climb Endless mode.",
+    "Play Crease free online with no download. Fold a sheet of paper across 48 handcrafted levels in 8 paper worlds, tackle Daily Crease, or climb Endless mode.",
   keywords: [
     "paper folding game",
     "crease puzzle game",
-    "3d paper puzzle browser game",
+    "Paper puzzle browser game",
     "origami puzzle platformer online",
-    "free solo 3d puzzle game no download",
+    "free solo puzzle game no download",
   ],
   overview: [
-    "Crease is a tactile 3D paper-folding puzzle-platformer set on a sunlit wooden desk. Your handheld-console explorer can only walk on connected, visible paper—gaps, pits, and spikes block the path.",
+    "Crease is a tactile paper-folding puzzle-platformer set on a sunlit wooden desk. Your handheld-console explorer can only walk on connected, visible paper—gaps, pits, and spikes block the path.",
     "Fold any vertical or horizontal crease to mirror half the sheet cleanly over the rest. Platforms that were far apart touch to form new bridges, spikes vanish underneath folded layers, and switches or keys line up right beside you. Master 48 solver-verified levels across 8 distinct paper worlds—from Notebook and Origami Garden to Newspaper City, Treasure Map, Blueprint, Wrapping Paper, Comic Book, and Gold Foil.",
     "Play solo across the 48-level Campaign, Daily Crease (a shared date-seeded sheet with spoiler-free result sharing), Endless streak mode, or Practice mode with free hints—100% client-side in your browser.",
   ],
   howToPlay: [
     "Move your explorer with WASD or Arrow keys (or the mobile D-pad) across connected paper tiles.",
     "Press Tab (or click a crease pill) to cycle candidate fold lines—a crisp dotted guide previews where the sheet will fold.",
-    "Press Enter (or click Fold!) to hinge the paper over in 3D, carrying your explorer if they stand on the folded half.",
+    "Press Enter (or click Fold!) to hinge the paper over, carrying your explorer if they stand on the folded half.",
     "Bridge gaps, cover spikes, press switches, grab keys, and reach the red Exit Flag within the fold limit—beat par to earn 3 Stars.",
   ],
   controls: [
@@ -1075,18 +1075,18 @@ export const BOUNCE_DUEL_GAME: GameMeta = {
   title: "Bounce Duel",
   shortTitle: "Bounce Duel",
   tagline:
-    "Neon 3D arena fights between bouncing balls with faces, 11 weapons, shields, and 10 hearts.",
+    "Neon arena fights between bouncing balls with faces, 11 weapons, shields, and 10 hearts.",
   shortDescription:
-    "Free online 3D ball battle game with Solo AI duels, Endless Survival waves, Local 2-Player, and 2–4 Player Online Multiplayer—no download required.",
+    "Free online ball battle game with Solo AI duels, Endless Survival waves, Local 2-Player, and 2–4 Player Online Multiplayer—no download required.",
   category: "Arcade",
-  tags: ["3d", "arcade", "action", "multiplayer", "2-player", "physics"],
+  tags: ["arcade", "action", "multiplayer", "2-player", "physics"],
   popular: true,
   featured: true,
   difficulty: "Variable",
   estimatedTime: "1–5 min",
   scoreLabel: "Best Score",
   accentColor: "#38BDF8",
-  seoTitle: "Play Bounce Duel Online Free – 3D Ball Battle & 2-Player Multiplayer Game",
+  seoTitle: "Play Bounce Duel Online Free – Ball Battle & 2-Player Multiplayer Game",
   seoDescription:
     "Play Bounce Duel free in your browser with no download. Battle AI in Solo and Endless Survival waves, play Local 2-Player, or fight 2–4 players online.",
   keywords: [
@@ -1098,7 +1098,7 @@ export const BOUNCE_DUEL_GAME: GameMeta = {
     "no download",
   ],
   overview: [
-    "Bounce Duel is a fast, juicy 3D neon-arcade ball battle game built directly for your browser. Glossy bouncing balls with expressive cartoon faces, unique accessories, and 10-heart health bars clash inside a glowing circular ring on a dark grid floor.",
+    "Bounce Duel is a fast, juicy neon-arcade ball battle game built directly for your browser. Glossy bouncing balls with expressive cartoon faces, unique accessories, and 10-heart health bars clash inside a glowing circular ring on a dark grid floor.",
     "Equip 11 distinct weapons and utilities—from Spin Minigun, Scatter Shotgun, Rail Sniper, and Charge Laser to Plasma Blade, Arc Boomerang, Bomb Launcher, Hex Shield, Flux Magnet, and Turbo Boots. Every shot kicks back with real physics recoil, bullets ricochet off the glowing ring, and Sudden Death shrinks the arena after 40 seconds so no duel ever stalls.",
     "Steer your own ball in Play Solo (Easy, Medium, Hard AI), climb Endless Survival Waves, share a keyboard in Local 2-Player, customize hearts and arena size in Custom Match, or battle up to 4 friends in Online Free-For-All with unique ball locking.",
   ],
@@ -1144,32 +1144,32 @@ export const BOUNCE_DUEL_GAME: GameMeta = {
 
 export const BAGH_CHAL_GAME: GameMeta = {
   slug: "bagh-chal",
-  title: "Bagh-Chal 3D",
+  title: "Bagh-Chal",
   shortTitle: "Bagh-Chal",
-  tagline: "Nepal's traditional 3D strategy clash of 4 prowling Tigers against 20 Goats.",
+  tagline: "Nepal's traditional strategy clash of 4 prowling Tigers against 20 Goats.",
   shortDescription:
-    "Play traditional Nepali Bagh-Chal (Tigers and Goats) in interactive 3D! Outsmart 4 AI tiers across 5 heritage courtyards, master the 7-lesson tutorial, or duel friends in 2-player online rooms.",
+    "Play traditional Nepali Bagh-Chal (Tigers and Goats) interactively! Outsmart 4 AI tiers across 5 heritage courtyards, master the 7-lesson tutorial, or duel friends in 2-player online rooms.",
   category: "Classic Games",
-  tags: ["strategy", "traditional", "nepali", "board", "3d", "multiplayer"],
+  tags: ["strategy", "traditional", "nepali", "board", "multiplayer"],
   popular: true,
   featured: true,
   difficulty: "Variable",
   estimatedTime: "4–12 min",
   scoreLabel: "Wins",
   accentColor: "#D97706",
-  seoTitle: "Play Bagh-Chal 3D Online Free – Traditional Nepali Tigers & Goats Game",
+  seoTitle: "Play Bagh-Chal Online Free – Traditional Nepali Tigers & Goats Game",
   seoDescription:
-    "Play Bagh-Chal (Tigers and Goats), Nepal's iconic asymmetric strategy board game, in 3D right in your browser. Play Solo vs 4 AI engines or challenge friends in live 2-player online rooms.",
+    "Play Bagh-Chal (Tigers and Goats), Nepal's iconic asymmetric strategy board game, right in your browser. Play Solo vs 4 AI engines or challenge friends in live 2-player online rooms.",
   keywords: [
     "play bagh chal online",
-    "baghchal 3d game",
+    "baghchal game",
     "tigers and goats board game",
     "nepali traditional board game",
     "bagh chal multiplayer",
   ],
   overview: [
     "Bagh-Chal (बाघचाल — 'Moving Tigers') is Nepal's celebrated asymmetric two-player strategy board game played on a 5×5 intersection grid with carved orthogonal and diagonal lines. Four Bengal Tigers start on the four corners while twenty Himalayan Goats enter the board one turn at a time.",
-    "This 3D browser edition brings traditional carved Nepali walnut, teak, and Patan Durbar ebony boards to life with articulated 3D Tiger and Goat models, a 7-lesson interactive tutorial, 5 progressive solo levels powered by Alpha-Beta and Iterative-Deepening AI, and server-authoritative 2-player online rooms.",
+    "This browser edition brings traditional carved Nepali walnut, teak, and Patan Durbar ebony boards to life with articulated Tiger and Goat models, a 7-lesson interactive tutorial, 5 progressive solo levels powered by Alpha-Beta and Iterative-Deepening AI, and server-authoritative 2-player online rooms.",
   ],
   howToPlay: [
     "Goats always move first. During Phase 1 (Placement), place 1 Goat per turn from your 20-Goat reserve onto any empty intersection.",
@@ -1178,10 +1178,10 @@ export const BAGH_CHAL_GAME: GameMeta = {
     "Tigers win immediately upon capturing 5 Goats; Goats win by surrounding and immobilizing all 4 Tigers so none can make a legal move.",
   ],
   controls: [
-    { input: "Click / Tap Intersection", action: "Place a Goat (Phase 1) or select your 3D Tiger / Goat" },
+    { input: "Click / Tap Intersection", action: "Place a Goat (Phase 1) or select your Tiger / Goat" },
     { input: "Click / Tap Green or Red Ring", action: "Slide to an empty point or leap-capture an adjacent Goat" },
-    { input: "Drag Board / Pinch & Scroll", action: "Orbit and zoom the 3D Nepali courtyard camera" },
-    { input: "Eye / Camera Icons", action: "Toggle Top-Down view or reset the 3D camera angle" },
+    { input: "Drag Board / Pinch & Scroll", action: "Orbit and zoom the Nepali courtyard camera" },
+    { input: "Eye / Camera Icons", action: "Toggle Top-Down view or reset the camera angle" },
     { input: "Undo Button (Solo Mode)", action: "Step back your last turn against the AI" },
   ],
   tips: [
@@ -1201,7 +1201,7 @@ export const BAGH_CHAL_GAME: GameMeta = {
         "Yes! Open Online Multiplayer to create a private room (choose Tigers or Goats and share your 6-character code or invite link), join a friend's room code, or enter Quick Match to pair automatically with another online player.",
     },
     {
-      question: "Does Bagh-Chal 3D include a tutorial for beginners?",
+      question: "Does Bagh-Chal include a tutorial for beginners?",
       answer:
         "Yes. Click Interactive Tutorial on the game menu to play through 7 hands-on lessons covering the 25-point board lines, Tiger jump captures, safe Goat blocking, Placement Phase, Movement Phase, and winning strategies.",
     },

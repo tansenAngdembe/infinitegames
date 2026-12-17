@@ -624,7 +624,7 @@ export function SnakeGame() {
       <ThreeStage
         setup={setupScene}
         fov={40}
-        ariaLabel="3D Snake game arena"
+        ariaLabel="Snake game arena"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className="mx-auto aspect-square w-full max-w-[520px] rounded-[12px] border border-[var(--border-strong)] bg-[#EAF0EC] shadow-sm"
@@ -633,7 +633,7 @@ export function SnakeGame() {
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#18201C]/45 p-6 text-center backdrop-blur-[2px]">
             <div className="max-w-xs rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-md">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                3D Arcade Arena
+                Arcade Arena
               </p>
               <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
                 Ready to Play Snake

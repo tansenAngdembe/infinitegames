@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Shadow Puzzle 3D — Rotate Objects, Walk on Shadows";
+export const alt = "Shadow Puzzle — Rotate Objects, Walk on Shadows";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +40,7 @@ export default function ShadowPuzzleOpenGraphImage() {
               letterSpacing: "0.14em",
             }}
           >
-            3D SHADOW PUZZLE PLATFORMER
+            SHADOW PUZZLE PLATFORMER
           </div>
           <div style={{ fontSize: "24px", fontWeight: 700, color: "#D8B4FE" }}>
             PlayGrid
@@ -57,10 +57,10 @@ export default function ShadowPuzzleOpenGraphImage() {
               color: "#FFFFFF",
             }}
           >
-            SHADOW PUZZLE 3D
+            SHADOW PUZZLE
           </div>
           <div style={{ fontSize: "34px", fontWeight: 600, color: "#FCD34D" }}>
-            Rotate floating 3D objects. Walk across their shadows.
+            Rotate floating objects. Walk across their shadows.
           </div>
           <div
             style={{
@@ -79,7 +79,7 @@ export default function ShadowPuzzleOpenGraphImage() {
           {[
             { label: "20 SOLVABLE LEVELS", color: "#FBBF24" },
             { label: "5 MAGICAL REALMS", color: "#C084FC" },
-            { label: "REAL-TIME 3D SHADOWS", color: "#38BDF8" },
+            { label: "REAL-TIME SHADOWS", color: "#38BDF8" },
             { label: "FREE IN BROWSER", color: "#4ADE80" },
           ].map((pill) => (
             <div

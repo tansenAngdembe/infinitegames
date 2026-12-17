@@ -7,13 +7,13 @@ import { buildBreadcrumbJsonLd, getSiteUrl, SITE_NAME } from "@/lib/seo";
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "Lagstep Multiplayer Maps — Giant 42×42 to 48×48 3D Vaults",
+  title: "Lagstep Multiplayer Maps — Giant 42×42 to 48×48 Vaults",
   description:
     "Explore Lagstep's big multiplayer maps: Neon Courtyard, Switch Foundry, Prism Spire, and Seeded Procedural Vaults with lasers, blades, conveyors, pressure plates, teleporters, and guard robots.",
   alternates: { canonical: `${siteUrl}/games/lagstep/maps` },
   openGraph: {
     title: "Lagstep Big Multiplayer Maps",
-    description: "42×42 to 48×48 deterministic 3D obstacle arenas for Race & Co-op.",
+    description: "42×42 to 48×48 deterministic obstacle arenas for Race & Co-op.",
     url: `${siteUrl}/games/lagstep/maps`,
     siteName: SITE_NAME,
   },

@@ -45,7 +45,7 @@ export function WebGLGuard({
       <div className="flex min-h-[320px] w-full flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
         <AlertTriangle className="h-10 w-10 text-amber-500" aria-hidden="true" />
         <h2 className="mt-3 text-lg font-extrabold text-[var(--text-primary)]">
-          3D Graphics (WebGL) Unavailable
+          Graphics (WebGL) Unavailable
         </h2>
         <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
           {gameTitle} requires WebGL hardware or software rendering, which appears

@@ -9,7 +9,7 @@ const HalfsightGameLazy = dynamic(() => import("./HalfsightGame"), {
   loading: () => (
     <div className="flex aspect-[16/9] min-h-[480px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-sky-500/30 bg-[#080D1C] text-sky-200">
       <div className="h-9 w-9 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-      <p className="text-sm font-semibold">Initializing Halfsight 3D Engine...</p>
+      <p className="text-sm font-semibold">Initializing Halfsight Engine...</p>
     </div>
   ),
 });
@@ -54,7 +54,7 @@ export function HalfsightLauncher() {
       <div className="relative z-10 max-w-xl">
         <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-slate-950/75 px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-sky-300">
           <Eye className="h-3.5 w-3.5" />
-          <span>3D Dual-Perspective Puzzle-Survival</span>
+          <span>Dual-Perspective Puzzle-Survival</span>
         </div>
 
         <h2 className="mt-3 text-4xl font-black tracking-tight text-white sm:text-5xl">
@@ -85,7 +85,7 @@ export function HalfsightLauncher() {
           className="mt-6 inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-amber-500 px-8 py-3.5 text-base font-black text-white shadow-xl transition hover:scale-[1.02] hover:brightness-110"
         >
           <Play className="h-5 w-5 fill-white" />
-          <span>Play Halfsight 3D</span>
+          <span>Play Halfsight</span>
         </button>
       </div>
     </div>

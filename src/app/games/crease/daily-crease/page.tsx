@@ -5,7 +5,7 @@ import { buildBreadcrumbJsonLd, getSiteUrl } from "@/lib/seo";
 import { CreaseLauncher } from "@/components/crease/CreaseLauncher";
 
 export const metadata: Metadata = {
-  title: "Daily Crease – Today's 3D Paper Folding Puzzle",
+  title: "Daily Crease – Today's Paper Folding Puzzle",
   description:
     "Solve today's deterministic Daily Crease sheet—same puzzle for everyone, computed locally with spoiler-free result sharing.",
   alternates: { canonical: `${getSiteUrl()}/games/crease/daily-crease` },

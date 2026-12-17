@@ -1338,7 +1338,7 @@ export function FlappyMultiplayerClient({
           <div className="mt-6 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Switch Your 3D Bird Before Match Starts
+                Switch Your Bird Before Match Starts
               </h3>
               <span className="text-[11px] text-[var(--text-muted)]">
                 Each bird is unique per room · Updates live
@@ -1446,8 +1446,8 @@ export function FlappyMultiplayerClient({
                 </span>
               </h3>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Confirm your nickname above (you can also pick your 3D bird
-                below or inside the waiting room).
+                Confirm your nickname above (you can also pick your bird
+ below or inside the waiting room).
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -1590,11 +1590,11 @@ export function FlappyMultiplayerClient({
         <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
           <div className="mb-4 border-b border-[var(--border)] pb-3">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Choose Your 3D Bird
+              Choose Your Bird
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Pick any of the 10 sculpted 3D birds — you can also switch inside
-              the waiting room before the match starts.
+              Pick any of the 10 sculpted birds — you can also switch inside
+ the waiting room before the match starts.
             </p>
           </div>
 
@@ -1613,7 +1613,7 @@ export function FlappyMultiplayerClient({
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Pick from 5 difficulty levels and Classic or Fire Flame Mode. Each
-              match randomly visits one of 8 3D country worlds with 3 lives.
+ match randomly visits one of 8 country worlds with 3 lives.
             </p>
           </div>
           <MatchSettingsSelector

@@ -19,7 +19,7 @@ export async function generateMetadata({
   const world = CREASE_WORLDS.find((w) => w.slug === worldSlug);
   if (!world) return { title: "World Not Found | Crease" };
   return {
-    title: `${world.name} – Crease 3D Paper Folding World`,
+    title: `${world.name} – Crease Paper Folding World`,
     description: `${world.description} Play all 6 handcrafted ${world.name} puzzles free in your browser.`,
     alternates: { canonical: `${getSiteUrl()}/games/crease/worlds/${world.slug}` },
   };
